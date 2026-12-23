@@ -18,7 +18,7 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return nul
 const pend={},chain={};let guest=false;
 function put(id,v){
   if(v)S[id]=v;else delete S[id];
-  if(mode==='local')LS.set('cima.data',S);
+  if(mode==='local'){LS.set('cima.data',S);marca(id)}
   if(mode!=='db')return;
   pend[id]=(pend[id]||0)+1;const c=v&&copy(v);
   chain[id]=(chain[id]||Promise.resolve()).then(()=>c?col.doc(id).set(c):col.doc(id).delete()).catch(e=>{if(e?.code==='invalid_argument'&&guest){if(mode==='db'){mode='local';col=null}else if(mode==='demo'&&real)real.mode='local';LS.set('cima.data',mode==='demo'?real.S:S);return}if(mode==='local')return;toast('No se ha podido guardar. Revisa la conexión y repite el cambio.')}).then(()=>{pend[id]--});
@@ -267,7 +267,7 @@ yo(){
   <section class="card"><h3>Color</h3><div class="acs" role="group" aria-label="Color de la app">${Object.entries(ACC).map(([k,[c,n]])=>`<button data-a="ac:${k}" class="${accent()===k?'on':''}" aria-pressed="${accent()===k}" style="--s:${c}"><i></i><small>${n}</small></button>`).join('')}</div></section>
   <section class="card"><label class="gls"><h3>Cristal</h3><input type="range" id="gl" min="0" max="100" step="5" value="${100-glassV()}" aria-label="Transparencia del cristal"><span class="row dim sm"><span class="grow">Más tintado</span><span>Más transparente</span></span></label></section>
   ${swAuto()}
-  ${mode==='local'?'<p class="dim sm">Tus datos se guardan solo en este dispositivo. Haz una copia de vez en cuando por si cambias de móvil.</p>':''}
+  ${mode==='local'?`<button class="card swc" data-a="cuenta"><span class="grow"><b>${link?'Tu cuenta':'Crear cuenta o entrar'}</b><small style="overflow-wrap:anywhere">${link?(cuLost?'Tu sesión ha caducado. Vuelve a entrar.':esc(link.mail)):'Para no perder tus datos y verlos en otro móvil. Sin cuenta se guardan solo en este.'}</small></span>${ic('r')}</button>`:''}
   <div class="list">${[['tab:reg','Registro',''],['wizard','Material, días y músculos',''],['sheet:settings','Mis datos',''],['copia','Guardar una copia',''],['recuperar','Recuperar una copia','']].map(([a,n,v])=>`<button data-a="${a}"><span class="grow">${n}</span><span class="r num">${v}</span>${ic('r')}</button>`).join('')}</div></div>`},
 coach(){
   const m=S.chat?.m||[],form=sample?`<form class="ask" id="ask"><textarea id="askt" rows="1" aria-label="Escribe a tu coach" placeholder="Pregunta o pide un cambio">${esc(draft)}</textarea>${busy?`<button type="button" class="ib" data-a="stop" aria-label="Parar">${ic('x')}</button>`:`<button class="ib" aria-label="Enviar">${ic('send')}</button>`}</form>`:'';
@@ -304,7 +304,7 @@ inicio(){
    level:()=>['¿Cuánto llevas entrenando?','',`<div class="opts">${card('level','nuevo','Estoy empezando')}${card('level','medio','Unos meses')}${card('level','alto','Más de un año')}</div>`],
    mins:()=>['¿Cuánto tiempo tienes por sesión?','',`<div class="opts">${[20,30,45,60].map(n=>card('mins',n,n+' minutos')).join('')}</div>`],
    data:()=>['Unos datos sobre ti','Para calcular pesos, descanso y comida.',`<form id="pf" class="col">${pform(P()||a.data||{},1)}</form>`]}[s]();
-  return`<div class="wz"><div class="row"><button class="ib" data-a="zback" aria-label="${Z.i||P()?.eq?'Atrás':'Ver ejemplo'}" ${Z.i||S.plan?'':'style="visibility:hidden"'}>${ic('l')}</button><div class="bar grow"><i style="width:${(Z.i+1)/st.length*100}%"></i></div><span style="width:46px"></span></div><div><h1>${Q[0]}</h1>${Q[1]?`<p class="dim" style="margin-top:8px">${Q[1]}</p>`:''}</div>${Q[2]}<button class="btn pri" data-a="znext" ${zok(s)?'':'disabled'}>${Z.i===st.length-1?'Crear mi mes':'Seguir'}</button>${Z.i||P()?'':'<button class="btn txt" data-a="demo">Ver antes un ejemplo</button>'}</div>`}
+  return`<div class="wz"><div class="row"><button class="ib" data-a="zback" aria-label="${Z.i||P()?.eq?'Atrás':'Ver ejemplo'}" ${Z.i||S.plan?'':'style="visibility:hidden"'}>${ic('l')}</button><div class="bar grow"><i style="width:${(Z.i+1)/st.length*100}%"></i></div><span style="width:46px"></span></div><div><h1>${Q[0]}</h1>${Q[1]?`<p class="dim" style="margin-top:8px">${Q[1]}</p>`:''}</div>${Q[2]}<button class="btn pri" data-a="znext" ${zok(s)?'':'disabled'}>${Z.i===st.length-1?'Crear mi mes':'Seguir'}</button>${Z.i||P()?'':'<button class="btn txt" data-a="demo">Ver antes un ejemplo</button>'+(link?'':'<button class="btn txt" data-a="cuenta:entrar">Ya tengo cuenta</button>')}</div>`}
 };
 const hm=h=>`${Math.floor(h)} h ${Math.round(h%1*60)?Math.round(h%1*60)+' min':''}`.trim();
 // La orden del día, dicha por el coach
@@ -379,6 +379,7 @@ foods:()=>{const q=norm(sheet.q||''),L=FOODS.map((f,i)=>[f,i]).filter(([f])=>q?q
 fd:()=>{const f=FOODS[sheet.i],n=sheet.c;return`${head(f.n).replace('data-a="close" aria-label="Cerrar"','data-a="fdback" aria-label="Volver a la lista"')}<div class="c"><p class="big num">${nf(f.kcal*n)}</p><p class="dim">kcal aproximadas</p></div>
   <div class="edst"><button data-a="fdn:-1" aria-label="Menos cantidad" ${n<=.5?'disabled':''}>${ic('minus')}</button><b class="num">${n===1?f.r:nf(n,1)+' × '+f.r}<small class="dim" style="display:block;font-weight:500">${nf(f.q*n)} g</small></b><button data-a="fdn:1" aria-label="Más cantidad" ${n>=5?'disabled':''}>${ic('plus')}</button></div>
   <p class="dim c num">Proteína ${nf(f.p*n)} g, carbos ${nf(f.c*n)} g, grasa ${nf(f.f*n)} g</p><button class="btn pri" data-a="fdadd">Añadir</button>`},
+cuenta:()=>cuentaV(),
 finish:()=>`${head('¿Terminar ya?')}<p class="dim">Te quedan series sin marcar. Guardaré solo las hechas.</p><button class="btn pri" data-a="dofinish">Terminar y guardar</button><button class="btn txt bad" data-a="discard">Descartar el entrenamiento</button>`
 };
 function paintD(){const tst=$('#toast');if(dlg.contains(tst))document.body.append(tst);dlg.innerHTML=`<div class="sheet">${D[sheet.n]()}</div>`;if(tst.innerHTML)dlg.append(tst);thumbs(dlg)}
@@ -452,7 +453,7 @@ const A={
  async copia(){if(mode==='demo')return toast('Sal del ejemplo para guardar tu copia');const f=new File([JSON.stringify({app:'brio',v:1,datos:S})],`brio-${key()}.json`,{type:'application/json'});
   try{if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches)return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast('Copia guardada en tus descargas')},
- recuperar(){if(mode==='demo'||W)return toast(W?'Termina antes el entrenamiento que tienes a medias':'Sal del ejemplo para recuperar tu copia');const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const f=i.files[0];if(!f||f.size>2e7)throw 0;const d=JSON.parse(await f.text());if(d.app!=='brio'||!d.datos?.profile||!d.datos.plan?.days)throw 0;const was=S;S=d.datos;LS.set('cima.data',S);render();toast('Copia recuperada',()=>{S=was;LS.set('cima.data',S);render()})}catch{toast('Ese archivo no es una copia de Brío')}};i.click()},
+ recuperar(){if(mode==='demo'||W)return toast(W?'Termina antes el entrenamiento que tienes a medias':'Sal del ejemplo para recuperar tu copia');const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const f=i.files[0];if(!f||f.size>2e7)throw 0;const d=JSON.parse(await f.text());if(d.app!=='brio'||!d.datos?.profile||!d.datos.plan?.days)throw 0;const was=S,pon=o=>{const t=new Set([...Object.keys(S),...Object.keys(o)]);S=o;LS.set('cima.data',S);t.forEach(marca);render()};pon(d.datos);toast('Copia recuperada',()=>pon(was))}catch{toast('Ese archivo no es una copia de Brío')}};i.click()},
  undemo(){ctl?.abort();S=real.S;mode=real.mode;W=LS.get('cima.w2');Z=null;tab='hoy';render()}
 };
 const cut2=(s,m)=>{const w=copy(S.plan);setSession(key(),s,'dia');tab='mov';mv='hoy';render();main.scrollTop=0;toast(m,()=>save('plan',w))};
@@ -506,10 +507,69 @@ function demoLogs(){const t=key();for(let i=48;i>=1;i--){const k=add(t,-i),d={me
 
 /* ---------- Arranque ---------- */
 const typing=()=>dlg.open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+/* ---------- Cuenta (solo en la web): el móvil guarda siempre primero y luego sube los cambios ---------- */
+const SB_URL='https://pqcslcxxfyimtxntkbde.supabase.co',SB_KEY='sb_publishable__qaDZ9gRuGu5Rw8HESPWng_mbm_2cQw';
+let link=LS.get('brio.cuenta'),sb=null,sbL=null,cuBusy=false,cuPick=null,cuLost=false,cuT,cuRun=null;
+const sincro=k=>/^(profile|plan|chat|d-\d{4}-\d{2}-\d{2})$/.test(k),store=()=>mode==='demo'?real.S:S,keepL=()=>LS.set('brio.cuenta',link),pendN=()=>Object.keys(link?.dirty||{}).length;
+const cliente=()=>sbL||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='supabase.js';s.onload=()=>ok(sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'brio.sesion',detectSessionInUrl:false}}));s.onerror=()=>{sbL=null;s.remove();no(Error('fetch'))};document.head.append(s)});
+const cuErr=e=>{const c=e?.code||'',m=String(e?.message||'');return c==='invalid_credentials'?'El correo o la contraseña no son correctos':/user_already|email_exists/.test(c)?'Ya hay una cuenta con ese correo. Prueba a entrar.':c==='email_not_confirmed'?'Falta confirmar el correo':/email_address/.test(c)?'Ese correo no vale':c==='weak_password'?'Esa contraseña es muy fácil. Usa una más larga.':c==='same_password'?'Esa ya es tu contraseña':/rate_limit/.test(c)||e?.status===429?'Demasiados intentos. Espera un rato.':/fetch|network|load failed/i.test(m)||!navigator.onLine?'No hay conexión. Prueba en un momento.':'No ha funcionado. Prueba en un momento.'};
+function marca(k){if(!link||mode==='demo'||!sincro(k))return;link.dirty[k]=Date.now()+Math.random();keepL();clearTimeout(cuT);cuT=setTimeout(sube,1200)}
+async function filas(desde){const o=[];for(let i=0;;i+=500){let q=sb.from('datos').select('clave,valor,actualizado').order('clave').range(i,i+499);if(desde)q=q.gte('actualizado',desde);const{data,error}=await q;if(error)throw error;o.push(...data);if(data.length<500)return o}}
+// Sube lo pendiente y baja lo nuevo. Si el mismo día cambió en dos sitios, gana lo último que se suba
+const sube=()=>cuRun||=(async()=>{try{
+  if(!link||!navigator.onLine)return false;await cliente();const{data:{session:se},error:er}=await sb.auth.getSession();
+  if(!se||se.user.id!==link.id){if(er&&!(er.status>=400&&er.status<500))return false;cuLost=true;return false}cuLost=false;
+  const me=link.id,d={...link.dirty},ks=Object.keys(d);
+  for(let i=0;i<ks.length;i+=100){const p=ks.slice(i,i+100),T=store(),{error}=await sb.from('datos').upsert(p.map(k=>({usuario:me,clave:k,valor:T[k]??null})),{onConflict:'usuario,clave'});if(error)throw error;if(link?.id!==me)return false;for(const k of p)if(link.dirty[k]===d[k])delete link.dirty[k];keepL()}
+  const r=await filas(link.cur&&new Date(Date.parse(link.cur)-60000).toISOString());if(link?.id!==me)return false;aplica(r);return true
+ }catch(e){return false}finally{cuRun=null;if(sheet?.n==='cuenta'&&link&&!cuBusy&&!dlg.contains(document.activeElement?.closest?.('input')))redraw()}})();
+function aplica(r){const T=store();let ch=false;for(const{clave:k,valor:v,actualizado:a}of r){if(!link.cur||a>link.cur)link.cur=a;if(link.dirty[k]||!sincro(k)||JSON.stringify(orden(T[k]??null))===JSON.stringify(orden(v)))continue;ch=true;if(v==null)delete T[k];else T[k]=v}
+  keepL();if(!ch)return;LS.set('cima.data',T);if(mode==='local'&&!typing()&&!['crear','inicio','entreno'].includes(tab))render()}
+// La base de datos reordena las claves de cada ficha: se comparan ordenadas
+const orden=v=>Array.isArray(v)?v.map(orden):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,orden(v[k])])):v;
+function une(u){link={id:u.id,mail:u.email,dirty:{},cur:null};cuPick=null;keepL()}
+function empieza(){Z=null;tab='hoy';agK='';LS.set('cima.data',S);render()}
+async function entra(u){
+  if(link){if(link.id!==u.id){await sb.auth.signOut({scope:'local'});toast('Este móvil tiene los datos de otra cuenta. Sal primero de ella.');return}cuLost=false;await sube();return}
+  const r=await filas(),rem=r.some(x=>x.clave==='profile'&&x.valor),loc=!!S.profile;
+  if(rem&&loc){cuPick={u,r};return}
+  if(rem)usaCuenta(u,r);else{une(u);for(const k in S)if(sincro(k))link.dirty[k]=Date.now();keepL();await sube()}
+}
+function usaCuenta(u,r){une(u);S={};aplica(r);empieza()}
+const cuentaV=()=>{
+  if(cuPick)return`${head('¿Con qué datos sigues?')}<p>Hay datos en tu cuenta y también en este móvil. Solo se queda uno de los dos.</p><button class="btn pri" data-a="cupick:c" ${cuBusy?'disabled':''}>Los de mi cuenta</button><button class="btn" data-a="cupick:m" ${cuBusy?'disabled':''}>Los de este móvil</button><p class="dim sm">Los otros se borran. Si dudas, cierra y guarda antes una copia.</p>`;
+  if(link&&!cuLost){const n=pendN(),v=sheet.v;
+    if(v==='borrar')return`${head('¿Borrar tu cuenta?')}<p>Se borran la cuenta y todo lo que has apuntado, también en este móvil. No se puede deshacer.</p><button class="btn bad" data-a="cudel" ${cuBusy?'disabled':''}>${cuBusy?'Borrando…':'Borrar todo'}</button><button class="btn txt" data-a="cuv">Volver</button>`;
+    if(v==='salir')return`${head('Queda algo sin subir')}<p>Hay cambios que aún no están en tu cuenta. Si sales ahora, se pierden.</p><button class="btn pri" data-a="cuv">Quedarme</button><button class="btn txt bad" data-a="cuout:1">Salir igualmente</button>`;
+    if(v==='clave')return`${head('Cambiar contraseña')}<form id="cup" class="col"><input type="email" autocomplete="username" value="${esc(link.mail)}" hidden><label>Contraseña nueva<input id="cu-p" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label><button class="btn pri" ${cuBusy?'disabled':''}>Guardar</button></form><button class="btn txt" data-a="cuv">Volver</button>`;
+    return`${head('Tu cuenta')}<p><b style="overflow-wrap:anywhere">${esc(link.mail)}</b></p><p class="dim">${n?'Hay cambios por subir. Se subirán solos cuando haya conexión.':'Todo está guardado en tu cuenta.'}</p><div class="list"><button data-a="cuv:clave"><span class="grow">Cambiar contraseña</span>${ic('r')}</button><button data-a="cupriv"><span class="grow">Privacidad</span>${ic('r')}</button><button data-a="cuv:borrar"><span class="grow bad">Borrar mi cuenta</span>${ic('r')}</button></div><button class="btn" data-a="cuout" ${cuBusy?'disabled':''}>Salir</button>`}
+  const nw=!cuLost&&sheet.v!=='entrar';
+  return`${head(cuLost?'Vuelve a entrar':nw?'Crear cuenta':'Entrar')}${cuLost?'<p class="dim">Tu sesión ha caducado. Lo que apuntes sigue guardándose en este móvil.</p>':`<div class="seg" role="group" aria-label="Crear cuenta o entrar"><button data-a="cuv:nueva" class="${nw?'on':''}" aria-pressed="${nw}">Crear cuenta</button><button data-a="cuv:entrar" class="${nw?'':'on'}" aria-pressed="${!nw}">Entrar</button></div>`}
+  <form id="cu" class="col"><label>Correo<input id="cu-m" type="email" required maxlength="200" autocomplete="username" autocapitalize="none" value="${esc(sheet.m||link?.mail||'')}"></label><label>Contraseña${nw?', 8 letras o más':''}<input id="cu-p" type="password" required ${nw?'minlength="8"':''} maxlength="72" autocomplete="${nw?'new':'current'}-password"></label>
+  ${nw?`<label>Fecha de nacimiento<input id="cu-n" type="date" required max="${key()}" value="${esc(sheet.d||'')}"></label><label class="cuok"><input id="cu-ok" type="checkbox" required><span>Acepto que Brío guarde mi peso, comida, sueño y entrenos en mi cuenta. <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></span></label>`:''}
+  <button class="btn pri" ${cuBusy?'disabled':''}>${cuBusy?'Un momento…':nw?'Crear cuenta':'Entrar'}</button></form>${cuLost?'<button class="btn txt bad" data-a="cuout">Salir de esta cuenta</button>':''}`};
+const edad=d=>{const[y,m,x]=d.split('-').map(Number),h=new Date();return h.getFullYear()-y-(h.getMonth()+1<m||h.getMonth()+1===m&&h.getDate()<x?1:0)};
+async function ocupado(f){if(cuBusy)return;cuBusy=true;let ok;try{ok=await f()}catch(e){toast(cuErr(e))}finally{cuBusy=false}return ok}
+const botonOff=v=>dlg.querySelectorAll('.btn').forEach(b=>b.disabled=v);
+async function limpia(){await sb?.auth.signOut({scope:'local'}).catch(()=>{});clearTimeout(cuT);link=null;cuPick=null;cuLost=false;for(const k of['brio.cuenta','cima.data','cima.w2','brio.sesion'])LS.set(k,null);S={};W=null;Z=null;F=null;foodTxt='';draft='';tab='hoy';agK='';close();render()}
+document.addEventListener('submit',async e=>{const id=e.target.id;if(id!=='cu'&&id!=='cup')return;e.preventDefault();const p=$('#cu-p').value;
+  if(id==='cup'){botonOff(true);const ok=await ocupado(async()=>{await cliente();const{error}=await sb.auth.updateUser({password:p});if(error)throw error;return true});botonOff(false);if(ok){sheet.v='';redraw();toast('Contraseña cambiada')}return}
+  const m=$('#cu-m').value.trim(),n=$('#cu-n')?.value;if(n&&edad(n)<14)return toast('Para tener cuenta hay que tener 14 años. Puedes usar Brío sin ella.');
+  botonOff(true);const ok=await ocupado(async()=>{await cliente();const{data,error}=n?await sb.auth.signUp({email:m,password:p}):await sb.auth.signInWithPassword({email:m,password:p});if(error)throw error;
+    if(!data.session){toast('Te hemos mandado un correo para confirmar la cuenta. Después, entra.');return false}await entra(data.user);return true});
+  botonOff(false);if(!ok)return;if(cuPick)return redraw();close();if(link){render();toast(pendN()?'Has entrado. Los datos se subirán en un momento.':'Has entrado. Todo guardado en tu cuenta.')}});
+document.addEventListener('input',e=>{if(sheet?.n==='cuenta'){if(e.target.id==='cu-m')sheet.m=e.target.value;if(e.target.id==='cu-n')sheet.d=e.target.value}});
+window.addEventListener('online',()=>link&&sube());document.addEventListener('visibilitychange',()=>{if(link)sube()});
+Object.assign(A,{
+ cuenta(v){if(W)return toast('Termina antes el entrenamiento que tienes a medias');open('cuenta',{v:v||''})},cuv(v){sheet.v=v||'';redraw()},cupriv(){window.open('privacidad.html','_blank','noopener')},
+ async cupick(q){botonOff(true);const ok=await ocupado(async()=>{const{u}=cuPick,r=await filas();if(q==='c')usaCuenta(u,r);else{une(u);for(const k of new Set([...Object.keys(S),...r.map(x=>x.clave)]))if(sincro(k))link.dirty[k]=Date.now();keepL();await sube()}return true});botonOff(false);if(ok){close();render();toast('Listo. Todo guardado en tu cuenta.')}},
+ async cuout(f){if(cuBusy)return;botonOff(true);if(!f&&pendN()){await sube();if(pendN()){botonOff(false);if(cuLost)cuLost=false;sheet.v='salir';return redraw()}}await limpia();toast('Has salido')},
+ async cudel(){botonOff(true);const ok=await ocupado(async()=>{await cliente();const{error}=await sb.rpc('borrar_cuenta');if(error)throw error;return true});botonOff(false);if(ok){await limpia();toast('Cuenta borrada')}}
+});
 async function boot(h){
   W=LS.get('cima.w2');if(W&&!W.ex?.every(e=>EX[e.id]))W=null;if(h.tab&&V[h.tab]&&h.tab!=='crear')tab=h.tab;draft=h.draft||'';foodTxt=h.foodTxt||'';Z=h.Z||null;
   const set=(m,s)=>{if(mode==='demo')real={S:s,mode:m};else{mode=m;S=s;if(h.sheet&&P()?.eq&&S.plan){F=h.F||{};try{open(h.sheet.n,h.sheet)}catch{}}render();for(const i in h.vals||{}){const e=document.getElementById(i);if(e&&e.type!=='file')e.value=h.vals[i]}}};
-  const C=window.claude,local=()=>set('local',LS.get('cima.data')||{});if(!C?.use){aiReady=true;return local()}
+  const C=window.claude,local=()=>set('local',LS.get('cima.data')||{});if(!C?.use){aiReady=true;local();if(link)sube();return}
   const say=t=>{if(mode==='boot')main.innerHTML=`<div class="boot">${LOGO}<h1>Brío</h1><p>${t}</p><button class="btn" data-a="demo">Ver un ejemplo</button></div>`},slow=setTimeout(()=>say('La conexión tarda más de lo normal. Sigo intentándolo.'),10000);
   C.use('sample').then(async s=>{sample=s;if(s)try{canImg=!!(await s.limits()).images}catch{}aiReady=true;if(mode!=='boot'&&['coach','food'].includes(tab)&&!typing())render()}).catch(()=>{aiReady=true});
   const fail=()=>{clearTimeout(slow);say('No se han podido cargar tus datos. Vuelve a abrir la app en un momento.')};

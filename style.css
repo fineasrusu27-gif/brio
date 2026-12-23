@@ -184,3 +184,5 @@ dialog:has(.edl){overflow-anchor:none}.edl{display:grid;gap:12px}.edc{padding:14
 .btn.dash{background:none;border:1.5px dashed #ffffff3d}.btn.dash::after{display:none!important}.btn.dash .i{color:var(--ac)}
 .stick{position:sticky;bottom:0;z-index:4;margin:0 -20px -20px;padding:14px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#141417 34%)}.stick .btn{width:100%}.stick .btn:not(.pri){background:#3a3a40}
 .sheet .cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.sheet .cards .on{box-shadow:inset 0 0 0 2px var(--ac)}
+
+.cuok{display:flex;gap:12px;align-items:flex-start;font-size:15px}.cuok input{flex:none;width:26px;height:26px;min-height:0;padding:0;margin:0;accent-color:var(--ac);box-shadow:none}.cuok a{color:var(--ac);text-decoration:underline}
