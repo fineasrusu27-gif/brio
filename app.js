@@ -24,7 +24,8 @@ function put(id,v){
   chain[id]=(chain[id]||Promise.resolve()).then(()=>c?col.doc(id).set(c):col.doc(id).delete()).catch(e=>{if(e?.code==='invalid_argument'&&guest){if(mode==='db'){mode='local';col=null}else if(mode==='demo'&&real)real.mode='local';LS.set('cima.data',mode==='demo'?real.S:S);return}if(mode==='local')return;toast('No se ha podido guardar. Revisa la conexión y repite el cambio.')}).then(()=>{pend[id]--});
 }
 // Agenda de 28 días ya resuelta: la leen el aviso diario y el widget
-function save(id,v){put(id,v);if(!S.plan||!P()?.eq)return;const t=key(),days=[...Array(28)].map((_,i)=>{const d=add(t,i),s=session(d);return s?{d,t:title(s),n:s.ex.length,min:mins(s),gym:s.place==='gym',m:[...new Set(s.ex.map(x=>EX[x.id].g))].join(','),ex:s.ex.map(x=>`${EX[x.id].n}|${x.sets} × ${x.lo}–${x.hi}`).join(';')}:{d,t:'',n:0,min:0,gym:false,m:'',ex:''}});
+function save(id,v){put(id,v);agenda()}
+function agenda(){if(!S.plan?.days||!P()?.eq)return;const t=key(),days=[...Array(28)].map((_,i)=>{const d=add(t,i),s=session(d);return s?{d,t:title(s),n:s.ex.length,min:mins(s),gym:s.place==='gym',m:[...new Set(s.ex.map(x=>EX[x.id].g))].join(','),ex:s.ex.map(x=>`${EX[x.id].n}|${x.sets} × ${x.lo}–${x.hi}`).join(';')}:{d,t:'',n:0,min:0,gym:false,m:'',ex:''}});
   const a={days,hecho:dayKeys().filter(k=>trained(k)&&diff(k,t)<8),consejo:tips(t)[0]?.a.txt||''};if(JSON.stringify(a)!==JSON.stringify(S.agenda))put('agenda',a)}
 const day=k=>copy(S['d-'+k]||{meals:[],workouts:[]}),saveDay=(k,d)=>save('d-'+k,d),P=()=>S.profile;
 const dayKeys=()=>Object.keys(S).filter(k=>k.startsWith('d-')).map(k=>k.slice(2)).sort();
@@ -320,10 +321,11 @@ function streak(){const n=P().train?.length||P().days||3;let m=monday(key()),c=0
 // Qué pantalla es, para saber si se avanza, se vuelve o solo cambia un dato
 const viewK=()=>{const T=['inicio','hoy','mov','food','coach','pro','yo','crear','reg','entreno'],b=T.indexOf(tab),sub=tab==='inicio'?Z?.i||0:tab==='entreno'?W?.i||0:tab==='mov'?+(mv!=='hoy'):tab==='pro'?+(pv==='cal'):tab==='coach'?+cv:0;return{tab,live:tab==='entreno'&&W?.ex[W.i]?live(W.ex[W.i])?.t:'',k:tab+sub,o:b*100+sub,push:b>5,cal:tab==='pro'&&pv==='cal'?calM:0,msgs:tab==='coach'&&cv?(S.chat?.m||[]).length+(busy?1:0):0}};
 // Antes se preguntaba por prioridades: quien marcó casi todo quería decir “solo esto”
+let agK='';
 function oldFocus(){const p=P();if(!p||p.skip||!S.plan?.days||mode==='demo')return;const f=p.focus||[],n=Object.keys(MUS);if(f.length<5||f.length===n.length)return;
   const sk=n.filter(g=>!f.includes(g)),pl=copy(S.plan);put('profile',{...copy(p),focus:[],skip:sk});pl.days=localPlan();for(const k in pl.ov)if(k>=key()&&pl.ov[k].ex?.some(x=>sk.includes(EX[x.id]?.g)))delete pl.ov[k];save('plan',pl);toast(`Plan rehecho sin ${y2(sk.map(g=>low(MUS[g][0])))}`)}
 function render(){
-  if(mode==='boot')return;oldFocus();setLook();if(!V[tab])tab='hoy';
+  if(mode==='boot')return;oldFocus();if(agK!==mode+key()&&mode!=='demo'&&S.plan){agK=mode+key();agenda()}setLook();if(!V[tab])tab='hoy';
   if(tab!=='crear'){if(Z||!P()||!P().eq||!S.plan){Z||=newZ();tab='inicio'}else if(tab==='inicio')tab='hoy'}
   const y=main.dataset.t===tab?main.scrollTop:0,old=main.querySelector('.fig'),od=old&&main.dataset.t===tab&&[old.dataset.f,old._d,old._t,old._az];
   const vk=viewK();Motion.before(main,vk);
