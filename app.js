@@ -203,6 +203,7 @@ const V={
 hoy(){
   const t=key(),s=prep(session(t)),done=trained(t),w=weights(),last=w.at(-1),n=eaten(t),g=target(),go=s&&!done&&!W;
   return`<div class="home"><header class="row"><p class="brand grow">${LOGO}Brío</p><button class="who" data-a="tab:yo" aria-label="Tu perfil, colores y ajustes">${face()}</button></header>
+  ${mode==='local'&&!link&&!LS.get('brio.sincuenta')?`<section class="card col"><div><h3>Crea tu cuenta</h3><p class="dim sm">Para no perder tus datos y verlos en otro móvil.</p></div><button class="btn pri" data-a="cuenta:nueva">Crear cuenta o entrar</button><button class="btn txt" data-a="cuno">Ahora no</button></section>`:''}
   ${mes()}
   <section class="card today"><div><p class="ey">Tu entrenamiento</p><h2>${W?cap(W.name):done?'Hecho por hoy':s?cap(title(s)):'Hoy descansas'}</h2><p class="dim">${W?'Lo tienes a medias':done?'Buen trabajo. Ahora come algo y descansa.':s?`${s.ex.length} ejercicios, ${mins(s)} min, ${where(s)}`:'Pasea un rato y duerme bien.'}</p></div>
   <div class="stage">${fig(go?{q:s.ex.map(x=>x.id),l:'Tus ejercicios de hoy, animados: '+s.ex.map(x=>EX[x.id].n).join(', ')}:{m:done?'win':'idle',p:[],l:done?'Tu personaje celebrando':'Tu personaje descansando'})}</div>
@@ -304,7 +305,7 @@ inicio(){
    level:()=>['¿Cuánto llevas entrenando?','',`<div class="opts">${card('level','nuevo','Estoy empezando')}${card('level','medio','Unos meses')}${card('level','alto','Más de un año')}</div>`],
    mins:()=>['¿Cuánto tiempo tienes por sesión?','',`<div class="opts">${[20,30,45,60].map(n=>card('mins',n,n+' minutos')).join('')}</div>`],
    data:()=>['Unos datos sobre ti','Para calcular pesos, descanso y comida.',`<form id="pf" class="col">${pform(P()||a.data||{},1)}</form>`]}[s]();
-  return`<div class="wz"><div class="row"><button class="ib" data-a="zback" aria-label="${Z.i||P()?.eq?'Atrás':'Ver ejemplo'}" ${Z.i||S.plan?'':'style="visibility:hidden"'}>${ic('l')}</button><div class="bar grow"><i style="width:${(Z.i+1)/st.length*100}%"></i></div><span style="width:46px"></span></div><div><h1>${Q[0]}</h1>${Q[1]?`<p class="dim" style="margin-top:8px">${Q[1]}</p>`:''}</div>${Q[2]}<button class="btn pri" data-a="znext" ${zok(s)?'':'disabled'}>${Z.i===st.length-1?'Crear mi mes':'Seguir'}</button>${Z.i||P()?'':'<button class="btn txt" data-a="demo">Ver antes un ejemplo</button>'+(link?'':'<button class="btn txt" data-a="cuenta:entrar">Ya tengo cuenta</button>')}</div>`}
+  return`<div class="wz"><div class="row"><button class="ib" data-a="zback" aria-label="${Z.i||P()?.eq?'Atrás':'Ver ejemplo'}" ${Z.i||S.plan?'':'style="visibility:hidden"'}>${ic('l')}</button><div class="bar grow"><i style="width:${(Z.i+1)/st.length*100}%"></i></div><span style="width:46px"></span></div><div><h1>${Q[0]}</h1>${Q[1]?`<p class="dim" style="margin-top:8px">${Q[1]}</p>`:''}</div>${Q[2]}<button class="btn pri" data-a="znext" ${zok(s)?'':'disabled'}>${Z.i===st.length-1?'Crear mi mes':'Seguir'}</button>${Z.i||P()?'':'<button class="btn txt" data-a="demo">Ver antes un ejemplo</button>'+(link?'':'<button class="btn txt" data-a="cuenta:nueva">Crear cuenta o entrar</button>')}</div>`}
 };
 const hm=h=>`${Math.floor(h)} h ${Math.round(h%1*60)?Math.round(h%1*60)+' min':''}`.trim();
 // La orden del día, dicha por el coach
@@ -561,6 +562,7 @@ document.addEventListener('submit',async e=>{const id=e.target.id;if(id!=='cu'&&
 document.addEventListener('input',e=>{if(sheet?.n==='cuenta'){if(e.target.id==='cu-m')sheet.m=e.target.value;if(e.target.id==='cu-n')sheet.d=e.target.value}});
 window.addEventListener('online',()=>link&&sube());document.addEventListener('visibilitychange',()=>{if(link)sube()});
 Object.assign(A,{
+ cuno(){LS.set('brio.sincuenta',1);render();toast('Cuando quieras, está en tu perfil')},
  cuenta(v){if(W)return toast('Termina antes el entrenamiento que tienes a medias');open('cuenta',{v:v||''})},cuv(v){sheet.v=v||'';redraw()},cupriv(){window.open('privacidad.html','_blank','noopener')},
  async cupick(q){botonOff(true);const ok=await ocupado(async()=>{const{u}=cuPick,r=await filas();if(q==='c')usaCuenta(u,r);else{une(u);for(const k of new Set([...Object.keys(S),...r.map(x=>x.clave)]))if(sincro(k))link.dirty[k]=Date.now();keepL();await sube()}return true});botonOff(false);if(ok){close();render();toast('Listo. Todo guardado en tu cuenta.')}},
  async cuout(f){if(cuBusy)return;botonOff(true);if(!f&&pendN()){await sube();if(pendN()){botonOff(false);if(cuLost)cuLost=false;sheet.v='salir';return redraw()}}await limpia();toast('Has salido')},
