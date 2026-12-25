@@ -1,0 +1,10 @@
+.git
+.gitignore
+.wrangler
+.assetsignore
+.nojekyll
+node_modules
+wrangler.jsonc
+README.md
+cuentas.sql
+supabase
