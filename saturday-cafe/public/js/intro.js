@@ -1,5 +1,6 @@
 // Animación al abrir: color líquido y el logo letra a letra. Se salta con un toque o una tecla y se apaga en Perfil.
-const KEY = 'sc.intro', IN = 2500, OUT = 1300, WAIT = 6000;
+import { drawnLogo } from './logo.js';
+const KEY = 'sc.intro', IN = 3000, OUT = 1300, WAIT = 6000;
 export const introOn = () => { try { return localStorage.getItem(KEY) !== 'false'; } catch { return true; } };
 export const rememberIntro = on => { try { localStorage.setItem(KEY, on ? 'true' : 'false'); } catch {} };
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -12,7 +13,7 @@ vec3 c(float x){x=abs(fract(x*.5)*2.-1.)*4.999;vec3 a=vec3(.10,.95,.66),b=vec3(.
 void main(){vec2 u=gl_FragCoord.xy/r,p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*.62+s;float T=t*.2;
  vec2 q=vec2(fb(p+T),fb(p+vec2(5.2,1.3)-T*.8)),w=vec2(fb(p+1.9*q+vec2(1.7,9.2)+T*.7),fb(p+1.9*q+vec2(8.3,2.8)-T*.6));float f=fb(p+2.1*w);
  vec3 k=c(f*1.5+q.x*.9+T*.7+s*.13);float l=smoothstep(.27,.55,f*.55+w.x*.5);k=mix(vec3(.07,.0,.2)*l,k*1.15,l*l);k+=k*.7*pow(smoothstep(.5,.8,w.y),2.);
- float L=length((u-.5)*vec2(1.5,5.));k*=1.-.5*exp(-L*L*1.6);k*=smoothstep(0.,.75,t+.3-.5*length(u-.5));k=k/(1.+.28*k);
+ float L=length((u-.5)*vec2(1.5,2.9));k*=1.-.55*exp(-L*L*1.6);k*=smoothstep(0.,.75,t+.3-.5*length(u-.5));k=k/(1.+.28*k);
  k+=(h(gl_FragCoord.xy+t)-.5)*.035;float m=mix(.08,1.,o),e=smoothstep(m-.1,m,f*.75+.38*(1.-length(u-.5)));if(o<=0.)e=1.;
  vec3 g=k*(1.+1.2*(1.-e))*(1.-.4*o);gl_FragColor=vec4(clamp(g,0.,1.)*e,e);}`;
 export function paint(cv, seed) {
@@ -31,8 +32,8 @@ let live = false;
 export function playIntro() {
   if (live) return; live = true;
   const box = document.createElement('div'), cv = document.createElement('canvas'), wm = document.createElement('p'); box.className = 'intro'; box.setAttribute('aria-hidden', 'true'); wm.className = 'wm';
-  ['SATURDAY', 'CAFE'].forEach((w, j) => { const line = document.createElement('span'); [...w].forEach((l, i) => { const a = document.createElement('span'), b = document.createElement('i'); b.textContent = l; b.style.setProperty('--d', `${(j ? 620 + i * 60 : 180 + i * 65)}ms`); a.style.setProperty('--x', `${j ? (1.5 - i) * .62 : 0}em`); a.append(b); line.append(a); }); wm.append(line); });
-  box.append(cv, wm); document.body.append(box);
+  ['SATURDAY', 'CAFE'].forEach((w, j) => { const line = document.createElement('span'); [...w].forEach((l, i) => { const a = document.createElement('span'), b = document.createElement('i'); b.textContent = l; b.style.setProperty('--d', `${(j ? 1150 + i * 60 : 750 + i * 60)}ms`); a.style.setProperty('--x', `${j ? (1.5 - i) * .62 : 0}em`); a.append(b); line.append(a); }); wm.append(line); });
+  const lock = document.createElement('div'); lock.className = 'lock'; lock.append(drawnLogo(), wm); box.append(cv, lock); document.body.append(box);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, g = calm ? null : paint(cv, turn()); if (!g) box.classList.add('flat');
   const t0 = performance.now(); let out = 0, raf;
   const leave = () => { if (!out) { out = performance.now(); box.classList.add('out'); } }, done = () => { cancelAnimationFrame(raf); g?.end(); box.remove(); removeEventListener('keydown', leave); live = false; };

@@ -91,7 +91,9 @@ input[type=range]{appearance:none;width:100%;height:34px;background:none;margin:
 /* Animación al abrir */
 .boot .wm{animation:fade .3s .5s both}
 .intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}.intro canvas{position:absolute;inset:0;width:100%;height:100%}.intro.flat{background:var(--bg);transition:opacity .5s}.intro.flat.out{opacity:0}
-.intro .wm{position:relative;color:#fff;font-size:clamp(54px,17vw,132px);font-weight:560;margin:0;transition:transform 1s cubic-bezier(.6,0,.2,1),opacity .55s}.intro .wm>span{display:flex!important;justify-content:space-between;letter-spacing:.02em!important;margin:0!important}
-.intro .wm span span{overflow:hidden;overflow:clip;padding:.06em 0;margin:-.03em 0!important;letter-spacing:0!important}.intro .wm>span+span span{animation:spread 1.15s .95s cubic-bezier(.7,0,.15,1) both}.intro i{display:block;font-style:normal;animation:rise .85s var(--d) cubic-bezier(.16,1,.3,1) both}
+.intro .lock{position:relative;display:grid;justify-items:center;gap:clamp(20px,4vh,40px);color:#fff;transition:transform 1s cubic-bezier(.6,0,.2,1),opacity .55s}.intro .wm{font-size:clamp(44px,13.6vw,104px);font-weight:540;margin:0}.intro .wm>span{display:flex!important;justify-content:space-between;letter-spacing:.02em!important;margin:0!important}
+.intro .wm span span{overflow:hidden;overflow:clip;padding:.06em 0;margin:-.03em 0!important;letter-spacing:0!important}.intro .wm>span+span span{animation:spread 1.05s 1.45s cubic-bezier(.7,0,.15,1) both}.intro i{display:block;font-style:normal;animation:rise .85s var(--d) cubic-bezier(.16,1,.3,1) both}
 @keyframes rise{from{transform:translateY(112%)}}@keyframes spread{from{transform:translateX(var(--x))}}
-.intro.out .wm{opacity:0;transform:scale(1.07)}.intro.flat i,.intro.flat .wm span{animation:none!important}
+.intro.out .lock{opacity:0;transform:scale(1.07)}.intro.flat i,.intro.flat .wm span,.intro.flat .cups path{animation:none!important;opacity:1}
+.cups{display:block;overflow:visible}.intro .cups{width:clamp(170px,min(50vw,34vh),330px)}.intro .cups mask path{stroke-dasharray:1 2;animation:draw var(--t) var(--d) cubic-bezier(.45,.05,.3,1) both}.intro .cups .all{animation:fade .2s 1.95s both}
+@keyframes draw{from{stroke-dashoffset:1.02}to{stroke-dashoffset:0}}.gate .cups{width:104px;color:var(--ink)}
