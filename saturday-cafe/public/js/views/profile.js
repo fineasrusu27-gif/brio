@@ -1,3 +1,4 @@
+import { playIntro } from '../intro.js';
 import { html, useState, go, back, join, dec, Icon, toast, ask, num, plural } from '../lib.js';
 import { state, get, list, save, patch, remove, grinders, grinder, prefs, setPrefs, brews, exportAll, backend, api, stretch } from '../store.js';
 import { Head, Section, Row, Empty, Facts, Fav, Tabs, Field, TagInput, Chips, Num } from '../ui.js';
@@ -13,7 +14,7 @@ export function Profile() {
     <${Section} title="Equipo"><div class="rows"><${Row} title="Máquinas, agua y accesorios" sub=${join(P.machines, P.waters) || 'Sin añadir'} right=${next} onClick=${() => go('equipment')} /><${Row} title="Métodos propios" sub=${list('method').length ? list('method').map(m => m.name).join(', ') : 'Sin añadir'} right=${next} onClick=${() => go('methods')} /></div><//>
     <${Section} title="Guardado"><div class="rows"><${Row} title="Favoritos" sub=${plural(favs, 'elemento')} right=${next} onClick=${() => go('favorites')} /><${Row} title="Colecciones" sub=${plural(cols, 'colección', 'colecciones')} right=${next} onClick=${() => go('collections')} /></div><//>
     </div><div>
-    <${Section} title="Preferencias"><small>Lo que suelo buscar en una taza</small><${Chips} multi=${false} items=${Object.entries(GOALS)} value=${P.goal || 'balance'} onChange=${v => v && setPrefs({ goal: v })} label="Objetivo" /><div style="margin-top:20px">${sw('sound', 'Sonido en cada paso')}${sw('vibrate', 'Vibración en cada paso')}</div><//>
+    <${Section} title="Preferencias"><small>Lo que suelo buscar en una taza</small><${Chips} multi=${false} items=${Object.entries(GOALS)} value=${P.goal || 'balance'} onChange=${v => v && setPrefs({ goal: v })} label="Objetivo" /><div style="margin-top:20px">${sw('sound', 'Sonido en cada paso')}${sw('vibrate', 'Vibración en cada paso')}${sw('intro', 'Animación al abrir')}${P.intro !== false && html`<button class="txt" onClick=${playIntro}>Ver la animación</button>`}</div><//>
     <${Section} title="AI Barista"><p class="dim">${state.ai ? 'Activo. Al pedir una receta o un ajuste se envían a Claude los datos de ese café, tu molino y tus valoraciones.' : state.mode === 'server' ? 'Sin conexión con la IA. Las recetas y los ajustes usan las reglas de extracción de la app.' : 'Claude no está disponible en esta vista. La app usa sus propias reglas de extracción.'}</p><//>
     <${Section} title="Cuenta"><div class="rows">${state.mode === 'server' && html`<${Row} title="Cuenta y seguridad" sub="Cerrar sesión o eliminar la cuenta" right=${next} onClick=${() => go('account')} />`}<${Row} title=${state.mode === 'server' ? 'Exportar mis datos' : 'Copiar mis datos'} sub="Todo tu registro en JSON, sin las fotos" onClick=${dump} /></div><//>
     </div></div>`;

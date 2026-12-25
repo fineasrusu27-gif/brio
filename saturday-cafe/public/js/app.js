@@ -1,6 +1,7 @@
 import { html, useState, useEffect, Icon, route, go } from './lib.js';
 import { render } from '../vendor/preact.js';
-import { state, subscribe, backend } from './store.js';
+import { state, subscribe, backend, prefs } from './store.js';
+import { introOn, rememberIntro } from './intro.js';
 import { Overlay, Wordmark, Empty } from './ui.js';
 import { Gate } from './views/auth.js';
 import { Home } from './views/home.js';
@@ -23,4 +24,5 @@ function App() {
   if (!tab) return html`<${View} key=${key} id=${rt.id} /><${Overlay} />`;
   return html`<div class="shell"><nav class="nav" aria-label="Secciones"><${Wordmark} />${NAV.map(([v, t, i]) => html`<button aria-current=${tab === v ? 'page' : null} onClick=${() => go(v)}><${Icon} n=${i} /><span>${t}</span></button>`)}<p class="tag">Understand your coffee.<br />Perfect your brew.</p></nav><main>${warn && html`<p class="off" role="status">${warn}</p>`}<div class=${'page' + (rt.v === 'journal' ? ' wide' : '')} key=${key}><${View} id=${rt.id} /></div></main></div><${Overlay} />`;
 }
+subscribe(() => { const p = prefs().intro; if (state.user && p !== undefined && p !== introOn()) rememberIntro(p); }); // la preferencia viaja con la cuenta
 document.getElementById('app').replaceChildren(); render(html`<${App} />`, document.getElementById('app')); backend.start();
