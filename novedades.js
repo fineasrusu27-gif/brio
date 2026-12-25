@@ -1,5 +1,10 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:3,dia:'2026-12-25',
+ es:[['coach','Habla con tu coach','Pregúntale lo que quieras en Coach. Conoce tus entrenos, tu sueño y tu comida. Tienes 5 mensajes de prueba con tu cuenta.'],
+  ['swap','Cambia tu plan hablando','Dile que hoy solo tienes 20 minutos o que quieres otro ejercicio, y te lo cambia. Puedes deshacerlo.']],
+ en:[['coach','Talk to your coach','Ask anything in Coach. It knows your workouts, your sleep and your food. You get 5 free messages with your account.'],
+  ['swap','Change your plan by chatting','Say you only have 20 minutes today or want a different exercise, and it changes it for you. You can undo it.']]},
 {v:2,dia:'2026-12-25',
  es:[['food','Más de 100 comidas nuevas','Tostadas, bocadillos, platos de cuchara, ensaladas, cenas rápidas y mucho más en Añadir comida.'],
   ['clock','Ordenadas por momento','Desayuno, almuerzo, comida, merienda y cena. Se abre directamente en el que toca según la hora.']],

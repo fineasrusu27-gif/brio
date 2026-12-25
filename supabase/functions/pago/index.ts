@@ -133,7 +133,7 @@ async function atiende(pet: Request): Promise<Response> {
         customer: cliente,
         client_reference_id: yo.id,
         locale: idioma,
-        line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: PRECIO, tax_behavior: "inclusive", recurring: { interval: "month" }, product_data: { name: "Brío Premium", description: idioma === "en" ? "10 AI photos a day. It renews every month until you cancel." : "10 fotos con IA al día. Se renueva cada mes hasta que lo canceles." } } }],
+        line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: PRECIO, tax_behavior: "inclusive", recurring: { interval: "month" }, product_data: { name: "Brío Premium", description: idioma === "en" ? "AI coach (30 messages a day) and 10 AI food photos a day. It renews every month until you cancel." : "Coach con IA (30 mensajes al día) y 10 fotos de comida con IA al día. Se renueva cada mes hasta que lo canceles." } } }],
         subscription_data: { metadata: { usuario: yo.id } },
         custom_text: { submit: { message: "Paga una persona mayor de edad. Se puede cancelar cuando quieras desde Brío." } },
         success_url: vuelta + "?premium=ok",
