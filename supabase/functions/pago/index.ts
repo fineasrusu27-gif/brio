@@ -3,11 +3,13 @@
 import Stripe from "npm:stripe@23.4.0";
 
 const PUBLICA = "sb_publishable__qaDZ9gRuGu5Rw8HESPWng_mbm_2cQw";
-const WEB = "https://fineasrusu27-gif.github.io";
+const WEB = "https://brio.fineasrusu27.workers.dev";
+const VIEJA = "https://fineasrusu27-gif.github.io"; // la primera dirección, mientras la gente se cambia
 const PRECIO = 299; // céntimos al mes, IVA incluido
 const BASE = Deno.env.get("SUPABASE_URL");
 const CORS = {
   "Access-Control-Allow-Origin": WEB,
+  "Vary": "Origin",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
@@ -69,6 +71,12 @@ async function portal(s: Stripe, cliente: string, vuelta: string) {
 }
 
 Deno.serve(async (pet) => {
+  const r = await atiende(pet);
+  if (pet.headers.get("origin") === VIEJA) r.headers.set("Access-Control-Allow-Origin", VIEJA);
+  return r;
+});
+
+async function atiende(pet: Request): Promise<Response> {
   if (pet.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (pet.method !== "POST") return responde(405, { error: "metodo" });
   const sesion = pet.headers.get("authorization") ?? "";
@@ -80,14 +88,14 @@ Deno.serve(async (pet) => {
 
   let accion = "", vuelta = "";
   try { const d = await pet.json(); accion = String(d.accion); vuelta = String(d.vuelta ?? ""); } catch { return responde(400, { error: "datos" }); }
-  if (!/^https:\/\/fineasrusu27-gif\.github\.io\/brio\/(prueba\/)?$/.test(vuelta)) vuelta = WEB + "/brio/";
+  if (![WEB + "/", WEB + "/prueba/", VIEJA + "/brio/", VIEJA + "/brio/prueba/"].includes(vuelta)) vuelta = WEB + "/";
 
   const q = await fetch(`${BASE}/auth/v1/user`, { headers: { apikey: PUBLICA, authorization: sesion } });
   if (!q.ok) { await q.body?.cancel(); return responde(401, { error: "sesion" }); }
   const yo = await q.json() as { id: string; email?: string };
 
   // En la web normal no se vende nada con la clave de prueba: ahí solo valen tarjetas de mentira
-  const abierto = !clave.includes("_test_") || vuelta.endsWith("/prueba/");
+  const abierto = clave.includes("_test_") ? vuelta.endsWith("/prueba/") : vuelta === WEB + "/"; // en la dirección vieja no se vende
   if (accion === "estado") return responde(200, { abierto });
   if (accion === "comprar" && !abierto) return responde(503, { error: "clave" });
 
@@ -139,4 +147,4 @@ Deno.serve(async (pet) => {
     else console.error("Error", String(e));
     return responde(502, { error: "stripe" });
   }
-});
+}

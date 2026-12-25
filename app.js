@@ -203,7 +203,7 @@ const V={
 hoy(){
   const t=key(),s=prep(session(t)),done=trained(t),w=weights(),last=w.at(-1),n=eaten(t),g=target(),go=s&&!done&&!W;
   return`<div class="home"><header class="row"><p class="brand grow">${LOGO}Brío</p><button class="who" data-a="tab:yo" aria-label="Tu perfil, colores y ajustes">${face()}</button></header>
-  ${mode==='local'&&!link&&!LS.get('brio.sincuenta')?`<section class="card col"><div><h3>Crea tu cuenta</h3><p class="dim sm">Para no perder tus datos y verlos en otro móvil.</p></div><button class="btn pri" data-a="cuenta:nueva">Crear cuenta o entrar</button><button class="btn txt" data-a="cuno">Ahora no</button></section>`:''}
+  ${VIEJA&&mode==='local'?mudaCard():mode==='local'&&!link&&!LS.get('brio.sincuenta')?`<section class="card col"><div><h3>Crea tu cuenta</h3><p class="dim sm">Para no perder tus datos y verlos en otro móvil.</p></div><button class="btn pri" data-a="cuenta:nueva">Crear cuenta o entrar</button><button class="btn txt" data-a="cuno">Ahora no</button></section>`:''}
   ${mes()}
   <section class="card today"><div><p class="ey">Tu entrenamiento</p><h2>${W?cap(W.name):done?'Hecho por hoy':s?cap(title(s)):'Hoy descansas'}</h2><p class="dim">${W?'Lo tienes a medias':done?'Buen trabajo. Ahora come algo y descansa.':s?`${s.ex.length} ejercicios, ${mins(s)} min, ${where(s)}`:'Pasea un rato y duerme bien.'}</p></div>
   <div class="stage">${fig(go?{q:s.ex.map(x=>x.id),l:'Tus ejercicios de hoy, animados: '+s.ex.map(x=>EX[x.id].n).join(', ')}:{m:done?'win':'idle',p:[],l:done?'Tu personaje celebrando':'Tu personaje descansando'})}</div>
@@ -612,7 +612,9 @@ const planCard=()=>mode==='local'?`<button class="card swc" data-a="premium"><sp
 async function vuelvePago(){const q=new URLSearchParams(location.search).get('premium');if(!q)return;history.replaceState(null,'',location.pathname);if(!link)return;if(q==='no')return toast('No se ha cobrado nada');
   if(q==='ok')toast('Comprobando el pago…');let ok=false;for(let i=0;i<(q==='ok'?6:1)&&!ok;i++){if(i)await new Promise(r=>setTimeout(r,2500));ok=(await pago('sincro').catch(()=>({}))).premium}
   await cargaPlan();if(q==='ok')toast(ok?'¡Ya eres Premium!':'El pago aún no está confirmado. Míralo en un rato en tu perfil.')}
-async function boot(h){
+const NUEVA='https://brio.fineasrusu27.workers.dev/',VIEJA=location.hostname==='fineasrusu27-gif.github.io';
+const mudaCard=()=>`<section class="card col"><div><h3>Brío se ha mudado</h3><p class="dim sm">${link?'Entra en la dirección nueva con tu correo y tu contraseña. Tus datos salen solos.':'Crea antes tu cuenta aquí y entra con ella en la dirección nueva. Así no pierdes nada.'}</p></div>${link?'':'<button class="btn pri" data-a="cuenta:nueva">Crear cuenta o entrar</button>'}<a style="text-decoration:none;${link?'':'color:var(--ink)'}" class="btn ${link?'pri':'txt'}" href="${NUEVA}" target="_blank" rel="noopener">Abrir la dirección nueva</a>${link?'':'<p class="dim sm">¿Sin cuenta? En tu perfil, toca Guardar una copia, y recupérala en la nueva.</p>'}</section>`;
+async function boot(h){if(VIEJA&&navigator.onLine&&!link&&!LS.get('cima.data')?.profile&&!LS.get('brio.sesion')){location.replace(NUEVA);return}
   W=LS.get('cima.w2');if(W&&!W.ex?.every(e=>EX[e.id]))W=null;if(h.tab&&V[h.tab]&&h.tab!=='crear')tab=h.tab;draft=h.draft||'';foodTxt=h.foodTxt||'';Z=h.Z||null;
   const set=(m,s)=>{if(mode==='demo')real={S:s,mode:m};else{mode=m;S=s;if(h.sheet&&P()?.eq&&S.plan){F=h.F||{};try{open(h.sheet.n,h.sheet)}catch{}}render();for(const i in h.vals||{}){const e=document.getElementById(i);if(e&&e.type!=='file')e.value=h.vals[i]}}};
   const C=window.claude,local=()=>set('local',LS.get('cima.data')||{});if(!C?.use){aiReady=true;local();if(link)sube();cargaPlan();vuelvePago();return}
