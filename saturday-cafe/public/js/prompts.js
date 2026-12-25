@@ -7,7 +7,7 @@ Molienda: da siempre un número en la escala del molino recibido. No conviertas 
 El historial de la persona vale más que las cifras publicadas.`;
 export const SCHEMAS = {
   recipe: obj({ temp: N, dose: N, water: N, yield: N, time: N, grind: N, grind_note: S, preinf: N, prep: S, steps: arr(obj({ t: N, to: N, label: S, note: S })), why: arr(obj({ param: S, reason: S })), expect: S }),
-  diagnose: obj({ summary: S, cause: S, why: S, keep: S, expect: S, param: { type: 'string', enum: ['grind', 'temp', 'water', 'yield', 'dose', 'time', 'pours', 'prep', 'none'] }, value: N, direction: { type: ['integer', 'null'], enum: [-1, 1, null] }, prep_text: S, base: { type: 'string', enum: ['current', 'best'] } }),
+  diagnose: obj({ summary: S, cause: S, why: S, keep: S, expect: S, param: { type: 'string', enum: ['grind', 'temp', 'water', 'yield', 'dose', 'time', 'pours', 'prep', 'none'] }, value: N, direction: { type: 'string', enum: ['finer', 'coarser', 'none'] }, prep_text: S, base: { type: 'string', enum: ['current', 'best'] } }),
   scan: obj({ name: S, roaster: S, country: S, region: S, farm: S, producer: S, varieties: arr(S), altitude: S, process: S, roast: S, roastDate: S, weight: N, notes: arr(S) }),
 };
 export const KINDS = Object.keys(SCHEMAS);
@@ -17,7 +17,7 @@ Filtro: rellena water (g totales) y deja yield y preinf en null. Espresso: relle
 steps: t en segundos desde el inicio, en orden. "to" es el peso acumulado en la báscula al acabar ese paso, o null si no se vierte. El último vertido coincide con water (o yield en espresso). El último paso marca el final y su t es igual a time.
 Respeta la dosis y la intensidad que pide la persona. why: de 2 a 4 motivos, cada uno con el parámetro y una frase que lo relacione con este café concreto. expect: una frase sobre la taza.`,
   diagnose: `La persona ha preparado la receta y cuenta cómo ha quedado. Propón UN SOLO cambio, pequeño, y explica por qué.
-param: el único parámetro que cambia; "none" si está perfecto o si falta información. value: valor nuevo absoluto (molienda en la escala del molino, °C, g, segundos o número de vertidos contando el bloom). Si la molienda actual es null, deja value en null y usa direction: -1 más fino, 1 más grueso. prep_text solo si param es prep.
+param: el único parámetro que cambia; "none" si está perfecto o si falta información. value: valor nuevo absoluto (molienda en la escala del molino, °C, g, segundos o número de vertidos contando el bloom). Si la molienda actual es null, deja value en null y usa direction: "finer" más fino, "coarser" más grueso. En los demás casos, "none". prep_text solo si param es prep.
 No repitas un cambio que ya empeoró la taza en las versiones anteriores. Si la versión actual puntuó peor que otra, usa base "best" y calcula value desde esa.
 summary: la acción en una frase. cause: qué ha pasado en la extracción. why: por qué ese cambio lo corrige en este café. keep: qué debe quedar igual. expect: qué debería notar.`,
   scan: `Lee la etiqueta de este paquete de café y devuelve los datos. Copia solo lo que se ve; deja vacío ("" , [] o null) lo que no aparezca. País, proceso, variedades y notas en español. process: Lavado, Natural, Honey, Anaeróbico, Co-fermentado u otro. roast: Claro, Medio claro, Medio, Medio oscuro, Oscuro o "". roastDate en AAAA-MM-DD solo si la fecha es completa. weight en gramos. altitude en metros.`,

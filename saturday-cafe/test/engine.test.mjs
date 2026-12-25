@@ -49,3 +49,9 @@ test('lo que proponga la IA se acota', () => {
   assert.equal(safeChange({ param: 'nada', value: 1 }, r, G('c40'), M('v60')), null);
   const s = applyChange(r, safeChange({ param: 'pours', value: 3 }, r, G('c40'), M('v60')), { method: M('v60'), grinder: G('c40'), version: 2 }); assert.equal(pourCount(s), 3);
 });
+
+test('los esquemas de la IA no mezclan enum con tipos múltiples (la API los rechaza con un 400)', async () => {
+  const { SCHEMAS } = await import('../public/js/prompts.js');
+  const walk = (o, p) => { if (!o || typeof o !== 'object') return; assert.ok(!(o.enum && Array.isArray(o.type)), p); for (const [k, v] of Object.entries(o)) walk(v, p + '.' + k); };
+  walk(SCHEMAS, 'SCHEMAS');
+});

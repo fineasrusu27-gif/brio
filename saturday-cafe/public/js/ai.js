@@ -40,7 +40,7 @@ export async function aiDiagnose({ recipe: r, brew, method: m }) {
   try {
     const best = versions.filter(v => v.rating).reduce((a, v) => !a || v.rating > a.rating ? v : a, null), c = get('coffee', r.coffeeId);
     const a = await backend.ask('diagnose', { cafe: c && coffeeFacts(c), metodo: { nombre: m.name, tipo: m.kind }, molino: grinderFacts(g), objetivo: GOALS[r.goal], receta_actual: recipeFacts(r), resultado: brewFacts(brew), versiones: versions.map(v => ({ version: v.recipe.version || 1, valoracion: v.rating, cambio: v.recipe.change, ...recipeFacts(v.recipe), steps: undefined })), mejor_version: best?.recipe.version ?? null, gustos: tastes(m.kind), otras_preparaciones: history(r, g), propuesta_por_reglas: { accion: local.summary, cambio: local.change } });
-    const base = a.base === 'best' && best ? best.recipe : r, raw = a.param === 'none' ? null : { param: a.param, value: a.value, dir: a.direction, text: a.prep_text }, change = raw && safeChange(raw, base, g, m);
+    const base = a.base === 'best' && best ? best.recipe : r, raw = a.param === 'none' ? null : { param: a.param, value: a.value, dir: { finer: -1, coarser: 1 }[a.direction], text: a.prep_text }, change = raw && safeChange(raw, base, g, m);
     if (raw && !change || !str(a.summary) || !str(a.why)) return { ...local, error: 'La propuesta de la IA no era válida.' };
     if (raw && change.param !== 'prep' && change.value != null && num(a.value) != null && Math.abs(change.value - num(a.value)) > Math.max(.6, (g?.step || 0))) return { ...local, error: 'La IA proponía un cambio demasiado grande.' };
     return { summary: str(a.summary), cause: str(a.cause), why: str(a.why), keep: str(a.keep), expect: str(a.expect), change, baseId: base.id, source: 'ai' };
