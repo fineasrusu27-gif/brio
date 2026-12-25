@@ -1,5 +1,10 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:2,dia:'2026-12-25',
+ es:[['food','Más de 100 comidas nuevas','Tostadas, bocadillos, platos de cuchara, ensaladas, cenas rápidas y mucho más en Añadir comida.'],
+  ['clock','Ordenadas por momento','Desayuno, almuerzo, comida, merienda y cena. Se abre directamente en el que toca según la hora.']],
+ en:[['food','Over 100 new foods','Toast, sandwiches, stews, salads, quick dinners and much more in Add food.'],
+  ['clock','Sorted by time of day','Breakfast, mid-morning, lunch, afternoon snack and dinner. It opens on the right one for the time.']]},
 {v:1,dia:'2026-12-25',
  es:[['info','Brío, también en inglés','Cambia de idioma cuando quieras: toca tu cara en Inicio y busca Idioma.'],
   ['cam','Foto de tu plato con IA','Haz una foto a la comida y Brío calcula las calorías. Tienes 3 de prueba al crear tu cuenta.'],
