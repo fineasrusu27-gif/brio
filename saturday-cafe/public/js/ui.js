@@ -21,18 +21,24 @@ export const Dots = ({ text }) => { let x = 0; const out = []; for (const ch of 
 export const Slider = ({ label, value, onChange, min = 0, max = 100, step = 5, ends, unit = '%', ticks = 7, id, show }) => { const v = value ?? (min + max) / 2; return html`<div class=${'slider' + (value == null ? ' unset' : '')}><div class="slh"><label for=${id}>${label}</label><output>${value == null ? '–' : show ? show(v) : dec(v) + unit}</output></div><input id=${id} type="range" min=${min} max=${max} step=${step} value=${v} style=${`--p:${(v - min) / (max - min) * 100}%`} onInput=${e => onChange(+e.target.value)} onClick=${e => value == null && onChange(+e.target.value)} />${ends && html`<div class="ends"><span>${ends[0]}</span>${Array.from({ length: ticks }, () => html`<i />`)}<span>${ends[1]}</span></div>`}</div>`; };
 export const Chips = ({ items, value = [], onChange, multi = true, label }) => html`<div class="chips" role="group" aria-label=${label}>${items.map(x => { const [k, t] = Array.isArray(x) ? x : [x, x], on = multi ? value.includes(k) : value === k; return html`<button type="button" aria-pressed=${on} onClick=${() => onChange(multi ? (on ? value.filter(v => v !== k) : [...value, k]) : on ? '' : k)}>${t}</button>`; })}</div>`;
 
-/* Dial semicircular: el gesto principal de la app */
-export function Dial({ items, value, onChange, label, children }) {
-  const ref = useRef(), n = items.length, i = Math.max(0, items.findIndex(x => x.id === value)), ang = n > 1 ? 72 - 144 * i / (n - 1) : 0, pt = (a, R) => [Math.cos(a * Math.PI / 180) * R, -Math.sin(a * Math.PI / 180) * R];
-  const set = k => { k = clamp(k, 0, n - 1); if (k !== i) { onChange(items[k].id); navigator.vibrate?.(5); } };
-  const from = e => { const b = ref.current.getBoundingClientRect(), a = Math.atan2(-(e.clientY - b.top - b.height / 2), Math.max(1, e.clientX - b.left)) * 180 / Math.PI; set(Math.round((72 - a) / 144 * (n - 1))); };
-  const [x, y] = pt(ang, 140);
-  return html`<div class="dial"><svg ref=${ref} viewBox="0 -156 156 312" preserveAspectRatio="xMinYMid meet" role="slider" tabindex="0" aria-label=${label} aria-valuemin="1" aria-valuemax=${n} aria-valuenow=${i + 1} aria-valuetext=${items[i]?.name}
-    onPointerDown=${e => { e.currentTarget.setPointerCapture(e.pointerId); from(e); }} onPointerMove=${e => e.buttons && from(e)} onKeyDown=${e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); set(i + d); } }}>
-    <defs><linearGradient id="dg" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#5f5f5f" /><stop offset="1" stop-color="#f0f0f0" /></linearGradient></defs>
-    <path class="track" d="M8 -139.8A140 140 0 0 1 8 139.8" /><path class="fill" d=${`M${x} ${y}A140 140 0 0 1 8 139.8`} />
-    ${items.map((_, k) => { const [a, b] = pt(72 - 144 * k / Math.max(1, n - 1), 122); return html`<circle class=${'dot' + (k === i ? ' on' : '')} cx=${a} cy=${b} r="1.8" />`; })}<circle class="knob" cx=${x} cy=${y} r="10" /></svg><div class="dialc">${children}</div></div>`;
+/* Anillo de rayas: se gira con el dedo, con las flechas del teclado o con los botones */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, SWEEP = 324, N = 54;
+export function Ring({ label, value, min, max, step, text, note, onChange }) {
+  const frac = value == null ? .5 : clamp((value - min) / (max - min), 0, 1), [f, setF] = useState(calm() ? frac : 0), now = useRef(f), hold = useRef(false), box = useRef();
+  useEffect(() => { if (hold.current || calm()) { now.current = frac; setF(frac); return; } let raf; const run = () => { const d = frac - now.current; now.current = Math.abs(d) < .002 ? frac : now.current + d * .17; setF(now.current); if (now.current !== frac) raf = requestAnimationFrame(run); }; run(); return () => cancelAnimationFrame(raf); }, [frac]);
+  const put = v => { v = clamp(+(Math.round(v / step) * step).toFixed(4), min, max); if (v !== value) { onChange(v); navigator.vibrate?.(4); } }, by = n => { hold.current = false; put((value ?? (min + max) / 2) + n * step); };
+  const from = (e, first) => { const b = box.current.getBoundingClientRect(), a = Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) * 180 / Math.PI, k = clamp((a + SWEEP / 2) / SWEEP, 0, 1); if (first || Math.abs(k - frac) < .4) put(min + k * (max - min)); };
+  return html`<div class="ring"><svg ref=${box} viewBox="-150 -150 300 300" role="slider" tabindex="0" aria-label=${label} aria-valuemin=${min} aria-valuemax=${max} aria-valuenow=${value ?? undefined} aria-valuetext=${text} onKeyDown=${e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); by(d); } }}>
+    ${Array.from({ length: N + 1 }, (_, i) => { const near = Math.exp(-(((i / N - f) * N / 1.7) ** 2)); return html`<line y1=${-112 + near * 9} y2=${-126 - near * 13} transform=${`rotate(${i / N * SWEEP - SWEEP / 2})`} stroke-width=${1.3 + near * 3.4} opacity=${value == null ? .3 : .34 + near * .66} />`; })}
+    <circle class="hit" r="122" onPointerDown=${e => { e.currentTarget.setPointerCapture(e.pointerId); hold.current = true; from(e, true); }} onPointerMove=${e => e.buttons && from(e)} onPointerUp=${() => { hold.current = false; }} /></svg>
+    <div class="ringc"><small>${label}</small><b>${text}</b>${note && html`<small>${note}</small>`}<div><button aria-label=${`Menos ${label.toLowerCase()}`} onClick=${() => by(-1)}><${Icon} n="minus" s=${20} /></button><button aria-label=${`Más ${label.toLowerCase()}`} onClick=${() => by(1)}><${Icon} n="plus" s=${20} /></button></div></div></div>`;
 }
+/* Opciones para tocar, con «Otro» para lo que falte */
+export function Pick({ items, value, onChange, label, id, other = 'Otro' }) {
+  const [own, set] = useState(!!value && !items.includes(value));
+  return html`<div class="field pick"><span class="lab" id=${id + '-l'}>${label}</span><div class="chips" role="group" aria-labelledby=${id + '-l'}>${items.map(x => html`<button type="button" aria-pressed=${!own && value === x} onClick=${() => { set(false); onChange(!own && value === x ? '' : x); }}>${x}</button>`)}${other && html`<button type="button" aria-pressed=${own} onClick=${() => { set(!own); onChange(''); }}>${other}</button>`}</div>${own && html`<input id=${id} aria-label=${`${label}: ${other.toLowerCase()}`} placeholder="Escríbelo" maxlength="80" value=${value || ''} onInput=${e => onChange(e.target.value)} ref=${e => e && !e.dataset.f && (e.dataset.f = 1, e.focus({ preventScroll: true }))} />`}</div>`;
+}
+export const AiPill = () => html`<button class="aip" onClick=${() => go('ai')}><${Icon} n="spark" s=${18} />Barista IA</button>`;
 
 export function Photo({ id, alt = '', cls = '' }) { const [bad, set] = useState(false); useEffect(() => set(false), [id]); return id && !bad ? html`<img class=${'photo ' + cls} src=${photoUrl(id)} alt=${alt} onError=${() => set(true)} />` : null; }
 export function PhotoPick({ value = [], max = 1, onChange, onFile, id }) {

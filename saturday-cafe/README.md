@@ -2,7 +2,7 @@
 
 *Understand your coffee. Perfect your brew.*
 
-App de café de especialidad: biblioteca de cafés, recetas de filtro y espresso, modo preparación, AI Barista, diario, degustaciones, cafeterías con mapa y colecciones. Vive en esta carpeta y no comparte nada con Brío.
+App de café de especialidad: biblioteca de cafés, recetas de filtro y espresso, modo preparación, AI Barista, diario, degustaciones, buscador de cafeterías por ciudad y colecciones. Vive en esta carpeta y no comparte nada con Brío.
 
 ## Usarla en tu ordenador
 
@@ -25,7 +25,7 @@ Sin la clave todo funciona igual, pero las recetas y los ajustes salen de las re
 
 ## Cómo está hecha
 
-- `src/worker.js`: cuentas, sincronización, fotos, IA y búsqueda de direcciones. Base de datos D1.
+- `src/worker.js`: cuentas, sincronización, fotos, IA y búsqueda de cafeterías. Base de datos D1.
 - `public/`: la app. Módulos de JavaScript sin compilar.
   - `js/engine.js`: recetas y reglas de ajuste. Un cambio cada vez; la original no se toca.
   - `js/ai.js`: pide la receta o el ajuste a la IA y descarta lo que no sea válido.
@@ -39,12 +39,12 @@ npm test           # motor de recetas
 npm run e2e        # la app entera en un navegador; necesita `npm run dev` en marcha y Playwright instalado
 ```
 
-`test/ia.mjs` usa una API simulada y no gasta nada.
+`test/ia.mjs` y `test/cafes.mjs` usan servidores simulados y no gastan nada.
 
 ## Molinos
 
-Los márgenes de `js/data.js` son estimaciones publicadas, cada una con su fuente en `src`. Cuando no hay datos fiables (EK43, K-Ultra, JX-Pro, Q2) la app no da ningún número y aprende del tuyo.
+Los márgenes de `js/data.js` son estimaciones publicadas, cada una con su fuente en `src`. Cuando no hay datos fiables (casi todos los Mahlkönig de cafetería, K-Ultra, JX-Pro, Q2) la app no da ningún número y aprende del tuyo.
 
 ## Créditos
 
-Preact y htm, Leaflet, Inter (OFL), Natural Earth (dominio público), mapa y direcciones de OpenStreetMap. El servidor público de Nominatim es para poco uso; con mucho tráfico, cambia `GEOCODER`.
+Preact y htm, Inter (OFL), Natural Earth (dominio público), cafeterías de OpenStreetMap (ODbL) con Overpass, y Photon o Nominatim de reserva. Son servidores públicos para poco uso: cada ciudad se guarda 14 días, y con mucho tráfico conviene cambiar `OVERPASS`, `PHOTON` y `GEOCODER`.

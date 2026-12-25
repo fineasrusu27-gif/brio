@@ -14,7 +14,7 @@ const TOP = 'SATURDAY', LOW = 'CAFE', GAP = 34, wide = w => [...w].reduce((n, c)
 const clamp = v => Math.min(1, Math.max(0, v)), soft = v => { v = clamp(v); return v < .5 ? 16 * v ** 5 : 1 - (2 - 2 * v) ** 5 / 2; }, land = v => 1 - (1 - clamp(v)) ** 4;
 /* Todo el dibujo en el instante t (ms) */
 const frame = (t, W, H) => {
-  const w0 = Math.min(W - 28, H * .95), w1 = Math.min(w0 * .8, 460), cup = w1 * .5, sp = w1 * .13, m = soft((t - 850) / 1050), w = w0 + (w1 - w0) * m, q = w / FULL * 1000, q1 = w1 / FULL * 1000, gap = q1 * .2 + (q * .13 - q1 * .2) * (1 - m);
+  const w0 = Math.min(W - 28, H * .95), w1 = Math.min(w0 * .46, 230), cup = w1 * .46, sp = w1 * .13, m = soft((t - 850) / 1050), w = w0 + (w1 - w0) * m, q = w / FULL * 1000, q1 = w1 / FULL * 1000, gap = q1 * .2 + (q * .13 - q1 * .2) * (1 - m);
   const all = cup + sp + q1 * 2.2, mid = H / 2 + (cup + sp) / 2 * m, tall = (H - 2 * Math.max(26, H * .045) - gap) / 2, k = q / 1000; const b = 190 * (1 - m); let d = '', x = (W - w) / 2;
   const high = (i, n) => { const p = soft((t - 850 - i * 28) / 900), a = .8 + .2 * land((t - i * 30) / 620); return Math.max(0, tall * a * (1 - p) + q * p - q) / k; };
   [...TOP].forEach((c, i) => { const e = high(i); d += letter(c, x, mid - gap / 2 - q - e * k, q, 0, e, b); x += (G[c][0] + GAP) * k; });

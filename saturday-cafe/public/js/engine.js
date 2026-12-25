@@ -75,7 +75,7 @@ export function learn(brews, kind) {
 }
 
 /* ---------- Receta ---------- */
-export function makeRecipe({ coffee: c = {}, method: m, grinder, goal = 'balance', dose, intensity = 60, brews = [], drink = 'Espresso', filter, custom = {} }) {
+export function makeRecipe({ coffee: c = {}, method: m, grinder, goal = 'balance', dose, want = {}, brews = [], drink = 'Espresso', filter, custom = {} }) {
   const why = [], esp = m.kind === 'espresso', proc = (c.process || '').toLowerCase(), roast = (c.roast || '').toLowerCase(), age = daysSince(c.roastDate), alt = parseInt(String(c.altitude || '').replace(/[.\s]/g, ''), 10) || 0;
   let temp = m.temp, ratio = m.ratio, time = m.time, shift = 0, bloom = 45, pours = m.pours;
   dose = num(dose) || m.dose;
@@ -91,20 +91,21 @@ export function makeRecipe({ coffee: c = {}, method: m, grinder, goal = 'balance
   if (goal === 'sweet') { shift -= .05; why.push(['Objetivo', 'Para ganar dulzor busco una extracción un poco más alta.']); }
   if (goal === 'body') { ratio -= esp ? .4 : 1; shift -= .1; if (m.kind === 'pour') pours += 1; why.push(['Objetivo', 'Para ganar cuerpo: menos agua por gramo, más fino y más vertidos.']); }
   if (esp) { ratio += { Ristretto: -.7, Lungo: .9, Americano: .2, Cortado: -.1, 'Flat white': -.2, Cappuccino: -.2, Latte: -.2 }[drink] || 0; if (/Cortado|white|Capp|Latte/.test(drink)) why.push(['Bebida', 'Con leche va mejor un espresso algo más concentrado.']); }
-  ratio += (60 - intensity) / (esp ? 60 : 20);
   const L = learn(brews, m.kind);
   if (L.good >= 3) {
     const a = L.ratio && clamp(L.ratio - ratio, -1, 1) / 2, b = L.temp && clamp(L.temp - temp, -2, 2) / 2;
-    if (a && intensity === 60 && (!esp || drink === 'Espresso')) ratio += a; if (b) temp += b;
+    if (a && (!esp || drink === 'Espresso')) ratio += a; if (b) temp += b;
     why.push(['Tus gustos', `Me acerco a la media de tus ${L.good} preparaciones con 4 o más estrellas.`]);
   }
   ratio = esp ? clamp(ratio, 1.2, 4) : clamp(ratio, 11, 19);
-  temp = clamp(Math.round(temp), 80, 97);
+  if (want.ratio) ratio = want.ratio; temp = want.temp ?? clamp(Math.round(temp), 80, 97);
   if (m.kind === 'pour') time = r5(time * Math.pow(dose / m.dose, .35));
+  if (want.time) time = want.time;
   const gr = grindFor({ grinder, method: m, shift, brews, coffeeId: c.id });
-  const o = { type: esp ? 'espresso' : 'filter', method: m.id, coffeeId: c.id || null, grinderId: grinder?.id || null, grind: gr.value, grindBasis: gr.basis, grindNote: gr.note, grindText: gr.text, dose, temp, time, goal, intensity, filter: filter || m.filters[0], source: 'engine' };
-  if (esp) Object.assign(o, { yield: r1(dose * ratio), pressure: 9, preinf: light ? 8 : 5, drink, prep: 'Distribuye con WDT, nivela y prensa recto con presión constante.' });
-  else o.water = r5(dose * ratio);
+  const o = { type: esp ? 'espresso' : 'filter', method: m.id, coffeeId: c.id || null, grinderId: grinder?.id || null, grind: gr.value, grindBasis: gr.basis, grindNote: gr.note, grindText: gr.text, dose, temp, time, goal, filter: filter || m.filters[0], source: 'engine' };
+  if (esp) Object.assign(o, { yield: r1(dose * ratio), pressure: want.pressure ?? 9, preinf: Math.min(want.preinf ?? (light ? 8 : 5), time - 5), drink, prep: 'Distribuye con WDT, nivela y prensa recto con presión constante.' });
+  else o.water = want.ratio ? Math.round(dose * ratio) : r5(dose * ratio);
+  if (want.grind != null) Object.assign(o, { grind: want.grind, grindText: grindText(grinder, want.grind), grindBasis: 'yours', grindNote: 'Ajuste elegido por ti.' });
   Object.assign(o, custom);
   o.steps = buildSteps({ method: m, dose, water: o.water, time, pours, bloomTime: bloom, out: o.yield, preinf: o.preinf });
   o.why = why.map(([param, reason]) => ({ param, reason }));

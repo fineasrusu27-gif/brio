@@ -1,0 +1,40 @@
+import { html, useState, useEffect, go, join, norm, today, Icon, toast, sheet, closeSheet, plural } from '../lib.js';
+import { backend, list, save, get, prefs, setPrefs } from '../store.js';
+import { Head, Section, Row, Pick, Chips, Rate, Empty } from '../ui.js';
+import { SIPS, ORIGINS } from '../data.js';
+import { cities, countryEs } from '../geo.js';
+let at = null, found = null; // la ciudad y su lista sobreviven al cambiar de pantalla
+const MILK = ['Espresso', 'Cortado', 'Cappuccino', 'Flat white', 'Latte'];
+/* Guarda la cafetería (una sola vez) y, si se indica, lo que se bebió */
+const keep = (c, city) => list('place').find(p => (c.i && p.osm === c.i) || (norm(p.name) === norm(c.n) && norm(p.city) === norm(city[0]))) || save('place', { name: c.n, address: c.a || '', web: c.w || '', osm: c.i || '', city: city[0], country: countryEs(city[1]), lat: c.lat ?? city[2], lng: c.lng ?? city[3], date: today(), photos: [] });
+function Drank({ cafe, city }) {
+  const [d, set] = useState({ notes: [] }), up = p => set({ ...d, ...p }), [name, setName] = useState(''), c = { ...cafe, n: cafe.n || name.trim() };
+  const ok = f => () => { if (!c.n) return toast('Falta el nombre de la cafetería'); f(); };
+  const done = ok(() => { if (!d.drink) return toast('Toca qué te tomaste'); const p = keep(c, city), t = save('tasting', { name: join(d.drink, d.country).replace(' · ', ', '), drink: d.drink, methodId: MILK.includes(d.drink) ? 'espresso' : '', country: d.country || '', notes: d.notes, rating: d.rating, date: today(), placeId: p.id }); closeSheet(); toast('Apuntado en tu mes', { label: 'Ver', run: () => go('tasting', t.id) }); });
+  return html`<div class="stack gap" style="margin-top:0">${!cafe.n && html`<div class="field"><label for="x-name">Nombre de la cafetería</label><input id="x-name" maxlength="120" value=${name} onInput=${e => setName(e.target.value)} /></div>`}
+    <${Pick} id="x-drink" label="¿Qué te tomaste?" items=${SIPS} value=${d.drink} onChange=${drink => up({ drink })} /><${Pick} id="x-country" label="¿De dónde era el café?" items=${ORIGINS.slice(0, 7)} value=${d.country} onChange=${country => up({ country })} />
+    <div class="field"><span class="lab">¿A qué te supo?</span><${Chips} label="Notas" items=${['Melocotón', 'Jazmín', 'Limón', 'Fresa', 'Miel', 'Caramelo', 'Chocolate', 'Avellana']} value=${d.notes} onChange=${notes => up({ notes })} /></div><div class="field"><span class="lab">¿Qué nota le das?</span><${Rate} id="x-rate" value=${d.rating} onChange=${rating => up({ rating })} /></div>
+    <button class="btn" onClick=${done}>APUNTAR</button><button class="btn line" onClick=${ok(() => { keep(c, city); closeSheet(); toast('Cafetería guardada'); })}>Solo guardar la cafetería</button></div>`;
+}
+const drank = (cafe, city) => sheet(cafe.n || 'Otra cafetería', () => html`<${Drank} cafe=${cafe} city=${city} />`);
+export function Explore() {
+  const [city, setCity] = useState(at), [C, setC] = useState([]), [q, setQ] = useState(''), [land, setLand] = useState(''), [res, setRes] = useState(found), [f, setF] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [n, more] = useState(30);
+  useEffect(() => { cities().then(setC); }, []);
+  const search = async (c, text) => { setErr(''); setBusy(true); try { const v = await backend.cafes(c[2], c[3], text); if (at !== c) return; if (text) { const has = new Set((found || []).map(x => x.i)); found = [...v.filter(x => !has.has(x.i)), ...(found || [])]; if (!v.length) toast('No aparece. Puedes añadirla con «Otra cafetería».'); } else found = v; setRes(found); } catch (e) { if (at === c) setErr({ red: 'No hay conexión.', limite: 'Has llegado al tope de búsquedas de hoy.' }[e.code] || 'El buscador de cafeterías no responde ahora mismo.'); } finally { if (at === c) setBusy(false); } };
+  const pick = c => { at = c; found = null; setRes(null); setCity(c); setF(''); more(30); scrollTo(0, 0); setPrefs({ cities: [c, ...(prefs().cities || []).filter(x => x[0] !== c[0] || x[1] !== c[1])].slice(0, 6) }); if (backend.cafes) search(c); };
+  if (!city) {
+    const s = norm(q).trim(), lands = s.length > 1 ? [...new Set(C.map(c => c[1]))].filter(x => norm(countryEs(x)).startsWith(s) || norm(x).startsWith(s)).slice(0, 3) : [], hits = land ? C.filter(c => c[1] === land && (!s || norm(c[0]).startsWith(s) || norm(c[4]).startsWith(s))).slice(0, 18) : s.length > 1 ? C.filter(c => norm(c[0]).startsWith(s) || norm(c[4]).startsWith(s)).slice(0, 8) : [], mine = prefs().cities || [];
+    return html`<${Head} up=${['journal', 'places']} title="¿Dónde estás?" sub="Elige una ciudad y te enseñamos sus cafeterías." />
+      <div class="search"><${Icon} n="search" s=${18} /><input id="city-q" type="search" autocomplete="off" placeholder=${land ? `Ciudad de ${countryEs(land)}` : 'Ciudad o país'} aria-label="Ciudad o país" value=${q} onInput=${e => setQ(e.target.value)} /></div>
+      ${land ? html`<div class="chips"><button aria-pressed="true" onClick=${() => setLand('')}>${countryEs(land)}<${Icon} n="close" s=${12} /></button></div>` : lands.length > 0 && html`<div class="chips">${lands.map(x => html`<button onClick=${() => { setLand(x); setQ(''); }}>Todo ${countryEs(x)}</button>`)}</div>`}
+      ${hits.length > 0 ? html`<div class="rows" style="margin-top:18px">${hits.map(c => html`<${Row} title=${c[0]} sub=${countryEs(c[1])} right=${html`<${Icon} n="next" s=${18} />`} onClick=${() => pick(c)} />`)}</div>` : s.length > 1 && !lands.length ? html`<p class="dim" style="padding:22px 0">No encuentro ese sitio. Prueba con la ciudad grande más cercana.</p>` : html`<${Section} title=${mine.length ? 'Donde ya has estado' : 'Ideas de viaje'}><div class="chips big">${(mine.length ? mine : [['Bucharest', 'Bucarest'], ['Madrid', 'Madrid'], ['Copenhagen', 'Copenhague'], ['London', 'Londres'], ['Tokyo', 'Tokio']].map(x => C.find(c => c[4] === x[0] || c[0] === x[1])).filter(Boolean)).map(c => html`<button onClick=${() => pick(c)}>${c[0]}</button>`)}</div><//>`}`;
+  }
+  const v = (res || []).filter(c => norm(c.n + ' ' + c.a).includes(norm(f))), mine = new Set(list('place').map(p => p.osm).filter(Boolean));
+  return html`<${Head} up=${['journal', 'places']} title=${city[0]} sub=${join(countryEs(city[1]), res && plural(res.length, 'cafetería'))}><button class="txt" style="margin-right:11px" onClick=${() => { at = found = null; setCity(null); setQ(''); setLand(''); }}>Cambiar ciudad</button><//>
+    ${backend.cafes && html`<form class="search" onSubmit=${e => { e.preventDefault(); if (f.trim()) search(city, f.trim()); }}><${Icon} n="search" s=${18} /><input id="cafe-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Nombre de la cafetería" aria-label="Buscar cafetería" value=${f} onInput=${e => setF(e.target.value)} /></form>`}
+    <div class="rows" style="border-top:0"><${Row} title="Otra cafetería" sub="Si no está en la lista" right=${html`<${Icon} n="plus" s=${20} />`} onClick=${() => drank({ n: '' }, city)} />
+    ${v.slice(0, n).map(c => html`<${Row} key=${c.i} title=${c.n} sub=${join(c.a, c.s ? 'Coffee shop' : '')} right=${mine.has(c.i) ? html`<${Icon} n="check" s=${20} />` : html`<${Icon} n="next" s=${18} />`} onClick=${() => drank(c, city)} />`)}</div>
+    ${busy && html`<p class="dim wait" role="status">Buscando cafeterías…</p>`}${err && html`<p class="note">${err} ${html`<button class="txt" onClick=${() => search(city)}>Reintentar</button>`}</p>`}
+    ${!busy && f.trim().length > 2 && v.length < 5 && backend.cafes && html`<button class="btn line" style="margin-top:20px" onClick=${() => search(city, f.trim())}>Buscar «${f.trim()}» en la ciudad</button>`}${v.length > n && html`<button class="txt" onClick=${() => more(n + 40)}>Ver más</button>`}
+    ${!backend.cafes && html`<p class="hint">La búsqueda online funciona en la app web. Aquí puedes añadir la cafetería a mano.</p>`}${res?.length > 0 && html`<p class="hint">Datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> y sus colaboradores.</p>`}`;
+}

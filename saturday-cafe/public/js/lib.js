@@ -14,12 +14,14 @@ export const debounce = (f, ms) => { let t; const g = (...a) => { clearTimeout(t
 
 /* Rutas en el hash: #vista o #vista-id */
 export const route = () => { const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('-'); return i < 0 ? { v: h || 'home', id: '' } : { v: h.slice(0, i), id: h.slice(i + 1) }; };
-let depth = 0;
-export const go = (v, id, replace) => { const h = '#' + v + (id ? '-' + id : ''); if (replace) { history.replaceState(null, '', h); dispatchEvent(new HashChangeEvent('hashchange')); } else { depth++; location.hash = h; } };
-export const back = (fallback = 'home', id) => { if (depth > 0) { depth--; history.back(); } else go(fallback, id, true); };
+let depth = 0, dir = '';
+export const takeDir = () => { const d = dir; dir = ''; return d; }; // hacia dónde se mueve la página: fwd, back, left, right
+export const go = (v, id, replace, d = 'fwd') => { const h = '#' + v + (id ? '-' + id : ''); dir = d; if (replace) { history.replaceState(null, '', h); dispatchEvent(new HashChangeEvent('hashchange')); } else { depth++; location.hash = h; } };
+export const back = (fallback = 'home', id) => { dir = 'back'; if (depth > 0) { depth--; history.back(); } else go(fallback, id, true, 'back'); };
 
 const I = {
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', bean: 'M6 6c4-4 10-3 12 1s0 9-4 11-9 1-10-3 0-7 2-9zM17 6c-2 4-9 5-11 12', brew: 'M5 5h14l-5 10h-4zM8 19h8M12 15v4', journal: 'M6 4h12v16H6zM9 9h6M9 13h4', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM5 20c1-4 4-5 7-5s6 1 7 5',
+  spark: 'M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z', minus: 'M5 12h14',
   back: 'M20 12H4M10 6l-6 6 6 6', plus: 'M12 5v14M5 12h14', close: 'M6 6l12 12M18 6L6 18', next: 'M9 6l6 6-6 6', search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5', filter: 'M4 7h16M7 12h10M10 17h4', camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 100-6 3 3 0 000 6z', more: 'M5 11a1 1 0 100 2 1 1 0 000-2zM12 11a1 1 0 100 2 1 1 0 000-2zM19 11a1 1 0 100 2 1 1 0 000-2z',
   heart: 'M12 20S4 15 4 9.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 2.5C20 15 12 20 12 20z', play: 'M8 5l11 7-11 7z', pause: 'M8 5v14M16 5v14', reset: 'M5 12a7 7 0 107-7H7M10 2L7 5l3 3', skip: 'M6 6l8 6-8 6zM18 6v12', sound: 'M4 10v4h4l5 4V6L8 10zM17 9c1 2 1 4 0 6', mute: 'M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4', edit: 'M4 20h4L19 9l-4-4L4 16z', pin: 'M12 21s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z', check: 'M5 12l5 5 9-10', folder: 'M4 6h6l2 3h8v10H4z', down: 'M6 9l6 6 6-6', copy: 'M8 8h11v12H8zM5 16V4h11',
 };

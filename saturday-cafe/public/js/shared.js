@@ -17,6 +17,7 @@ export const VIEW = { coffee: 'coffee', recipe: 'recipe', brew: 'cup', tasting: 
 export const titleOf = (k, d) => k === 'recipe' ? `${recipeName(d)}${d.version > 1 ? ` v${d.version}` : ''}` : k === 'brew' ? d.coffeeName || method(d.method).name : k === 'grinder' ? `${d.brand} ${d.model}` : d.name;
 export const subOf = (k, d) => ({ coffee: () => coffeeLine(d), recipe: () => join(get('coffee', d.coffeeId)?.name, recipeLine(d)), brew: () => join(method(d.method).name, fshort(d.at)), tasting: () => join(d.placeName || get('place', d.placeId)?.name, d.country), place: () => join(d.city, d.country), grinder: () => join(d.type, d.burrs) })[k]();
 export const rateOf = (k, d) => ['brew', 'tasting', 'place'].includes(k) ? d.rating : k === 'grinder' ? null : ratingOf(k + 'Id', d.id);
+export const homeSip = t => t.drink || (t.methodId && method(t.methodId).name);
 export const DocRow = ({ k, d, right }) => html`<${Row} title=${titleOf(k, d)} sub=${subOf(k, d)} photo=${k === 'coffee' || k === 'tasting' ? d.photo : null} right=${right ?? html`<${Stars} v=${rateOf(k, d)} />`} onClick=${() => go(VIEW[k], d.id)} />`;
 export const full = (k, id) => k === 'grinder' ? grinder(id) : get(k, id);
 export const allOf = k => k === 'grinder' ? grinders() : list(k);

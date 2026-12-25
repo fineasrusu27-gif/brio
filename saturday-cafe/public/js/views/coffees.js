@@ -5,6 +5,7 @@ import { DocRow, coffeeLine, recipeName, recipeLine, addToCollection, menu, allM
 import { PROCESSES, ORIGINS, VARIETIES, NOTES, PROFILES, ROASTS } from '../data.js';
 import { daysSince } from '../engine.js';
 import { scanBag, aiError } from '../ai.js';
+import { monthIds, holdMonth } from '../days.js';
 export const uniq = (k, f) => [...new Set(list(k).flatMap(d => d[f] || []))].sort((a, b) => String(a).localeCompare(b));
 const AGES = { fresh: ['Menos de 2 semanas', d => d < 14], mid: ['De 2 a 6 semanas', d => d >= 14 && d <= 42], old: ['Más de 6 semanas', d => d > 42] };
 let F = { q: '', tab: 'open', country: '', process: '', roaster: '', variety: '', age: '', sort: 'new' };
@@ -51,7 +52,7 @@ const SECTIONS = () => [
 export function CoffeeEdit({ id }) {
   const f = useForm({ kind: 'coffee', id, initial: { grinderId: prefs().grinder || grinders()[0]?.id || '', methodId: prefs().method || '' }, get, save, required: ['name'] }), [scan, setScan] = useState(null), [busy, setBusy] = useState(false), canScan = state.ai && (state.mode === 'server' || state.scan);
   const read = async () => { setBusy(true); try { const o = await scanBag(scan), p = Object.fromEntries(Object.entries(o).filter(([k]) => !f.doc[k] || (Array.isArray(f.doc[k]) && !f.doc[k].length))); f.set(p); toast(Object.keys(p).length ? `${plural(Object.keys(p).length, 'dato')} de la etiqueta. Revísalos.` : 'No he podido leer datos nuevos.'); } catch (e) { toast(aiError(e.code)); } setBusy(false); };
-  const done = () => { const d = f.create(); if (d) { if (!prefs().current || !get('coffee', prefs().current)) setPrefs({ current: d.id }); toast('Café registrado'); go('coffee', d.id, true); } };
+  const done = () => { const d = f.create(); if (d) { holdMonth([...monthIds(), d.id]); if (!prefs().current || !get('coffee', prefs().current)) setPrefs({ current: d.id }); toast('Café registrado'); go('coffee', d.id, true); } };
   return html`<${Head} up=${id ? ['coffee', id] : ['coffees']} title=${f.isNew ? 'Nuevo café' : 'Editar café'} sub=${f.isNew ? 'Solo el nombre es necesario. Lo demás puedes completarlo otro día.' : 'Los cambios se guardan solos.'} />
     <${Section} title="Fotografía" cls="form"><${Fields} sections=${[{ fields: [{ k: 'photo', label: 'Paquete', type: 'photo' }] }]} doc=${f.doc} set=${f.set} onFile=${setScan} />${scan && canScan && html`<div class="stack gap act"><button class="btn line" disabled=${busy} onClick=${read}>${busy ? 'Leyendo la etiqueta…' : 'Rellenar con la foto'}</button></div>`}<//>
     <${Fields} sections=${SECTIONS()} doc=${f.doc} set=${f.set} />

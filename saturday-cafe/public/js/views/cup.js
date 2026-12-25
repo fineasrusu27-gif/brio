@@ -1,4 +1,4 @@
-import { html, useState, useEffect, useRef, go, back, join, dec, mmss, fdate, ftime, Icon, toast, ask } from '../lib.js';
+import { html, useState, useEffect, useRef, clamp, go, back, join, dec, mmss, fdate, ftime, Icon, toast, ask } from '../lib.js';
 import { state, get, patch, remove, save, grinder, family, setPrefs } from '../store.js';
 import { Head, Section, Facts, Fav, Rate, Chips, Empty, Slider, Num, Stars } from '../ui.js';
 import { method, ratioText, addToCollection, menu, recipeName } from '../shared.js';
@@ -6,6 +6,16 @@ import { TAGS } from '../data.js';
 import { applyChange, grindText, PARAMS } from '../engine.js';
 import { aiDiagnose } from '../ai.js';
 import { Thinking, Versions } from './brew.js';
+/* Mancha de sabor: se arrastra el punto hacia lo que sobra y la mancha lo sigue */
+const AX = [['x', 'sour', 'bitter'], ['y', 'weak', 'strong']], near = v => Math.abs(v) < .34;
+function Flavor({ b, set }) {
+  const svg = useRef(), m = b.flavor || { x: 0, y: 0 }, d = Math.hypot(m.x, m.y), at = Math.atan2(m.y, m.x), P = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 2 * Math.PI, c = Math.cos(a - at), r = 72 + d * (30 * Math.max(0, c) ** 2 - 12 * Math.max(0, -c)) + 6 * Math.sin(a * 3 + 1); return [Math.cos(a) * r, Math.sin(a) * r]; }), mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2].map(v => v.toFixed(1)).join(' ');
+  const path = `M${mid(P[15], P[0])}` + P.map((p, i) => `Q${p.map(v => v.toFixed(1)).join(' ')} ${mid(p, P[(i + 1) % 16])}`).join('') + 'Z';
+  const put = (x, y) => { const k = Math.max(1, Math.hypot(x, y)), f = { x: +(x / k).toFixed(2), y: +(y / k).toFixed(2) }, t = (b.tags || []).filter(v => !['sour', 'bitter', 'weak', 'strong', 'perfect'].includes(v)); AX.forEach(([a, lo, hi]) => { if (!near(f[a])) t.push(f[a] < 0 ? lo : hi); }); set({ flavor: f, tags: t }); };
+  const from = e => { const r = svg.current.getBoundingClientRect(); put((e.clientX - r.left - r.width / 2) / (r.width * .218), (e.clientY - r.top - r.height * .483) / (r.height * .248)); };
+  const say = join(near(m.x) ? '' : m.x < 0 ? 'Ácido' : 'Amargo', near(m.y) ? '' : m.y < 0 ? 'Aguado' : 'Intenso') || (b.flavor ? 'Equilibrado' : 'Mueve el punto');
+  return html`<div class="flavor"><svg ref=${svg} viewBox="-165 -140 330 290" role="slider" tabindex="0" aria-label="Mapa de sabor" aria-valuenow=${Math.round(d * 100)} aria-valuetext=${say} onPointerDown=${e => { e.currentTarget.setPointerCapture(e.pointerId); from(e); }} onPointerMove=${e => e.buttons && from(e)} onKeyDown=${e => { const k = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.2], ArrowDown: [0, .2] }[e.key]; if (k) { e.preventDefault(); put(m.x + k[0], m.y + k[1]); } }}><defs><radialGradient id="fl"><stop stop-color="#111" /><stop offset="1" stop-color="#8f8f8f" /></radialGradient></defs><path d=${path} fill="url(#fl)" stroke="#fff" stroke-width="1.6" /><circle cx=${clamp(m.x, -1, 1) * 72} cy=${clamp(m.y, -1, 1) * 72} r="13" fill="#fff" /><g>${[['Aguado', 0, -124], ['Intenso', 0, 132], ['Ácido', -140, 5], ['Amargo', 134, 5]].map(([t, x, y]) => html`<text x=${x} y=${y} text-anchor="middle">${t}</text>`)}</g></svg><p>${say}</p></div>`;
+}
 /* Una preparación: valoración, sensaciones y todos sus datos */
 export function Cup({ id }) {
   const b = get('brew', id); if (!b) return html`<${Head} up=${['journal']} /><${Empty} title="Esta preparación ya no está" text="Puede que la hayas eliminado en otro dispositivo." />`;
@@ -15,7 +25,7 @@ export function Cup({ id }) {
   return html`<${Head} up=${['journal']} title=${fresh ? '¿Cómo ha quedado?' : b.coffeeName || m.name} sub=${join(fresh ? b.coffeeName : null, m.name, `${fdate(b.at, { day: 'numeric', month: 'long' })}, ${ftime(b.at)}`)}><${Fav} kind="brew" doc=${b} /><button class="ib" aria-label="Más opciones" onClick=${() => menu(b.coffeeName || m.name, [['Añadir a una colección', () => addToCollection('brew', id)], r && ['Ver la receta', () => go('recipe', r.id)], c && ['Ver el café', () => go('coffee', c.id)], ['Eliminar', del]])}><${Icon} n="more" /></button><//>
     <div class="cols"><div>
     <${Section} title="Tu valoración"><${Rate} id="cup-rate" value=${b.rating} onChange=${rating => set({ rating })} /><//>
-    <${Section} title="Qué has notado"><${Chips} items=${Object.entries(TAGS)} value=${b.tags || []} onChange=${tags} label="Sensaciones" /><div class="field" style="margin-top:22px"><label for="cup-c">Comentarios</label><textarea id="cup-c" rows="3" maxlength="2000" placeholder="Lo que quieras recordar de esta taza" value=${b.comment || ''} onInput=${e => set({ comment: e.target.value })} /></div><//>
+    <${Section} title="Qué has notado"><${Flavor} b=${b} set=${set} /><${Chips} items=${Object.entries(TAGS)} value=${b.tags || []} onChange=${tags} label="Sensaciones" /><div class="field" style="margin-top:22px"><label for="cup-c">Comentarios</label><textarea id="cup-c" rows="3" maxlength="2000" placeholder="Lo que quieras recordar de esta taza" value=${b.comment || ''} onInput=${e => set({ comment: e.target.value })} /></div><//>
     <div class="stack gap act">${r && html`<button class="btn" disabled=${!b.rating && !b.tags?.length && !b.comment} onClick=${() => go('optimize', id)}>OPTIMIZE MY BREW</button>`}<button class="btn line" onClick=${() => go('home')}>${fresh ? 'Dejarlo para luego' : 'Listo'}</button></div>
     </div><div>
     <${Section} title="Perfil">${[['acidity', 'Acidez'], ['sweetness', 'Dulzor'], ['body', 'Cuerpo'], ['clarity', 'Claridad']].map(([k, t]) => html`<div style="margin-bottom:10px"><${Slider} id=${'cup-' + k} label=${t} value=${b[k]} max=${10} step=${1} show=${v => `${v}/10`} onChange=${v => set({ [k]: v })} /></div>`)}<//>

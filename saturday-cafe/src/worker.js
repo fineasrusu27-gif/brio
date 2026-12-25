@@ -1,4 +1,4 @@
-// API de Saturday Cafe: cuentas, sincronización, fotos, IA y búsqueda de direcciones.
+// API de Saturday Cafe: cuentas, sincronización, fotos, IA y búsqueda de cafeterías.
 import Anthropic from '@anthropic-ai/sdk';
 import { prompt, KINDS } from '../public/js/prompts.js';
 
@@ -11,8 +11,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, type TEXT NOT NULL, bytes BLOB NOT NULL, created INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS photos_user ON photos (user_id)`,
   `CREATE TABLE IF NOT EXISTS counters (k TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS cafes (k TEXT PRIMARY KEY, data TEXT NOT NULL, until INTEGER NOT NULL)`,
 ];
-const KIND = new Set(['coffee', 'recipe', 'brew', 'tasting', 'place', 'grinder', 'method', 'collection', 'prefs']);
+const KIND = new Set(['coffee', 'recipe', 'brew', 'tasting', 'place', 'grinder', 'method', 'collection', 'prefs', 'day']);
 const DAY = 864e5, SESSION = 180 * DAY, MAX_DOCS = 20000, MAX_PHOTOS = 1500;
 let ready;
 class Fail extends Error { constructor(status, code) { super(code); this.status = status; } }
@@ -130,13 +131,35 @@ const routes = {
     await count(db, `ai:${u.id}:${day}`, +env.AI_DAILY_USER || 40, DAY); await count(db, `ai:${day}`, +env.AI_DAILY_TOTAL || 300, DAY);
     return json({ result: await claude(env, d) });
   },
-  async 'POST geocode'(req, env, db) {
-    const u = await auth(req, db), q = String((await body(req)).q || '').trim().slice(0, 200); if (!q) throw new Fail(400, 'vacio');
-    await count(db, 'geo:' + u.id, 100, DAY);
-    const r = await fetch(`${env.GEOCODER || 'https://nominatim.openstreetmap.org'}/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`, { headers: { 'User-Agent': 'SaturdayCafe/1.0', 'Accept-Language': 'es' } });
-    if (!r.ok) throw new Fail(502, 'mapa'); const [p] = await r.json(); return json({ place: p ? { lat: +p.lat, lng: +p.lon, label: p.display_name } : null });
+  /* Cafeterías de una ciudad, de OpenStreetMap. Solo salen las coordenadas de la ciudad y, si lo hay, el nombre buscado. */
+  async 'POST cafes'(req, env, db) {
+    const u = await auth(req, db), { lat, lng, q: text } = await body(req), q = String(text || '').trim().slice(0, 80);
+    if (!(Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) throw new Fail(400, 'lugar');
+    const k = `${lat.toFixed(2)},${lng.toFixed(2)},${q.toLowerCase()}`, now = Date.now(), old = await db.prepare(`SELECT data, until FROM cafes WHERE k = ?`).bind(k).first();
+    if (old && old.until > now) return json({ cafes: JSON.parse(old.data) });
+    await count(db, 'cafes:' + u.id, 80, DAY);
+    let v = null; for (const f of q ? [photon, nominatim] : [overpass, photon, nominatim]) { try { v = await f(env, lat, lng, q); if (v.length) break; } catch (e) { console.error('cafes', f.name, e?.message); } }
+    if (!v) { if (old) return json({ cafes: JSON.parse(old.data) }); throw new Fail(502, 'cafes'); }
+    const seen = new Set(); v = v.filter(c => c.n && near(c, lat, lng) < 40 && !seen.has(c.n + c.a) && seen.add(c.n + c.a)).sort((a, b) => b.s - a.s || !!b.a - !!a.a || near(a, lat, lng) - near(b, lat, lng)).slice(0, 150);
+    if (v.length) await db.prepare(`INSERT INTO cafes VALUES (?1, ?2, ?3) ON CONFLICT (k) DO UPDATE SET data = ?2, until = ?3`).bind(k, JSON.stringify(v), now + 14 * DAY).run();
+    return json({ cafes: v });
   },
 };
+const near = (c, lat, lng) => Math.hypot((c.lat - lat) * 111, (c.lng - lng) * 111 * Math.cos(lat * Math.PI / 180));
+const ask = async (url, o = {}) => { const r = await fetch(url, { ...o, signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'SaturdayCafe/1.0', 'Accept-Language': 'es', ...o.headers } }); if (!r.ok) throw new Error(url.split('/')[2] + ' ' + r.status); return r.json(); };
+const shop = (name, t = {}) => t.shop === 'coffee' || /coffee_shop/.test(t.cuisine || '') || /coffee|roast|specialty|especialidad|tostador/i.test(name) ? 1 : 0;
+async function overpass(env, lat, lng) {
+  const at = `(around:5000,${lat},${lng})`, d = await ask(env.OVERPASS || 'https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(`[out:json][timeout:18];(nwr[shop=coffee][name]${at};nwr[amenity=cafe][cuisine~"coffee_shop"][name]${at};nwr[amenity=cafe][name]${at};);out center 400;`) });
+  return d.elements.map(({ id, type, tags: t = {}, ...e }) => ({ i: type[0] + id, n: t.name, a: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' '), w: t.website || t['contact:website'] || t['contact:instagram'] || '', lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon, s: shop(t.name || '', t) }));
+}
+async function photon(env, lat, lng, q) {
+  const d = await ask(`${env.PHOTON || 'https://photon.komoot.io'}/api/?limit=50&lat=${lat}&lon=${lng}&osm_tag=amenity:cafe&osm_tag=shop:coffee&q=${encodeURIComponent(q || 'coffee')}`);
+  return d.features.map(({ properties: p, geometry: g }) => ({ i: String(p.osm_type || '').toLowerCase() + p.osm_id, n: p.name, a: [p.street, p.housenumber].filter(Boolean).join(' '), w: '', lat: g.coordinates[1], lng: g.coordinates[0], s: shop(p.name || '', { shop: p.osm_value }) }));
+}
+async function nominatim(env, lat, lng, q) {
+  const d = await ask(`${env.GEOCODER || 'https://nominatim.openstreetmap.org'}/search?format=jsonv2&addressdetails=1&limit=40&bounded=1&viewbox=${lng - .15},${lat + .1},${lng + .15},${lat - .1}&q=${encodeURIComponent(q || 'cafe')}`);
+  return d.filter(p => p.type === 'cafe' || p.type === 'coffee').map(p => ({ i: String(p.osm_type || '')[0] + p.osm_id, n: p.name, a: [p.address?.road, p.address?.house_number].filter(Boolean).join(' '), w: '', lat: +p.lat, lng: +p.lon, s: shop(p.name || '', { shop: p.type }) }));
+}
 async function claude(env, { kind, data, image }) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 120000 }), p = prompt(kind, data);
   let m;

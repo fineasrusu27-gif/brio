@@ -95,7 +95,8 @@ function serverAdapter() {
     async photo(blob) { const r = await api('photos', undefined, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob }); return r.id; },
     photoUrl: id => 'api/photos/' + id, dropPhoto: id => api('photos/' + id, undefined, { method: 'DELETE' }).catch(() => {}),
     ask: (kind, data, image) => api('ai', { kind, data, image }).then(r => r.result),
-    geocode: q => api('geocode', { q }).then(r => r.place), sync,
+    cafes: (lat, lng, q) => api('cafes', { lat, lng, q }).then(r => r.cafes), sync,
+    async checkAI() { try { const d = await api('me'); if (state.ai !== d.ai) { state.ai = d.ai; emit(); } } catch {} },
   };
 }
 
@@ -126,7 +127,7 @@ function claudeAdapter() {
       const say = `${p.system}\n\nResponde solo con un objeto JSON que cumpla este esquema, con todas sus claves:\n${JSON.stringify(p.schema)}\n\n${p.user}`;
       try { return await sample.json(say, { cache: false, ...(image ? { images: image } : {}) }); } catch (e) { throw new ApiError(0, { not_granted: 'permiso', sampling_disabled: 'permiso', rate_limited: 'limite', cancelled: 'cancelado' }[e?.code] || 'ia'); }
     },
-    geocode: null, sync() {},
+    cafes: null, sync() {}, checkAI() {},
   };
 }
 A = globalThis.claude?.use ? claudeAdapter() : serverAdapter();
