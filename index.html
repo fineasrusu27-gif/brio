@@ -13,6 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="style.css">
 </head><body>
+<div id="intro" aria-hidden="true"><div class="il"><i class="ib1"></i><i class="ib2"><i></i></i><i class="ib3"></i></div><b>Brío</b></div>
+<script>(function(){var e=document.getElementById('intro'),s=sessionStorage,fin=function(){e&&e.remove();e=null};
+try{var c=localStorage.getItem('brio.ac');if(/^#[0-9a-f]{6}$/i.test(c))document.documentElement.style.setProperty('--ac',c);
+if(s.getItem('brio.intro')||location.search||matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();s.setItem('brio.intro','1')}catch(x){return fin()}
+e.onclick=fin;setTimeout(fin,2150)})()</script>
 <main id="main" tabindex="-1"><div class="boot"><h1>Brío</h1><p>Cargando tus datos…</p></div></main>
 <div id="rest" class="glass" hidden></div>
 <nav id="nav" aria-label="Secciones" hidden></nav>

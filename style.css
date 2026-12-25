@@ -222,6 +222,18 @@ body::before{inset:0;background:radial-gradient(80% 30% at 92% 0,var(--g1),trans
 .rgr{display:grid;justify-items:center;gap:4px}.rgr .llama{width:78px;height:78px}.rgr .llama .i{width:44px;height:44px}.rgr .big{font-size:72px}.rba,.rba i{display:block;height:8px;border-radius:8px;background:var(--fill)}.rba i{background:var(--ac)}.rds span{display:grid;justify-items:center;gap:7px}.rds i,.rds .on{width:38px;height:38px;max-width:100%;border-radius:50%;background:var(--fill);display:grid;place-items:center}.rds .on{background:var(--ac)}.wd.rds i .i{opacity:1;fill:#0a0a0b;stroke:#0a0a0b;width:18px;height:18px}
 @media(prefers-reduced-motion:reduce){#rac,.llama .i,.rn s,.rn u{animation:none!important}.rn s{display:none}}
 
+/* Animación al abrir: crece la barra, cae la bola, sale el nombre y se abre la app */
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(70% 42% at 50% 45%,color-mix(in srgb,var(--g1) 55%,transparent),transparent),#060507;animation:in-sale .45s 1.65s cubic-bezier(.5,0,.8,.4) both}
+.il{position:relative;width:120px;height:120px;animation:in-zoom .45s 1.65s cubic-bezier(.5,0,.8,.4) both}.il i{position:absolute;display:block}
+.ib1{left:15px;top:10px;width:23px;height:100px;border-radius:12px;background:#fff;transform-origin:50% 100%;animation:in-barra .5s .08s cubic-bezier(.2,1.35,.4,1) both}
+.ib2{left:34px;top:38px;width:72px;height:72px;animation:in-cae .8s .38s both}.ib2 i{inset:0;border-radius:50%;background:var(--ac);transform-origin:50% 100%;animation:in-bote .8s .38s both}
+.ib3{left:34px;top:38px;width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px var(--ac),0 0 40px var(--ac);animation:in-onda .8s .66s ease-out both}
+#intro b{font-size:38px;font-weight:750;letter-spacing:-.04em;line-height:1.1;color:#fff;animation:in-nombre .5s .85s cubic-bezier(.2,.9,.3,1) both}
+@keyframes in-barra{from{transform:scaleY(0)}}@keyframes in-cae{0%{transform:translateY(-62vh);animation-timing-function:cubic-bezier(.5,0,.9,.6)}42%{transform:none;animation-timing-function:cubic-bezier(.1,.6,.5,1)}62%{transform:translateY(-30px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}80%,to{transform:none}}
+@keyframes in-bote{0%,38%{transform:none}46%{transform:scale(1.16,.8)}60%{transform:scale(.97,1.04)}78%{transform:none}84%{transform:scale(1.07,.93)}to{transform:none}}
+@keyframes in-onda{0%{transform:scale(.9);opacity:0}8%{opacity:.8}to{transform:scale(4.6);opacity:0}}@keyframes in-nombre{from{opacity:0;transform:translateY(16px)}}@keyframes in-zoom{to{transform:scale(1.7)}}@keyframes in-sale{to{opacity:0;visibility:hidden}}
+body:has(#intro) main{animation:in-app .6s 1.6s cubic-bezier(.2,.9,.3,1) both}@keyframes in-app{from{transform:scale(.94)}}
+
 .cuok{display:flex;gap:12px;align-items:flex-start;font-size:15px}.cuok input{flex:none;width:26px;height:26px;min-height:0;padding:0;margin:0;accent-color:var(--ac);box-shadow:none}.cuok a{color:var(--ac);text-decoration:underline}
 
 .lgs{display:grid;gap:12px;width:min(280px,80vw);margin-top:20px}.boot .lgs .btn{width:100%}.nov>div{align-items:flex-start}.nov small{white-space:normal}

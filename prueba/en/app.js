@@ -135,7 +135,7 @@ function frame(ts){const d=Math.min(60,ts-lt);lt=ts;if(spin)ph+=d/(slow?6400:320
 const ACC={rosa:['#ff9ecb','Pink',[.93,.07,.36]],azul:['#86c5ff','Blue',[.04,.3,.95]],menta:['#8ff0b8','Mint',[.02,.55,.25]],lila:['#c6b0ff','Lilac',[.36,.13,.95]],naranja:['#ffb584','Orange',[.95,.2,.02]]};
 const accent=()=>ACC[P()?.accent]?P().accent:'rosa',glassV=()=>clamp(P()?.glass??55,0,100);
 const setTheme=()=>{const e=document.documentElement.style;e.setProperty('--ac',ACC[accent()][0]);e.setProperty('--gl',glassV()/100)};
-let TH={},lookK='';const setLook=()=>{setTheme();const l={...LOOK0,...(P()?.look||{}),hot:ACC[accent()][2]},k=JSON.stringify(l);if(k!==lookK){lookK=k;TH={};Fig.look(l)}};
+let TH={},lookK='';const setLook=()=>{setTheme();try{localStorage.setItem('brio.ac',ACC[accent()][0])}catch{}const l={...LOOK0,...(P()?.look||{}),hot:ACC[accent()][2]},k=JSON.stringify(l);if(k!==lookK){lookK=k;TH={};Fig.look(l)}};
 const th=id=>`<canvas class="th" data-t="${id}" aria-hidden="true"></canvas>`;
 const mapa=(id,l)=>`<canvas class="th map" data-t="${id}" role="img" aria-label="${esc(l)}"></canvas>`;
 // Qué se pinta en cada miniatura: ejercicio, cara, personaje (who:) o cuerpo de frente y de espaldas (mapF:, mapB:)
@@ -203,7 +203,7 @@ async function visita(){const T=mode;try{if(typeof sube==='function'&&link)await
   }finally{rB=false}}
 const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
 const rTxt=(n,rota)=>rota?'A fresh start. Today counts.':n===1?'Your streak starts today':n%7===0?n===7?'A whole week':`${n/7} whole weeks`:'You haven\'t missed a day';
-function avisoR(n,rota){if(dlg.open){dlg.addEventListener('close',()=>setTimeout(avisoR,400,n,rota),{once:true});return}if(tab==='entreno'||tab==='inicio')return;
+function avisoR(n,rota){if($('#intro'))return void setTimeout(avisoR,300,n,rota);if(dlg.open){dlg.addEventListener('close',()=>setTimeout(avisoR,400,n,rota),{once:true});return}if(tab==='entreno'||tab==='inicio')return;
   $('#rac')?.remove();const e=document.createElement('button');e.id='rac';e.dataset.a='racha';e.innerHTML=`<i class="llama">${ic('fire')}</i><span class="grow"><b>${n===1?'1 day in a row':`${n} days in a row`}</b><small>${rTxt(n,rota)}</small></span><span class="rn num" aria-hidden="true">${n>1?`<s>${n-1}</s>`:''}<u>${n}</u></span>`;document.body.append(e);$('#rlive').textContent=n===1?'1 day in a row':`${n} days in a row`;
   setTimeout(()=>{e.classList.add('fuera');setTimeout(()=>e.remove(),400)},6500)}
 // Inicio: frase del día, anillos y consejo
@@ -681,7 +681,7 @@ Object.assign(A,{lang(l){const x=mode==='boot';LS.set('brio.lang',l);if(l!==LG){
 // Novedades: se abren solas una vez por versión; quien llega nuevo no las ve
 const novT=n=>n[LG].map(([i,t,d])=>`<div>${ic(i)}<span class="grow"><b>${t}</b><small>${d}</small></span></div>`).join('');
 D.nov=()=>{const l=NOV.filter(n=>!(sheet.d>=n.v));return`${head('What\'s new')}${l.map(n=>`<p class="dim sm">${fd(n.dia,{day:'numeric',month:'long',year:'numeric'})}</p><div class="list nov">${novT(n)}</div>`).join('')}<button class="btn pri" data-a="close">Got it</button>`};
-function novedades(){const v=LS.get('brio.vista')||0,u=NOV[0].v;if(!P()?.eq||!S.plan){LS.set('brio.vista',u);return}if(v>=u||dlg.open||tab==='entreno'||new URLSearchParams(location.search).get('premium'))return;LS.set('brio.vista',u);open('nov',{d:v})}
+function novedades(){if($('#intro'))return void setTimeout(novedades,250);const v=LS.get('brio.vista')||0,u=NOV[0].v;if(!P()?.eq||!S.plan){LS.set('brio.vista',u);return}if(v>=u||dlg.open||tab==='entreno'||new URLSearchParams(location.search).get('premium'))return;LS.set('brio.vista',u);open('nov',{d:v})}
 // Si la app vuelve tras un rato y hay versión nueva, se recarga sola
 let novC=Date.now();document.addEventListener('visibilitychange',async()=>{if(document.hidden||mode!=='local'||!navigator.onLine||Date.now()-novC<18e5)return;novC=Date.now();try{const t=await(await fetch('novedades.js',{cache:'no-store'})).text(),v=+t.match(/v:(\d+)/)?.[1];if(v>NOV[0].v&&!typing()&&!W&&!busy&&!cuBusy&&!fotoB&&!Z&&tab!=='food')location.reload()}catch{}});
 {const q=new URLSearchParams(location.search);if(q.get('lang')&&LS.get('brio.lang')){q.delete('lang');history.replaceState(null,'',location.pathname+(q.size?'?'+q:''))}}

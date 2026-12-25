@@ -1,5 +1,8 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:8,dia:'2026-12-25',
+ es:[['play','Brío se abre con vida','Una animación corta del logo al entrar. Si tienes prisa, tócala y se salta.']],
+ en:[['play','Brío opens in style','A short logo animation when you open the app. In a hurry? Tap to skip it.']]},
 {v:7,dia:'2026-12-25',
  es:[['fire','Tu racha de días','Cada día que entras sube uno. Los días de descanso también cuentan.'],
   ['hoy','Nuevo estilo','Inicio te resume el día en una frase, con anillos para las calorías, la proteína y el agua.'],
