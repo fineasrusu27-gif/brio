@@ -19,6 +19,8 @@ npx wrangler deploy                          # crea la base de datos la primera 
 npx wrangler secret put ANTHROPIC_API_KEY    # activa el AI Barista (la clave se crea en platform.claude.com)
 ```
 
+También se publica sola desde Cloudflare: proyecto `saturday-cafe` conectado a este repositorio, con `saturday-cafe` como «Root directory». Cada cambio en su rama de producción sale a la web.
+
 Sin la clave todo funciona igual, pero las recetas y los ajustes salen de las reglas de extracción de la app, y la app lo dice. La IA se paga por uso: `AI_DAILY_USER` y `AI_DAILY_TOTAL` en `wrangler.jsonc` limitan las consultas diarias.
 
 ## Cómo está hecha
