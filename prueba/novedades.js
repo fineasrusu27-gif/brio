@@ -1,5 +1,10 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:9,dia:'2026-12-25',
+ es:[['hoy','Menos texto, más visual','Tu personaje hace el entreno de hoy en grande, la semana va en círculos y tres anillos resumen el día.'],
+  ['drop','Agua en un toque','Toca el anillo de la gota y se suma un vaso.']],
+ en:[['hoy','Less text, more visual','Your character does today’s workout, your week is in circles and three rings sum up the day.'],
+  ['drop','Water in one tap','Tap the drop ring to add a glass.']]},
 {v:8,dia:'2026-12-25',
  es:[['play','Brío se abre con vida','Una animación corta del logo al entrar. Si tienes prisa, tócala y se salta.']],
  en:[['play','Brío opens in style','A short logo animation when you open the app. In a hurry? Tap to skip it.']]},
