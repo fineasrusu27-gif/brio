@@ -1,5 +1,10 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:5,dia:'2026-12-25',
+ es:[['hoy','Inicio nuevo','Tu semana arriba y la próxima sesión debajo, con sus ejercicios. Toca un día pasado para marcarlo.'],
+  ['chart','Todo tu año','En Progreso, Calendario, cada punto es un día. Toca un mes para verlo entero.']],
+ en:[['hoy','New Home','Your week at the top and your next session below, with its exercises. Tap a past day to mark it.'],
+  ['chart','Your whole year','In Progress, Calendar, each dot is a day. Tap a month to see it in full.']]},
 {v:4,dia:'2026-12-25',
  es:[['star','¿Te han dado un código?','Ponlo en tu perfil, en Brío Premium, y tendrás el coach con IA y las fotos gratis.']],
  en:[['star','Got a code?','Enter it in your profile, under Brío Premium, and get the AI coach and photos for free.']]},
