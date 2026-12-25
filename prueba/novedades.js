@@ -1,5 +1,12 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:7,dia:'2026-12-25',
+ es:[['fire','Tu racha de días','Cada día que entras sube uno. Los días de descanso también cuentan.'],
+  ['hoy','Nuevo estilo','Inicio te resume el día en una frase, con anillos para las calorías, la proteína y el agua.'],
+  ['plus','Botón para añadir','Está junto al menú: entreno, comida, agua, peso o sueño en dos toques.']],
+ en:[['fire','Your daily streak','It goes up by one every day you open the app. Rest days count too.'],
+  ['hoy','New look','Home sums up your day in one sentence, with rings for calories, protein and water.'],
+  ['plus','Add button','Next to the menu: workout, food, water, weight or sleep in two taps.']]},
 {v:6,dia:'2026-12-25',
  es:[['hoy','Toca un día y listo','Ves qué hiciste y eliges qué entrenar: bíceps, espalda, piernas... También en los días de descanso.'],
   ['gym','Entreno por semanas','Todas tus sesiones en una agenda. En Registro puedes añadir lo que hiciste.'],

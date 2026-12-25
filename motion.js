@@ -45,7 +45,7 @@ const Motion=(()=>{
       enter(main,v,after.from||from,after.tab,re?now-at:0);
       bars.forEach((e,i)=>an(e,[{width:s.tab&&s.bars[i]||'0%'},{width:e.style.width}],{duration:750,delay:re?0:160}));
       if(!re){nums.forEach(e=>count(e));
-        $$('.wk i',main).forEach((e,i)=>an(e,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none'}],{duration:420,delay:120+i*20,easing:POP}));
+        $$('.tw .wd i',main).forEach((e,i)=>an(e,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none'}],{duration:420,delay:120+i*20,easing:POP}));
         $$('.gauge path[stroke="var(--ac)"]',main).forEach((p,i)=>an(p,[{opacity:0},{opacity:1}],{duration:160,delay:180+i*22}));
         $$('.ch',main).forEach(c=>line(c));$$('.wbars',main).forEach(w=>{const l=$$('i',w).map((e,i)=>{e.style.transformOrigin='50% 100%';return an(e,[{transform:'scaleY(0)'},{transform:'none'}],{duration:520,delay:i*45})});seen(w,l)});
         $$('.sets button',main).forEach((e,i)=>an(e,[{transform:'scale(.9)'},{transform:'none'}],{duration:380,delay:160+i*50,easing:POP}))}
