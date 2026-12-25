@@ -1,37 +1,16 @@
-// Animación al abrir: SATURDAY CAFE altísimo y estrecho se encoge a su tamaño y las tazas se dibujan encima. Se salta con un toque o una tecla y se apaga en Perfil.
+// Al abrir: el logo arriba y «See you on Saturday?» en grande. Se salta con un toque o una tecla y se apaga en Perfil.
 import { drawnLogo } from './logo.js';
-const KEY = 'sc.intro', IN = 3300, OUT = 450, WAIT = 6000;
+const KEY = 'sc.intro', IN = 1900, OUT = 380, WAIT = 6000;
+export const HELLO = ['See you', 'on', 'Saturday?'];
 export const introOn = () => { try { return localStorage.getItem(KEY) !== 'false'; } catch { return true; } };
 export const rememberIntro = on => { try { localStorage.setItem(KEY, on ? 'true' : 'false'); } catch {} };
-// Contornos de Liberation Sans Bold (OFL), con las proporciones de Helvetica: [ancho, contornos], altura 1000
-const G = {S:[871,[[871,712,864,781,844,841,810,893,762,936,701,970,627,995,541,1009,442,1014,351,1010,271,997,200,976,141,946,91,908,51,860,20,804,0,740,202,706,215,743,233,775,255,801,282,822,315,837,354,848,398,855,448,857,544,849,612,824,653,782,667,724,666,704,661,685,653,668,642,654,628,640,612,628,593,617,571,608,543,598,504,587,455,575,395,563,344,550,300,539,265,529,239,521,218,512,197,503,178,493,160,483,143,472,127,459,112,446,99,431,88,415,77,398,68,379,61,359,55,338,50,315,48,291,47,265,53,201,72,145,104,97,149,57,205,26,274,3,354,-10,445,-15,532,-11,608,0,672,18,724,43,767,77,801,120,827,173,845,236,642,263,632,233,618,207,600,184,578,166,552,152,520,142,483,135,441,133,358,141,298,163,262,200,251,253,252,271,256,288,262,303,271,317,282,328,296,340,312,350,331,359,356,368,391,378,436,390,492,402,559,417,615,432,662,446,698,459,727,472,754,487,777,502,796,519,813,537,828,557,841,578,852,601,860,626,866,653,870,682,871,712]]],A:[975,[[768,1000,679,744,298,744,209,1000,0,1000,365,0,612,0,975,1000],[488,154,484,170,480,183,476,197,472,212,467,228,456,263,432,334,395,442,345,587,632,587,534,300,503,203]]],T:[856,[[532,162,532,1000,323,1000,323,162,0,162,0,0,856,0,856,162]]],U:[874,[[426,1014,329,1008,244,989,171,958,110,913,62,858,27,791,7,714,0,625,0,0,209,0,209,609,213,665,223,713,241,755,266,789,297,816,335,835,380,846,432,850,484,846,531,834,571,814,604,786,630,750,649,708,661,658,664,602,664,0,874,0,874,615,866,704,844,783,808,852,756,910,692,955,615,988,526,1008,426,1014]]],R:[923,[[687,1000,455,620,209,620,209,1000,0,1000,0,0,500,0,584,5,658,19,722,43,776,77,818,120,849,171,867,230,873,298,869,349,858,396,839,439,813,479,781,514,743,543,700,565,652,580,923,1000],[662,307,651,244,616,199,558,172,478,163,209,163,209,458,483,458,525,455,561,448,591,435,617,418,637,396,651,370,659,340,662,307]]],D:[891,[[891,493,888,567,876,637,857,702,831,763,797,817,757,864,711,905,659,939,601,966,540,985,474,996,405,1000,0,1000,0,0,362,0,481,8,586,32,677,72,753,127,814,198,857,282,883,381,891,493],[681,493,675,417,660,351,634,294,597,247,551,210,495,183,431,167,358,162,209,162,209,838,387,838,451,832,508,815,558,786,601,745,636,695,661,636,676,568,681,493]]],Y:[921,[[565,590,565,1000,356,1000,356,590,0,0,219,0,459,423,702,0,921,0]]],C:[950,[[505,850,592,838,665,802,724,743,768,659,950,728,917,796,878,854,831,904,778,944,718,974,652,997,581,1010,505,1014,391,1006,291,980,204,937,132,878,74,802,33,714,8,611,0,495,8,379,32,278,71,190,127,117,198,59,283,18,382,-7,495,-15,579,-10,655,3,723,25,782,56,833,95,876,143,911,199,938,263,753,314,738,278,718,246,693,218,661,194,625,175,586,161,545,153,500,150,433,155,375,172,325,199,284,238,252,287,229,346,215,416,211,495,216,577,230,647,253,708,286,759,328,798,379,827,437,844,505,850]]],F:[737,[[209,162,209,471,721,471,721,633,209,633,209,1000,0,1000,0,0,737,0,737,162]]],E:[815,[[0,1000,0,0,786,0,786,162,209,162,209,413,743,413,743,575,209,575,209,838,815,838,815,1000]]]};
-// Zonas que se alargan [desde, hasta, reparto]; el resto conserva su grosor
-const Y = { S: [[265, 270, .5], [704, 706, .5]], A: [[0, 580, .74], [750, 1000, .26]], T: [[162, 1000, 1]], U: [[0, 690, 1]], R: [[299, 306, .42], [631, 1000, .58]], D: [[494, 567, 1]], Y: [[0, 423, .5], [590, 1000, .5]], C: [[496, 576, 1]], F: [[162, 471, .45], [633, 1000, .55]], E: [[162, 413, .5], [575, 838, .5]] };
-const grow = (v, zones, d) => { let r = v; for (const [a, b, w] of zones || []) r += d * w * Math.min(1, Math.max(0, (v - a) / (b - a))); return r; };
-/* Una letra: x, y en px, q = altura natural, dx y dy = lo que crece y b = grosor añadido por el borde, en milésimas */
-const letter = (c, x, y, q, dx, dy, b) => G[c][1].map(k => { let s = ''; for (let i = 0; i < k.length; i += 2) s += (i ? 'L' : 'M') + (x + (b / 2 + k[i] * (G[c][0] + dx - b) / G[c][0]) * q / 1000).toFixed(1) + ' ' + (y + (b / 2 + k[i + 1] * (1 - b / 1000) + grow(k[i + 1], Y[c], dy) - k[i + 1]) * q / 1000).toFixed(1); return s + 'Z'; }).join('');
-const TOP = 'SATURDAY', LOW = 'CAFE', GAP = 92, wide = w => [...w].reduce((n, c) => n + G[c][0], 0), FULL = wide(TOP) + GAP * 7;
-const clamp = v => Math.min(1, Math.max(0, v)), soft = v => { v = clamp(v); return v < .5 ? 16 * v ** 5 : 1 - (2 - 2 * v) ** 5 / 2; }, land = v => 1 - (1 - clamp(v)) ** 4;
-/* Todo el dibujo en el instante t (ms) */
-const frame = (t, W, H) => {
-  const w0 = Math.min(W - 28, H * .95), w1 = Math.min(w0 * .46, 230), cup = w1 * .46, sp = w1 * .13, m = soft((t - 850) / 1050), w = w0 + (w1 - w0) * m, q = w / FULL * 1000, q1 = w1 / FULL * 1000, gap = q1 * .2 + (q * .13 - q1 * .2) * (1 - m);
-  const all = cup + sp + q1 * 2.2, mid = H / 2 + (cup + sp) / 2 * m, tall = (H - 2 * Math.max(26, H * .045) - gap) / 2, k = q / 1000; const b = 190 * (1 - m); let d = '', x = (W - w) / 2;
-  const high = (i, n) => { const p = soft((t - 850 - i * 28) / 900), a = .8 + .2 * land((t - i * 30) / 620); return Math.max(0, tall * a * (1 - p) + q * p - q) / k; };
-  [...TOP].forEach((c, i) => { const e = high(i); d += letter(c, x, mid - gap / 2 - q - e * k, q, 0, e, b); x += (G[c][0] + GAP) * k; });
-  const fat = (FULL - wide(LOW) - GAP * 3) / 4 * (1 - m), air = (FULL - wide(LOW) - fat * 4) / 3; x = (W - w) / 2;
-  [...LOW].forEach((c, i) => { d += letter(c, x, mid + gap / 2, q, fat, high(i * 2), b); x += (G[c][0] + fat + air) * k; });
-  return { d, b: b * k, cup, y: (H - all) / 2 };
-};
 let live = false;
 export function playIntro() {
   if (live) return; live = true;
-  const NS = 'http://www.w3.org/2000/svg', box = document.createElement('div'), svg = document.createElementNS(NS, 'svg'), word = document.createElementNS(NS, 'path'), cups = drawnLogo(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  box.className = 'intro' + (calm ? ' flat' : ''); box.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'word'); svg.append(word); box.append(svg, cups); document.body.append(box);
-  const draw = t => { const W = box.clientWidth, H = box.clientHeight, f = frame(calm ? 1e4 : t, W, H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); word.setAttribute('d', f.d); word.setAttribute('stroke-width', f.b); cups.style.width = f.cup + 'px'; cups.style.top = f.y + 'px'; };
-  const t0 = performance.now(); let out = 0, raf;
-  const leave = () => { if (!out) { out = performance.now(); box.classList.add('out'); } }, done = () => { cancelAnimationFrame(raf); box.remove(); removeEventListener('keydown', leave); live = false; };
-  box.addEventListener('pointerdown', leave); addEventListener('keydown', leave); draw(0);
-  const tick = now => { const t = now - t0, ready = !document.querySelector('#app .boot'); draw(t); if (!out && ((t > (calm ? 1100 : IN) && ready) || t > WAIT)) leave(); if (out && now - out >= OUT) return done(); raf = requestAnimationFrame(tick); };
-  raf = requestAnimationFrame(tick);
-  setTimeout(() => live && box.isConnected && done(), WAIT + OUT + 1500); // si la pestaña se queda en segundo plano, nunca tapa la app
+  const box = document.createElement('div'), text = document.createElement('p'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  box.className = 'intro hello' + (calm ? ' flat' : ''); box.setAttribute('aria-hidden', 'true'); text.className = 'huge'; HELLO.forEach(w => { const s = document.createElement('span'); s.textContent = w; text.append(s); }); box.append(drawnLogo(), text); document.body.append(box);
+  const t0 = performance.now(); let out = 0, timer;
+  const done = () => { clearInterval(timer); box.remove(); removeEventListener('keydown', leave); live = false; }, leave = () => { if (!out) { out = 1; box.classList.add('out'); setTimeout(done, OUT); } };
+  box.addEventListener('pointerdown', leave); addEventListener('keydown', leave);
+  timer = setInterval(() => { const t = performance.now() - t0; if ((t > (calm ? 1100 : IN) && !document.querySelector('#app .boot')) || t > WAIT) leave(); }, 60);
 }

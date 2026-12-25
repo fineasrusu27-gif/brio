@@ -1,11 +1,11 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-25b', NEWS = [
+const V = '2026-12-26', NEWS = [
   ['Borra recetas', 'En Mis recetas, toca Elegir, marca las que sobren y elimínalas de una vez.'],
-  ['Nuevo inicio', 'Toca Espresso o Filtro y a preparar. Abajo te preguntamos si ya te has tomado tu café.'],
+  ['Una curiosidad cada día', 'Nada más entrar, un dato de café de especialidad. Mañana habrá otro.'],
   ['Tu mes en cafés', 'Un calendario pequeño con los días que has tomado café. Toca un día para apuntarlo.'],
-  ['El anillo', 'Gira el ratio, la temperatura, el tiempo o la presión con el dedo. Adiós a la intensidad.'],
+  ['Recetas más fáciles', 'Todo en una lista. O escribe «18 g, 36 g, 28 s» y se rellena sola.'],
   ['Mancha de sabor', 'Al valorar una taza, arrastra el punto hacia ácido, amargo, aguado o intenso.'],
   ['Cafeterías de viaje', 'Elige una ciudad, busca sus cafeterías y apunta lo que bebiste tocando opciones.'],
   ['Más molinos Mahlkönig', 'Los de casa, X54, X64 SD, E64 WS y Vario Home, y los de cafetería.'],

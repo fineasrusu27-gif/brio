@@ -1,0 +1,42 @@
+// Una curiosidad de café cada día: [titular grande, texto, fuente, enlace]. Todas comprobadas en su fuente; las cifras que cambian llevan el año.
+const W = 'https://en.wikipedia.org/wiki/';
+const F = [
+  ['30.204 $', 'Es lo que se pagó por un kilo del café en verde más caro de la historia: un Geisha lavado de Hacienda La Esmeralda, en Panamá, en 2025.', 'El Debate', 'https://www.eldebate.com/sociedad/20250808/record-mundial-kilo-cafe-geisha-panama-vende-30000-dolares_324268.html'],
+  ['2.000 cerezas', 'Es lo que da un cafeto en todo un año. Con ellas sale menos de medio kilo de café tostado.', 'Tasting Table', 'https://www.tastingtable.com/2086943/how-much-coffee-does-coffee-tree-produce'],
+  ['98,7 % agua', 'Eso es una taza de filtro bien hecha. Todo el sabor cabe en el 1,3 % que queda.', 'Specialty Coffee Association', 'https://sca.coffee/s/SCA-Uniformity-of-Extraction-Procedure-2.pdf'],
+  ['Papel secante', 'El primer filtro de café salió del cuaderno del hijo de Melitta Bentz. Lo registró en Alemania en 1908.', 'Oficina Alemana de Patentes', 'https://www.dpma.de/english/our_office/publications/ingeniouswomen/melittabentz/index.html'],
+  ['80 puntos', 'Es la nota mínima, sobre 100, para que un café se considere de especialidad.', 'International Coffee Organization', 'https://www.ico.org/market-development-toolkit/page/index/2'],
+  ['124 especies', 'De café hay muchas más que arábica y robusta. Y el 60 % de las silvestres está en peligro.', 'Kew Gardens, 2019', 'https://www.kew.org/blogs/in-the-gardens/things-didnt-know-coffee-threatened'],
+  ['Una gota de agua', 'Humedecer un poco el grano antes de molerlo reduce la electricidad estática. En espresso puede sacar más sabor.', 'Estudio en iScience, 2024', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11402325/'],
+  ['Geisha', 'No tiene que ver con Japón. El nombre viene de Gesha, una zona de bosque del suroeste de Etiopía.', 'Wikipedia', W + 'Geisha_(coffee)'],
+  ['Al congelador', 'El grano frío se rompe en trozos más pequeños e iguales. Por eso hay baristas que muelen café congelado.', 'Scientific Reports, 2016', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4834475'],
+  ['Es una fruta', 'El grano de café no es un grano, es la semilla de una cereza. Normalmente hay dos en cada una.', 'About Coffee', 'https://www.aboutcoffee.org/'],
+  ['Hijo de robusta', 'El arábica nació hace más de 350.000 años, al cruzarse solos el robusta y otra especie, Coffea eugenioides.', 'Nature Genetics, 2024', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11018527/'],
+  ['3 de mayo de 2015', 'Ese día se tomó el primer espresso en el espacio. Lo preparó la astronauta italiana Samantha Cristoforetti.', 'Guinness World Records', 'https://www.guinnessworldrecords.com/world-records/414603-first-espresso-machine-in-space'],
+  ['La mitad', 'Es la cafeína que tiene, más o menos, el Laurina: una mutación natural del Bourbon de la isla de Reunión.', 'Perfect Daily Grind', 'https://perfectdailygrind.com/2022/04/what-is-laurina-coffee/'],
+  ['Caracolillo', 'Cerca de un 5 % de las cerezas trae un solo grano, redondo, en lugar de dos.', 'About Coffee', 'https://www.aboutcoffee.org/'],
+  ['18.004 $ el kilo', 'Fue el café más caro de la subasta Best of Panama de 2026: un Geisha lavado de la familia Lamastus.', 'Roast to Cup', 'https://roasttocup.coffee/news/best-of-panama-2026-auction/'],
+  ['De 200 a 1.000', 'El grano verde tiene unos 200 compuestos aromáticos. Al tostarlo pasa de los 1.000.', 'Estudio en PubMed Central', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9737409'],
+  ['12 kilos', 'Es más o menos el café que gasta cada finlandés al año. Es el país donde más se bebe por persona.', 'Yahoo, con datos de la ICO', 'https://www.yahoo.com/lifestyle/mapped-countries-drink-most-coffee-070000487.html'],
+  ['Un solo árbol', 'Todo el SL28, el famoso café de Kenia, viene de una única planta elegida en 1935.', 'World Coffee Research', 'https://varieties.worldcoffeeresearch.org/varieties/sl28'],
+  ['Erna Knutsen', 'Es la mujer que dio nombre al café de especialidad. Usó la expresión por primera vez en 1974.', 'Wikipedia', W + 'Specialty_coffee'],
+  ['3 años', 'Es lo que tarda un cafeto en dar sus primeras cerezas. A pleno ritmo no llega hasta los cinco.', 'Universidad de California', 'https://ucanr.edu/county/cooperative-extension-ventura-county/coffee'],
+  ['Dado por perdido', 'El café stenophylla reapareció en Sierra Leona en 2018. Sabe parecido al arábica y aguanta más calor.', 'CIRAD', 'https://www.cirad.fr/en/press-area/press-releases/2021/coffea-stenophylla-coffee-climate-change'],
+  ['Pacamara', 'El nombre junta a sus padres: Pacas y Maragogype. Se creó en El Salvador y salió en 1958.', 'Specialty Coffee Association', 'https://sca.coffee/research/coffee-plants-of-the-world'],
+  ['1 de cada 3', 'Cerca de un tercio de todo el café del mundo sale de Brasil.', 'Nescafé', 'https://www.nescafe.com/gb/understanding-coffee/coffee-facts/'],
+  ['Moca', 'Antes que una bebida con chocolate fue un puerto de Yemen, desde el que el café salió al mundo.', 'Smithsonian Magazine', 'https://www.smithsonianmag.com/smart-news/your-mocha-named-after-birthplace-coffee-trade-180965016/'],
+  ['De 18 a 22 %', 'Es la parte del café molido que conviene disolver. Por debajo suele quedar flojo; por encima, amargo.', 'Specialty Coffee Association', 'https://sca.coffee/s/SCA-Uniformity-of-Extraction-Procedure-2.pdf'],
+  ['Agnieszka Rojewska', 'En 2018 fue la primera mujer en ganar el Campeonato Mundial de Baristas. El primero fue en el año 2000.', 'Tasting Table', 'https://www.tastingtable.com/1067670/the-first-woman-to-ever-win-the-world-barista-championship-in-2018'],
+  ['Para no dormir', 'En el siglo XV, los sufíes de Yemen ya bebían café para aguantar despiertos sus rezos de noche.', 'Folger Shakespeare Library', 'https://www.folger.edu/blogs/shakespeare-and-beyond/islamic-history-of-coffee/'],
+  ['Defensa propia', 'La planta fabrica cafeína para protegerse de las plagas. Las variedades con poca sufren más.', 'Perfect Daily Grind', 'https://perfectdailygrind.com/2022/04/what-is-laurina-coffee/'],
+  ['Lloyd’s', 'El gran mercado de seguros de Londres empezó siendo una cafetería, en el siglo XVII.', 'Royal Museums Greenwich', 'https://www.rmg.co.uk/stories/maritime-history/library-archive/how-coffee-has-shaped-britains-maritime-history'],
+  ['Bosque etíope', 'El arábica todavía crece silvestre en los bosques altos de Etiopía, su casa.', 'Kew Gardens', 'https://www.kew.org/blogs/in-the-gardens/things-didnt-know-coffee-threatened'],
+  ['4 a 1', 'Hacen falta unos cuatro kilos de cerezas para sacar uno de café en verde.', 'Universidad de California', 'https://ucanr.edu/county/cooperative-extension-ventura-county/coffee'],
+  ['44 cromosomas', 'El arábica tiene el doble que el robusta, porque conserva los de sus dos padres.', 'Nature Genetics, 2024', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11018527/'],
+  ['Caturra', 'Es un Bourbon que se quedó bajito. Una mutación natural encontrada en Brasil.', 'Specialty Coffee Association', 'https://sca.coffee/research/coffee-plants-of-the-world'],
+  ['2005', 'Ese año se presentó la AeroPress en una feria de Seattle. La inventó el ingeniero Alan Adler.', 'CoffeeGeek', 'https://coffeegeek.com/guides/feature-guides/ten-types-of-coffee-makers-full-guide/'],
+  ['Chemex', 'La diseñó un químico alemán, Peter Schlumbohm, y la patentó en 1941.', 'Works in Progress', 'https://worksinprogress.co/issue/how-pour-over-coffee-got-good/'],
+];
+const day = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), START = 20812; // 25 de diciembre de 2026
+export const factOf = (more = 0, d = new Date()) => { const [big, text, by, url] = F.at(((day(d) - START + more) % F.length + F.length) % F.length); return { big, text, by, url }; };
+export const FACTS = F.length;

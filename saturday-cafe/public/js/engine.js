@@ -189,3 +189,21 @@ export function diagnose({ recipe, brew, grinder: g, method: m, versions = [] })
   return { summary: `${pick.say}.`, cause: worse ? `La versión anterior te gustó más, así que parto de ella (v${v}). ${cause}` : cause, why: pick.why, change, keep: `Mantén igual ${Object.entries({ grind: 'la molienda', temp: 'la temperatura', [esp ? 'yield' : 'water']: esp ? 'el rendimiento' : 'el agua', dose: 'la dosis' }).filter(([k]) => k !== change.param).map(x => x[1]).join(', ')}. Así sabrás qué ha hecho el cambio.`,
     expect: under && !over ? 'Más dulzor y una acidez mejor integrada.' : over && !under ? 'Un final más limpio, con menos amargor.' : has('weak') ? 'Más cuerpo e intensidad.' : has('strong') ? 'Una taza más ligera y abierta.' : 'Sabores más limpios y definidos.', baseId: base.id };
 }
+
+/* Entiende una receta escrita o dictada: «18 g, 36 g, 28 s, 93°», «15 gramos, ratio 1:16, 2:40, molienda 5» */
+export function readRecipe(text, esp) {
+  let s = ' ' + String(text || '').toLowerCase().replace(/(\d),(\d)/g, '$1.$2') + ' ', m; const o = {}, N = '(\\d+(?:\\.\\d+)?)';
+  const take = (re, f) => { m = new RegExp(re).exec(s); if (m && f(m) !== false) s = s.slice(0, m.index) + ' ; ' + s.slice(m.index + m[0].length); };
+  take(`pre-?infusi[oó]n\\D{0,6}?${N}\\s*(?:segundos|seg|s)?`, m => { o.preinf = +m[1]; }); take(`${N}\\s*(?:segundos|seg|s)?\\s*(?:de )?pre-?infusi[oó]n`, m => { o.preinf = +m[1]; });
+  take(`${N}\\s*(?:bares|bar)\\b`, m => { o.pressure = +m[1]; });
+  take(`(?:molienda|molino|clics?|clicks?|punto)\\D{0,6}?${N}`, m => { o.grind = +m[1]; }); take(`${N}\\s*(?:clics?|clicks?)`, m => { o.grind = +m[1]; });
+  take(`ratio\\s*(?:de )?(?:1\\s*(?:[:/]|a)\\s*)?${N}`, m => { o.ratio = +m[1]; });
+  take(`\\b1\\s*(?:[:/]|a)\\s*${N}(?!\\s*(?:min|m\\b))`, m => { const r = +m[1]; if (!(esp ? r >= 1 && r <= 5 : r >= 10 && r <= 20) || /^0/.test(m[1])) return false; o.ratio = r; });
+  take(`${N}\\s*(?:°|º|grados|c\\b)\\s*c?\\b`, m => { o.temp = +m[1]; }); take(`${N}\\s*(?:°|º)`, m => { o.temp = +m[1]; });
+  take('(\\d+)\\s*(?::|min(?:utos?)?\\b(?:\\s*y)?|m\\b)\\s*(\\d{1,2})?\\s*(?:segundos|seg|s\\b)?', m => { o.time = m[1] * 60 + +(m[2] || 0); }); take(`${N}\\s*(?:segundos|seg|s)\\b`, m => { o.time = +m[1]; });
+  take(`${N}\\s*(?:gramos|gr|g)?\\s*(?:de )?(?:agua|en (?:la )?taza)`, m => { o.out = +m[1]; }); take(`${N}\\s*(?:gramos|gr|g)?\\s*(?:de )?caf[eé]`, m => { o.dose = +m[1]; }); take(`${N}\\s*ml\\b`, m => { o.out = +m[1]; });
+  const left = [...s.matchAll(new RegExp(`${N}\\s*(?:gramos|gr|g)\\b`, 'g'))].map(x => +x[1]).sort((a, b) => a - b);
+  if (o.dose == null && left.length) o.dose = left.shift(); if (o.out == null && left.length) o.out = left.pop();
+  if (o.dose != null && (o.dose < 5 || o.dose > 80)) delete o.dose; if (o.temp != null && (o.temp < 60 || o.temp > 100)) delete o.temp;
+  if (o.out && o.dose) o.ratio = o.out / o.dose; return o;
+}
