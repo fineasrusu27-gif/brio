@@ -19,6 +19,10 @@ export function remove(kind, id) {
   const old = get(kind, id); if (!old) return; const r = { kind, id, u: Date.now(), data: null }; M.set(key(kind, id), r); dirty.add(key(kind, id)); A.put(r); emit();
   toast('Eliminado', { label: 'Deshacer', run: () => save(kind, old) });
 }
+export function removeMany(kind, ids, text) {
+  const old = ids.map(id => get(kind, id)).filter(Boolean); old.forEach(d => { const r = { kind, id: d.id, u: Date.now(), data: null }; M.set(key(kind, d.id), r); dirty.add(key(kind, d.id)); A.put(r); }); emit();
+  toast(text, { label: 'Deshacer', run: () => old.forEach(d => save(kind, d)) });
+}
 export const prefs = () => get('prefs', 'main') || {};
 export const setPrefs = p => save('prefs', { ...prefs(), ...p, id: 'main' });
 const receive = rows => { let ch = false; for (const r of rows) { const k = key(r.kind, r.id), mine = M.get(k); if (dirty.has(k) && mine && mine.u > r.u) continue; if (mine && mine.u > r.u) continue; M.set(k, r); dirty.delete(k); ch = true; } if (ch) emit(); };

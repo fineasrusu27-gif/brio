@@ -1,17 +1,12 @@
 import { html, useState, useEffect, go, join, fshort, today, Icon, toast, sheet, closeSheet } from '../lib.js';
 import { state, get, list, brews, currentCoffee, prefs, setPrefs, save, grinders } from '../store.js';
-import { Head, Section, Row, Stars, Art, Photo, Pick, AiPill } from '../ui.js';
+import { Head, Section, Row, Stars, Art, Photo, Pick, AiPill, Sea, Stain } from '../ui.js';
 import { method, recipeName, recipeLine, coffeeLine, titleOf, menu } from '../shared.js';
-import { BOX, SHAPE } from '../logo.js';
 import { SIPS, ORIGINS, PROCESSES, ROASTS } from '../data.js';
 import { Month, cupsOn, addCup, restDay, monthIds, holdMonth } from '../days.js';
 import { begin, TwoWays } from './brew.js';
-/* Cartel: palabras sueltas alrededor de las tazas. Al tocarlo, brindan y cambian */
-const WORDS = [['people', 'and', 'coffee'], ['slow', 'sip,', 'saturday'], ['cold brew', '&', 'espresso'], ['one', 'more', 'cup']];
-function Poster() {
-  const [i, set] = useState(() => new Date().getDate() % WORDS.length);
-  return html`<button class="poster" aria-label="Cambiar el cartel" onClick=${() => set((i + 1) % WORDS.length)}><span class="steam" aria-hidden="true">${[0, 1, 2].map(n => html`<svg viewBox="0 0 20 60" style=${`--n:${n}`}><path d="M10 58C2 48 18 40 10 29S4 12 10 2" /></svg>`)}</span><svg class="cups" key=${'c' + i} viewBox=${BOX} aria-hidden="true"><path d=${SHAPE} fill="currentColor" fill-rule="evenodd" /></svg>${WORDS[i].map((w, n) => html`<b key=${i + w} class=${'w' + n} aria-hidden="true">${w}</b>`)}</button>`;
-}
+/* La taza desde arriba: se remueve con el dedo, y cada toque es una gota de leche */
+const Hero = ({ children }) => html`<div class="hero"><div class="mug"><i class="ear" aria-hidden="true" /><${Sea} touch cls="brewed" label="Remover el café" /></div>${children}</div>`;
 /* Vaso que se llena con los cafés de hoy */
 const Glass = ({ n }) => html`<svg class="glass" viewBox="0 0 64 76" aria-hidden="true"><defs><clipPath id="gl"><path d="M9 6H55L49 70H15Z" /></clipPath></defs><g clip-path="url(#gl)"><path class="liq" style=${`--y:${n ? Math.max(12, 46 - n * 13) : 78}px`} d="M-64 4Q-56 0-48 4T-32 4-16 4 0 4 16 4 32 4 48 4 64 4 80 4 96 4 112 4 128 4V90H-64Z" /></g><path class="edge" d="M9 6H55L49 70H15Z" /></svg>`;
 function CheckIn() {
@@ -34,12 +29,12 @@ const Choose = () => { const ids = monthIds(), all = list('coffee').sort((a, b) 
 function MonthCoffees() {
   const cur = currentCoffee()?.id, v = monthIds().map(id => get('coffee', id)).sort((a, b) => (b.id === cur) - (a.id === cur) || b.createdAt - a.createdAt);
   const open = c => menu(c.name, [['Preparar con este café', () => go('brew', c.id)], c.id !== cur && ['Es el que estoy usando', () => { setPrefs({ current: c.id }); toast('En el molino'); }], ['Ver su ficha', () => go('coffee', c.id)], ['Quitar de este mes', () => holdMonth(monthIds().filter(x => x !== c.id))]]);
-  return html`<${Section} title="Mis cafés de este mes" action=${list('coffee').length ? 'Elegir' : null} onAction=${() => sheet('¿Qué café tienes este mes?', () => html`<${Choose} />`)}><div class="shelf">${v.map(c => html`<button class="bag" key=${c.id} onClick=${() => open(c)}><div class="pic">${c.photo ? html`<${Photo} id=${c.photo} />` : html`<span>${(c.country || c.name).slice(0, 2)}</span>`}</div><b>${c.name}</b><small>${c.id === cur ? 'En el molino' : c.country || c.roaster || ''}</small></button>`)}<button class="bag add" onClick=${quick}><div class="pic"><${Icon} n="plus" s=${28} /></div><b>Añadir café</b><small>Tocando opciones</small></button></div><//>`;
+  return html`<${Section} title="Mis cafés de este mes" action=${list('coffee').length ? 'Elegir' : null} onAction=${() => sheet('¿Qué café tienes este mes?', () => html`<${Choose} />`)}><div class="shelf">${v.map(c => html`<button class="bag" key=${c.id} onClick=${() => open(c)}><div class="pic">${c.photo ? html`<${Photo} id=${c.photo} />` : html`<${Stain} seed=${c.id + c.name} />`}</div><b>${c.name}</b><small>${c.id === cur ? 'En el molino' : c.country || c.roaster || ''}</small></button>`)}<button class="bag add" onClick=${quick}><div class="pic"><${Icon} n="plus" s=${28} /></div><b>Añadir café</b><small>Tocando opciones</small></button></div><//>`;
 }
 export function Home() {
   const h = new Date().getHours(), last = brews()[0], r = last && get('recipe', last.recipeId), name = state.user.name?.split(' ')[0];
-  return html`<${Head} noBack><${AiPill} /><//><${Poster} />
-    <h1 class="hi">${h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'}${name ? `, ${name}` : ''}</h1><p class="sub">¿Qué te preparas?</p>
+  return html`<${Head} noBack><${AiPill} /><//>
+    <${Hero}><h1 class="hi"><span>${h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'}${name ? ',' : ''}</span>${name && html` <span>${name}</span>`}</h1><p class="sub">¿Qué te preparas?</p><//>
     <${TwoWays} />${r && html`<div class="rows again"><${Row} title=${`Repetir ${recipeName(r)}`} sub=${join(get('coffee', r.coffeeId)?.name, recipeLine(r))} right=${html`<${Icon} n="play" s=${20} />`} onClick=${() => go('timer', r.id)} /></div>`}
     <div class="cols"><div><${CheckIn} /></div><div><${Month} /></div></div>
     <${MonthCoffees} />

@@ -34,7 +34,8 @@ export const onOverlay = f => { L.add(f); return () => L.delete(f); };
 let tt; export const toast = (text, action) => { clearTimeout(tt); overlay.toast = { text, action }; emit(); tt = setTimeout(() => { overlay.toast = null; emit(); }, action ? 6000 : 2600); };
 export const clearToast = () => { overlay.toast = null; emit(); };
 export const sheet = (title, render) => { overlay.sheet = { title, render }; emit(); };
-export const closeSheet = () => { overlay.sheet = null; emit(); };
+/* La hoja se cierra bajando: una copia inerte hace la salida mientras la app sigue */
+export const closeSheet = () => { const v = document.querySelector('.veil:not(.bye)'); if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const c = v.cloneNode(true), y = v.firstChild.scrollTop; c.classList.add('bye'); c.inert = true; c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('[id],[for],[role]').forEach(e => ['id', 'for', 'role'].forEach(k => e.removeAttribute(k))); document.body.append(c); c.firstChild.scrollTop = y; setTimeout(() => c.remove(), 260); } overlay.sheet = null; emit(); };
 export const ask = (title, text, yes, danger) => new Promise(ok => sheet(title, () => html`<p class="dim">${text}</p><div class="stack gap"><button class=${'btn ' + (danger ? 'line' : '')} onClick=${() => { closeSheet(); ok(true); }}>${yes}</button><button class="txt center" onClick=${() => { closeSheet(); ok(false); }}>Cancelar</button></div>`));
 
 /* Reduce una foto antes de subirla. Devuelve un Blob JPEG. */

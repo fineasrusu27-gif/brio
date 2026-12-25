@@ -1,7 +1,9 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-25', NEWS = [
+const V = '2026-12-25b', NEWS = [
+  ['Una taza que se mueve', 'Pasa el dedo por el café del inicio para removerlo. Cada toque es una gota.'],
+  ['Borra recetas', 'En Mis recetas, toca Elegir, marca las que sobren y elimínalas de una vez.'],
   ['Nuevo inicio', 'Toca Espresso o Filtro y a preparar. Abajo te preguntamos si ya te has tomado tu café.'],
   ['Tu mes en cafés', 'Un calendario pequeño con los días que has tomado café. Toca un día para apuntarlo.'],
   ['El anillo', 'Gira el ratio, la temperatura, el tiempo o la presión con el dedo. Adiós a la intensidad.'],

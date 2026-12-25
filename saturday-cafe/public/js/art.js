@@ -22,3 +22,10 @@ const A = {
   custom: () => html`${P('M40 50H160L116 130V168H84V130Z')}${P('M40 50Q100 66 160 50M62 90Q100 102 138 90')}`,
 };
 export const Art = ({ m, s = 150 }) => html`<svg class="art" viewBox="10 0 184 192" width=${s} height=${s} aria-hidden="true">${(A[m?.id] || (m?.kind === 'press' ? A.aeropress : m?.kind === 'immersion' ? A.french : A.custom))()}</svg>`;
+/* Portada de un café sin foto: anillos únicos que salen de su nombre, como la marca de una taza */
+export function Stain({ seed = '' }) {
+  let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822519) + 1 | 0; return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
+  const cx = 26 + rnd() * 48, cy = 26 + rnd() * 48, w = [2, 3, 5].map(k => [k, (rnd() * .16 + .05) / Math.sqrt(k), rnd() * 6.3]), n = 9 + Math.floor(rnd() * 6), full = Math.floor(rnd() * 3) + 1;
+  const ring = i => { const R = 5 + i * 88 / n, p = Array.from({ length: 28 }, (_, j) => { const a = j / 28 * 2 * Math.PI, q = R * (1 + w.reduce((s, [k, z, o]) => s + z * Math.sin(k * a + o + i * .16), 0)); return [cx + Math.cos(a) * q, cy + Math.sin(a) * q]; }), mid = (a, b) => `${r((a[0] + b[0]) / 2)} ${r((a[1] + b[1]) / 2)}`; return `M${mid(p.at(-1), p[0])}` + p.map((v, j) => `Q${r(v[0])} ${r(v[1])} ${mid(v, p[(j + 1) % 28])}`).join('') + 'Z'; };
+  return html`<svg class="stain" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: n }, (_, i) => html`<path d=${ring(i)} class=${i === full ? 'full' : ''} stroke-width=${r(.7 + (i % 3) * .75)} opacity=${r(1 - i / n * .72)} />`)}</svg>`;
+}
