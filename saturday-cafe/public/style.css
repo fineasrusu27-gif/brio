@@ -90,7 +90,7 @@ input[type=range]{appearance:none;width:100%;height:34px;background:none;margin:
 @media(max-height:740px) and (max-width:899px){.clock>svg{max-height:37vh}.time b{font-size:clamp(44px,13vw,64px)}.aside{gap:12px}.now{min-height:104px;padding:12px 0}.count{padding:8px 0 10px}}
 /* Animación al abrir */
 .boot .wm{animation:fade .3s .5s both}
-.intro{position:fixed;inset:0;z-index:100;background:#000;color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .4s}.intro.out{opacity:0}.intro .word path{stroke:currentColor;stroke-miterlimit:1.45}.intro .word{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}
+.intro{position:fixed;inset:0;z-index:100;background:#000;color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .4s}.intro.out{opacity:0}.intro .word path{stroke:currentColor;stroke-miterlimit:1.6}.intro .word{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}
 .cups{display:block;overflow:visible}.intro .cups{position:absolute;left:50%;transform:translateX(-50%)}.intro .cups mask path{stroke-dasharray:1 2;animation:draw calc(var(--t)*.62) calc(var(--d)*.62 + 1.65s) cubic-bezier(.45,.05,.3,1) both}.intro .cups .all{animation:fade .2s 2.9s both}.intro.flat .cups path{animation:none!important;opacity:1}
 @keyframes draw{from{stroke-dashoffset:1.02}to{stroke-dashoffset:0}}.gate .cups{width:104px;color:var(--ink)}
 /* Luz: blanco difuso con grano sobre negro */
