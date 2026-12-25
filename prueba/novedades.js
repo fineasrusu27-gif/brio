@@ -1,5 +1,12 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:6,dia:'2026-12-25',
+ es:[['hoy','Toca un día y listo','Ves qué hiciste y eliges qué entrenar: bíceps, espalda, piernas... También en los días de descanso.'],
+  ['gym','Entreno por semanas','Todas tus sesiones en una agenda. En Registro puedes añadir lo que hiciste.'],
+  ['food','Comida más ordenada','Desayuno, almuerzo, comida, merienda y cena por separado, y puedes ver otros días.']],
+ en:[['hoy','Just tap a day','See what you did and choose what to train: biceps, back, legs... On rest days too.'],
+  ['gym','Your training week','All your sessions in one planner. In Log you can add what you did.'],
+  ['food','Tidier meals','Breakfast, mid-morning, lunch, snack and dinner on their own, and you can check other days.']]},
 {v:5,dia:'2026-12-25',
  es:[['hoy','Inicio nuevo','Tu semana arriba y la próxima sesión debajo, con sus ejercicios. Toca un día pasado para marcarlo.'],
   ['chart','Todo tu año','En Progreso, Calendario, cada punto es un día. Toca un mes para verlo entero.']],
