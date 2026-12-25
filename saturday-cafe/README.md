@@ -1,0 +1,48 @@
+# Saturday Cafe
+
+*Understand your coffee. Perfect your brew.*
+
+App de café de especialidad: biblioteca de cafés, recetas de filtro y espresso, modo preparación, AI Barista, diario, degustaciones, cafeterías con mapa y colecciones. Vive en esta carpeta y no comparte nada con Brío.
+
+## Usarla en tu ordenador
+
+```
+npm install
+npm run dev        # http://localhost:8787, con su propia base de datos local
+```
+
+## Publicarla
+
+```
+npx wrangler login
+npx wrangler deploy                          # crea la base de datos la primera vez
+npx wrangler secret put ANTHROPIC_API_KEY    # activa el AI Barista (la clave se crea en platform.claude.com)
+```
+
+Sin la clave todo funciona igual, pero las recetas y los ajustes salen de las reglas de extracción de la app, y la app lo dice. La IA se paga por uso: `AI_DAILY_USER` y `AI_DAILY_TOTAL` en `wrangler.jsonc` limitan las consultas diarias.
+
+## Cómo está hecha
+
+- `src/worker.js`: cuentas, sincronización, fotos, IA y búsqueda de direcciones. Base de datos D1.
+- `public/`: la app. Módulos de JavaScript sin compilar.
+  - `js/engine.js`: recetas y reglas de ajuste. Un cambio cada vez; la original no se toca.
+  - `js/ai.js`: pide la receta o el ajuste a la IA y descarta lo que no sea válido.
+  - `js/store.js`: datos. Guarda primero en el dispositivo y sincroniza; si dos dispositivos editan la misma ficha, gana la edición más reciente.
+- La contraseña se deriva en el navegador y nunca llega al servidor en claro. No se envían correos: se recupera con el código que aparece al crear la cuenta.
+
+## Pruebas
+
+```
+npm test           # motor de recetas
+npm run e2e        # la app entera en un navegador; necesita `npm run dev` en marcha y Playwright instalado
+```
+
+`test/ia.mjs` usa una API simulada y no gasta nada.
+
+## Molinos
+
+Los márgenes de `js/data.js` son estimaciones publicadas, cada una con su fuente en `src`. Cuando no hay datos fiables (EK43, K-Ultra, JX-Pro, Q2) la app no da ningún número y aprende del tuyo.
+
+## Créditos
+
+Preact y htm, Leaflet, Inter (OFL), Natural Earth (dominio público), mapa y direcciones de OpenStreetMap. El servidor público de Nominatim es para poco uso; con mucho tráfico, cambia `GEOCODER`.

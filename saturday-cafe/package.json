@@ -1,0 +1,17 @@
+{
+  "name": "saturday-cafe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.mjs",
+    "e2e": "node test/e2e.mjs && node test/claude.mjs && node test/ia.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

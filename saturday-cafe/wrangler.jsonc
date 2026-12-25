@@ -1,0 +1,17 @@
+{
+  // Saturday Cafe: la web, la API y la base de datos en un solo Worker de Cloudflare
+  "name": "saturday-cafe",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // Wrangler crea la base de datos en el primer despliegue; las tablas las crea el Worker
+  "d1_databases": [{ "binding": "DB", "database_name": "saturday-cafe" }],
+  "observability": { "enabled": true },
+  "vars": {
+    "MODEL": "claude-opus-5-6",
+    // Topes de consultas a la IA por día: por persona y en total
+    "AI_DAILY_USER": "40",
+    "AI_DAILY_TOTAL": "300"
+  }
+  // Secreto necesario para el AI Barista: npx wrangler secret put ANTHROPIC_API_KEY
+}
