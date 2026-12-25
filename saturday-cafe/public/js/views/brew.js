@@ -38,7 +38,7 @@ export function Build() {
     <${Section} title="Punto de partida"><${Facts} items=${[[esp ? 'En taza' : 'Agua', `${dec(p.water || p.yield)} g`], ['Ratio', ratioText(p)], ['Temperatura', `${dec(p.temp)} °C`], ['Tiempo', mmss(p.time)], ['Molienda', p.grindText]]} /><p class="note">${p.grindNote}</p><//>
     <div class="stack gap act"><button class="btn" onClick=${create}>${state.ai ? 'CREAR CON AI BARISTA' : 'CREAR RECETA'}</button>${state.ai && html`<button class="btn line" onClick=${() => finish(makeRecipe({ ...input, custom, brews: brews() }))}>Usar este punto de partida</button>`}</div>`;
 }
-export const Thinking = ({ text }) => html`<div class="think" role="status"><svg viewBox="0 0 100 100" fill="none" stroke-width="3" stroke-linecap="round"><path stroke="#24262b" d="M50 8a42 42 0 1 1 0 84a42 42 0 1 1 0-84" /><path stroke="#ecece9" d="M50 8a42 42 0 0 1 42 42" /></svg><p>${text}</p></div>`;
+export const Thinking = ({ text }) => html`<div class="think" role="status"><svg viewBox="0 0 100 100" fill="none" stroke-width="3" stroke-linecap="round"><path stroke="#262626" d="M50 8a42 42 0 1 1 0 84a42 42 0 1 1 0-84" /><path stroke="#ececec" d="M50 8a42 42 0 0 1 42 42" /></svg><p>${text}</p></div>`;
 
 export function Recipes() {
   const [t, set] = useState('all'), all = list('recipe').sort((a, b) => b.createdAt - a.createdAt), seen = new Set(), v = all.filter(r => (t === 'all' || t === r.type || (t === 'fav' && r.fav)) && (t === 'fav' || !seen.has(r.rootId || r.id) && seen.add(r.rootId || r.id)));

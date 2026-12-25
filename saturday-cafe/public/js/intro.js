@@ -1,4 +1,4 @@
-// Animación al abrir: color líquido y el logo letra a letra. Se salta con un toque o una tecla y se apaga en Perfil.
+// Animación al abrir: luz blanca sobre negro y el logo dibujándose. Se salta con un toque o una tecla y se apaga en Perfil.
 import { drawnLogo } from './logo.js';
 const KEY = 'sc.intro', IN = 3000, OUT = 1300, WAIT = 6000;
 export const introOn = () => { try { return localStorage.getItem(KEY) !== 'false'; } catch { return true; } };
@@ -8,14 +8,13 @@ const FRAG = `precision highp float;uniform vec2 r;uniform float t,o,s;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,v=0.;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
-vec3 c(float x){x=abs(fract(x*.5)*2.-1.)*4.999;vec3 a=vec3(.10,.95,.66),b=vec3(.0,.74,1.),d=vec3(.10,.22,1.),e=vec3(.48,.12,1.),f=vec3(1.,.08,.62),g=vec3(1.,.30,.22);
- float k=smoothstep(0.,1.,fract(x));return x<1.?mix(a,b,k):x<2.?mix(b,d,k):x<3.?mix(d,e,k):x<4.?mix(e,f,k):mix(f,g,k);}
-void main(){vec2 u=gl_FragCoord.xy/r,p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*.62+s;float T=t*.2;
- vec2 q=vec2(fb(p+T),fb(p+vec2(5.2,1.3)-T*.8)),w=vec2(fb(p+1.9*q+vec2(1.7,9.2)+T*.7),fb(p+1.9*q+vec2(8.3,2.8)-T*.6));float f=fb(p+2.1*w);
- vec3 k=c(f*1.5+q.x*.9+T*.7+s*.13);float l=smoothstep(.27,.55,f*.55+w.x*.5);k=mix(vec3(.07,.0,.2)*l,k*1.15,l*l);k+=k*.7*pow(smoothstep(.5,.8,w.y),2.);
- float L=length((u-.5)*vec2(1.5,2.9));k*=1.-.55*exp(-L*L*1.6);k*=smoothstep(0.,.75,t+.3-.5*length(u-.5));k=k/(1.+.28*k);
- k+=(h(gl_FragCoord.xy+t)-.5)*.035;float m=mix(.08,1.,o),e=smoothstep(m-.1,m,f*.75+.38*(1.-length(u-.5)));if(o<=0.)e=1.;
- vec3 g=k*(1.+1.2*(1.-e))*(1.-.4*o);gl_FragColor=vec4(clamp(g,0.,1.)*e,e);}`;
+void main(){vec2 u=gl_FragCoord.xy/r,c=(u-.5)*2.,p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y);float T=t*.3+s*7.,k=T*1.3;
+ vec2 q=vec2(fb(p*.8+T*.5),fb(p*.8+vec2(5.2,1.3)-T*.4))-.47,z=c+q*1.9;float f=fb(p*vec2(.7,1.5)+q*2.6+T*.25);
+ float g=.62+.42*smoothstep(0.,2.6,t);vec2 a=z-vec2(1.05*sin(k),-1.15+.2*cos(k*.8)),b=z-vec2(-1.1*sin(k*.9+.5),1.2);
+ float l=1.5*exp(-dot(a,a)*1.5/(g*g))+1.1*exp(-dot(b,b)*2.1/(g*g));l*=.35+1.5*smoothstep(.22,.72,f);
+ float C=length(c*vec2(.6,1.1));l*=1.-.95*exp(-C*C*C*1.9);l=1.-exp(-l*2.1);l*=smoothstep(0.,.9,t+.15);
+ vec3 v=l*mix(vec3(.93,.965,1.),vec3(1.,.985,.96),smoothstep(-.12,.12,q.x));v+=(h(gl_FragCoord.xy+t)-.5)*(.035+.06*l*(1.-l*.6));
+ float m=mix(.05,1.,o),e=smoothstep(m-.16,m,f*.7+.4*(1.-length(u-.5)));if(o<=0.)e=1.;gl_FragColor=vec4(clamp(v,0.,1.)*e,e);}`;
 export function paint(cv, seed) {
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return null;
   const P = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(P, s); }
@@ -26,8 +25,8 @@ export function paint(cv, seed) {
   fit(); addEventListener('resize', fit);
   return { draw(a, b) { gl.uniform1f(t, a); gl.uniform1f(o, b); gl.drawArrays(gl.TRIANGLES, 0, 3); }, end() { removeEventListener('resize', fit); gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
 }
-// Variantes elegidas a mano: todas con varios colores y buen contraste con el logo. Rotan en cada apertura.
-const SEEDS = [2.5, 8.5, 15.5, 10.5, 19.5, 7.5, 14.5], turn = () => { let n = Math.floor(Math.random() * SEEDS.length); try { n = (+localStorage.getItem(KEY + '.n') || 0) % SEEDS.length; localStorage.setItem(KEY + '.n', n + 1); } catch {} return SEEDS[n]; };
+// Momentos de partida de la luz; rotan en cada apertura.
+const SEEDS = [2, 1, 3, 1.5, 3.5], turn = () => { let n = Math.floor(Math.random() * SEEDS.length); try { n = (+localStorage.getItem(KEY + '.n') || 0) % SEEDS.length; localStorage.setItem(KEY + '.n', n + 1); } catch {} return SEEDS[n]; };
 let live = false;
 export function playIntro() {
   if (live) return; live = true;
