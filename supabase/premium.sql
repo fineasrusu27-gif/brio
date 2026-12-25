@@ -22,8 +22,30 @@ alter table public.premium enable row level security;
 revoke all on public.premium from anon, authenticated;
 grant select, insert, update on public.premium to service_role;
 
+-- Regalos: un código da Premium a una sola persona. Los códigos solo están en la base de datos
+create table if not exists public.regalo (
+  codigo text primary key check (length(codigo) >= 12),
+  nota text,
+  usuario uuid unique references auth.users (id) on delete set null,
+  usado timestamptz
+);
+alter table public.regalo enable row level security;
+revoke all on public.regalo from anon, authenticated;
+
+create or replace function public.canjear(c text) returns boolean language plpgsql security definer set search_path = '' as $$
+declare yo uuid := auth.uid();
+begin
+  if yo is null then raise exception 'sin sesion'; end if;
+  if exists (select 1 from public.regalo where usuario = yo) then return true; end if;
+  update public.regalo set usuario = yo, usado = now() where codigo = c and usuario is null;
+  return found;
+end $$;
+revoke all on function public.canjear(text) from public, anon;
+grant execute on function public.canjear(text) to authenticated;
+
 create or replace function public.es_premium(quien uuid) returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.premium p where p.usuario = quien and p.estado in ('active', 'trialing') and p.hasta > now())
+    or exists (select 1 from public.regalo r where r.usuario = quien)
 $$;
 revoke all on function public.es_premium(uuid) from public, anon, authenticated;
 
@@ -35,7 +57,7 @@ begin
   pre := public.es_premium(yo);
   select * into f from public.premium where usuario = yo;
   select coalesce(sum(n), 0) into usadas from public.foto_uso where usuario = yo and (not pre or dia = hoy);
-  return json_build_object('premium', pre, 'hasta', f.hasta, 'cancela', coalesce(f.cancela, false), 'cliente', f.cliente is not null,
+  return json_build_object('premium', pre, 'regalo', exists (select 1 from public.regalo r where r.usuario = yo), 'hasta', f.hasta, 'cancela', coalesce(f.cancela, false), 'cliente', f.cliente is not null,
     'pendiente', coalesce(f.estado in ('active', 'trialing', 'past_due', 'unpaid', 'incomplete', 'paused'), false),
     'quedan', greatest(0, case when pre then 10 else 3 end - usadas));
 end $$;
