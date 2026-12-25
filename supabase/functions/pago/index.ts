@@ -132,6 +132,7 @@ async function atiende(pet: Request): Promise<Response> {
         mode: "subscription",
         customer: cliente,
         client_reference_id: yo.id,
+        allow_promotion_codes: true, // los descuentos se crean en Stripe, en Cupones
         locale: idioma,
         line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: PRECIO, tax_behavior: "inclusive", recurring: { interval: "month" }, product_data: { name: "Brío Premium", description: idioma === "en" ? "AI coach (30 messages a day) and 10 AI food photos a day. It renews every month until you cancel." : "Coach con IA (30 mensajes al día) y 10 fotos de comida con IA al día. Se renueva cada mes hasta que lo canceles." } } }],
         subscription_data: { metadata: { usuario: yo.id } },

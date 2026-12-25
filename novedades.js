@@ -1,5 +1,8 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:4,dia:'2026-12-25',
+ es:[['star','¿Te han dado un código?','Ponlo en tu perfil, en Brío Premium, y tendrás el coach con IA y las fotos gratis.']],
+ en:[['star','Got a code?','Enter it in your profile, under Brío Premium, and get the AI coach and photos for free.']]},
 {v:3,dia:'2026-12-25',
  es:[['coach','Habla con tu coach','Pregúntale lo que quieras en Coach. Conoce tus entrenos, tu sueño y tu comida. Tienes 5 mensajes de prueba con tu cuenta.'],
   ['swap','Cambia tu plan hablando','Dile que hoy solo tienes 20 minutos o que quieres otro ejercicio, y te lo cambia. Puedes deshacerlo.']],
