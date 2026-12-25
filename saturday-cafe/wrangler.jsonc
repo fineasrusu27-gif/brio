@@ -6,6 +6,8 @@
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   // Wrangler crea la base de datos en el primer despliegue; las tablas las crea el Worker
   "d1_databases": [{ "binding": "DB", "database_name": "saturday-cafe" }],
+  // Conserva lo que se añada a mano en el panel de Cloudflare
+  "keep_vars": true,
   "observability": { "enabled": true },
   "vars": {
     "MODEL": "claude-opus-5-6",
