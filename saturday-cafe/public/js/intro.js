@@ -1,6 +1,5 @@
-// Animación al abrir: el café llena la pantalla con SATURDAY CAFE altísimo encima; se recoge en un círculo y las tazas se dibujan en su sitio. Se salta con un toque o una tecla y se apaga en Perfil.
+// Animación al abrir: SATURDAY CAFE altísimo y estrecho se encoge a su tamaño y las tazas se dibujan encima. Se salta con un toque o una tecla y se apaga en Perfil.
 import { drawnLogo } from './logo.js';
-import { pour } from './sea.js';
 const KEY = 'sc.intro', IN = 3300, OUT = 450, WAIT = 6000;
 export const introOn = () => { try { return localStorage.getItem(KEY) !== 'false'; } catch { return true; } };
 export const rememberIntro = on => { try { localStorage.setItem(KEY, on ? 'true' : 'false'); } catch {} };
@@ -21,17 +20,16 @@ const frame = (t, W, H) => {
   [...TOP].forEach((c, i) => { const e = high(i); d += letter(c, x, mid - gap / 2 - q - e * k, q, 0, e, b); x += (G[c][0] + GAP) * k; });
   const fat = (FULL - wide(LOW) - GAP * 3) / 4 * (1 - m), air = (FULL - wide(LOW) - fat * 4) / 3; x = (W - w) / 2;
   [...LOW].forEach((c, i) => { d += letter(c, x, mid + gap / 2, q, fat, high(i * 2), b); x += (G[c][0] + fat + air) * k; });
-  const o = soft((t - 1000) / 1050), y = (H - all) / 2, cy = y + cup / 2, far = Math.hypot(W / 2, Math.max(cy, H - cy)) + 4;
-  return { d, b: b * k, cup, y, cy, r: far + (cup * .2 - far) * o };
+  return { d, b: b * k, cup, y: (H - all) / 2 };
 };
 let live = false;
 export function playIntro() {
   if (live) return; live = true;
-  const NS = 'http://www.w3.org/2000/svg', box = document.createElement('div'), svg = document.createElementNS(NS, 'svg'), word = document.createElementNS(NS, 'path'), cups = drawnLogo(), sea = document.createElement('canvas'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  box.className = 'intro' + (calm ? ' flat' : ''); box.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'word'); svg.append(word); sea.className = 'isea'; box.append(sea, svg, cups); document.body.append(box); const brew = calm ? null : pour(sea, { sharp: 1 });
-  const draw = t => { const W = box.clientWidth, H = box.clientHeight, f = frame(calm ? 1e4 : t, W, H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); word.setAttribute('d', f.d); word.setAttribute('stroke-width', f.b); cups.style.width = f.cup + 'px'; cups.style.top = f.y + 'px'; sea.style.opacity = .34 + .66 * soft((t - 700) / 700); sea.style.clipPath = `circle(${f.r.toFixed(1)}px at ${W / 2}px ${f.cy.toFixed(1)}px)`; };
-  brew?.drop(); const t0 = performance.now(); let out = 0, raf;
-  const leave = () => { if (!out) { out = performance.now(); box.classList.add('out'); } }, done = () => { cancelAnimationFrame(raf); brew?.stop(); box.remove(); removeEventListener('keydown', leave); live = false; };
+  const NS = 'http://www.w3.org/2000/svg', box = document.createElement('div'), svg = document.createElementNS(NS, 'svg'), word = document.createElementNS(NS, 'path'), cups = drawnLogo(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  box.className = 'intro' + (calm ? ' flat' : ''); box.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'word'); svg.append(word); box.append(svg, cups); document.body.append(box);
+  const draw = t => { const W = box.clientWidth, H = box.clientHeight, f = frame(calm ? 1e4 : t, W, H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); word.setAttribute('d', f.d); word.setAttribute('stroke-width', f.b); cups.style.width = f.cup + 'px'; cups.style.top = f.y + 'px'; };
+  const t0 = performance.now(); let out = 0, raf;
+  const leave = () => { if (!out) { out = performance.now(); box.classList.add('out'); } }, done = () => { cancelAnimationFrame(raf); box.remove(); removeEventListener('keydown', leave); live = false; };
   box.addEventListener('pointerdown', leave); addEventListener('keydown', leave); draw(0);
   const tick = now => { const t = now - t0, ready = !document.querySelector('#app .boot'); draw(t); if (!out && ((t > (calm ? 1100 : IN) && ready) || t > WAIT)) leave(); if (out && now - out >= OUT) return done(); raf = requestAnimationFrame(tick); };
   raf = requestAnimationFrame(tick);

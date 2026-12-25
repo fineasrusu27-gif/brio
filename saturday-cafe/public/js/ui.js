@@ -1,13 +1,7 @@
 import { html, useState, useEffect, useRef, useMemo, useCallback, Icon, back, go, dec, num, norm, toast, sheet, closeSheet, onOverlay, overlay, clearToast, shrink, clamp } from './lib.js';
 import { grindText } from './engine.js';
 import { backend, photoUrl, patch } from './store.js';
-import { pour } from './sea.js';
 export { Art, Stain } from './art.js';
-/* Café que se mueve; con `touch` se remueve con el dedo */
-export function Sea({ touch, label, children, cls = '' }) {
-  const cv = useRef(), sea = useRef(); useEffect(() => { const s = sea.current = pour(cv.current); return () => s.stop(); }, []);
-  return touch ? html`<button class=${cls} aria-label=${label} onPointerMove=${e => sea.current?.stir(e)} onClick=${e => { sea.current?.drop(e.detail ? e : null); navigator.vibrate?.(6); }}><canvas ref=${cv} />${children}</button>` : html`<div class=${cls} aria-hidden="true"><canvas ref=${cv} />${children}</div>`;
-}
 
 export const Wordmark = ({ line }) => html`<p class=${'wm' + (line ? ' line' : '')} aria-label="Saturday Cafe"><span>SATURDAY</span><span><i>C</i><i>A</i><i>F</i><i>E</i></span></p>`;
 export const Head = ({ title, up = ['home'], children, sub, noBack }) => html`<header class="head"><div class="bar">${noBack ? html`<${Wordmark} />` : html`<button class="ib" aria-label="Volver" onClick=${() => back(...up)}><${Icon} n="back" /></button><${Wordmark} line />`}<div class="acts">${children}</div></div>${title && html`<h1>${title}</h1>`}${sub && html`<p class="sub">${sub}</p>`}</header>`;

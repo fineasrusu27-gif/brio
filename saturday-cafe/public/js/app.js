@@ -16,7 +16,6 @@ import { NewsPill } from './news.js';
 import { Profile, Grinder, GrinderNew, Methods, Equipment, Favorites, Collections, Collection, Account } from './views/profile.js';
 const V = { home: [Home, 'home'], ai: [Ask, 'home'], explore: [Explore, 'journal'], coffees: [Coffees, 'coffees'], coffee: [Coffee, 'coffees'], coffeeedit: [CoffeeEdit, 'coffees'], brew: [Brew, 'brew'], build: [Build, 'brew'], recipes: [Recipes, 'brew'], recipe: [Recipe, 'brew'], recipeedit: [RecipeEdit, 'brew'], timer: [Timer, null], cup: [Cup, 'journal'], optimize: [Optimize, 'journal'], journal: [Journal, 'journal'], tasting: [Tasting, 'journal'], tastingedit: [TastingEdit, 'journal'], place: [Place, 'journal'], placeedit: [PlaceEdit, 'journal'], profile: [Profile, 'profile'], grinder: [Grinder, 'profile'], grindernew: [GrinderNew, 'profile'], methods: [Methods, 'profile'], equipment: [Equipment, 'profile'], favorites: [Favorites, 'profile'], collections: [Collections, 'profile'], collection: [Collection, 'profile'], account: [Account, 'profile'] };
 const NAV = [['home', 'Home', 'home'], ['coffees', 'My coffees', 'bean'], ['brew', 'Brew', 'brew'], ['journal', 'Journal', 'journal'], ['profile', 'Profile', 'user']];
-const tap = { el: null, at: 0 }; document.addEventListener('click', e => { tap.el = e.target.closest?.('[data-from]'); tap.at = performance.now(); }, true);
 function App() {
   const [, r] = useState(0), [rt, setR] = useState(route);
   useEffect(() => { const off = subscribe(() => r(n => n + 1)); r(n => n + 1); return off; }, []); // repinta por si el aviso llegó antes de suscribirse
@@ -24,9 +23,7 @@ function App() {
   useEffect(() => { const root = document.documentElement, h = () => {
     const n = route(), p = now.current, d = takeDir() || 'fade', same = p.v === 'journal' && n.v === 'journal', apply = () => { now.current = n; setR(n); if (!same) scrollTo(0, 0); }; if (p.v === n.v && p.id === n.id) return apply();
     root.dataset.nav = d; if (same || !document.startViewTransition || document.visibilityState !== 'visible' || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
-    // lo que se ha tocado se transforma en la pieza principal de la página nueva
-    const from = d === 'fwd' && performance.now() - tap.at < 900 && tap.el?.isConnected ? tap.el : null, mark = (e, v) => { if (e) e.style.viewTransitionName = v; }; mark(from, 'morph'); let to;
-    const t = document.startViewTransition(() => { mark(from, ''); apply(); return new Promise(ok => setTimeout(() => { if (from) mark(to = document.querySelector('[data-to]'), 'morph'); ok(); }, 0)); }); t.finished.finally(() => mark(to, '')).catch(() => {}); t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {});
+    const t = document.startViewTransition(() => { apply(); return new Promise(ok => setTimeout(ok, 0)); }); t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {});
   }; root.classList.toggle('vt', !!document.startViewTransition); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
   if (!state.ready) return html`<div class="boot"><${Wordmark} /></div>`;
   if (!state.user) return html`${state.mode === 'claude' ? html`<div class="page"><${Wordmark} line /><${Empty} title="No se puede abrir tu biblioteca" text=${state.error} /></div>` : html`<${Gate} />`}<${Overlay} />`;

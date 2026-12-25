@@ -1,12 +1,17 @@
 import { html, useState, useEffect, go, join, fshort, today, Icon, toast, sheet, closeSheet } from '../lib.js';
 import { state, get, list, brews, currentCoffee, prefs, setPrefs, save, grinders } from '../store.js';
-import { Head, Section, Row, Stars, Art, Photo, Pick, AiPill, Sea, Stain } from '../ui.js';
+import { Head, Section, Row, Stars, Art, Photo, Pick, AiPill, Stain } from '../ui.js';
 import { method, recipeName, recipeLine, coffeeLine, titleOf, menu } from '../shared.js';
+import { BOX, SHAPE } from '../logo.js';
 import { SIPS, ORIGINS, PROCESSES, ROASTS } from '../data.js';
 import { Month, cupsOn, addCup, restDay, monthIds, holdMonth } from '../days.js';
 import { begin, TwoWays } from './brew.js';
-/* La taza desde arriba: se remueve con el dedo, y cada toque es una gota de leche */
-const Hero = ({ children }) => html`<div class="hero"><div class="mug"><i class="ear" aria-hidden="true" /><${Sea} touch cls="brewed" label="Remover el café" /></div>${children}</div>`;
+/* Tus tazas con un poco de vapor y una frase pequeña que cambia al tocar */
+const LINES = ['Slow sip, Saturday', 'One more cup', 'People and coffee', 'Good coffee takes time'];
+function Hero() {
+  const [i, set] = useState(() => new Date().getDate() % LINES.length);
+  return html`<button class="hero" aria-label="Cambiar la frase" onClick=${() => set((i + 1) % LINES.length)}><span class="steam" aria-hidden="true">${[0, 1, 2].map(n => html`<svg viewBox="0 0 20 60" style=${`--n:${n}`}><path d="M10 58C2 48 18 40 10 29S4 12 10 2" /></svg>`)}</span><svg class="cups" viewBox=${BOX} aria-hidden="true"><path d=${SHAPE} fill="currentColor" fill-rule="evenodd" /></svg><small key=${i} aria-hidden="true">${LINES[i]}</small></button>`;
+}
 /* Vaso que se llena con los cafés de hoy */
 const Glass = ({ n }) => html`<svg class="glass" viewBox="0 0 64 76" aria-hidden="true"><defs><clipPath id="gl"><path d="M9 6H55L49 70H15Z" /></clipPath></defs><g clip-path="url(#gl)"><path class="liq" style=${`--y:${n ? Math.max(12, 46 - n * 13) : 78}px`} d="M-64 4Q-56 0-48 4T-32 4-16 4 0 4 16 4 32 4 48 4 64 4 80 4 96 4 112 4 128 4V90H-64Z" /></g><path class="edge" d="M9 6H55L49 70H15Z" /></svg>`;
 function CheckIn() {
@@ -34,7 +39,8 @@ function MonthCoffees() {
 export function Home() {
   const h = new Date().getHours(), last = brews()[0], r = last && get('recipe', last.recipeId), name = state.user.name?.split(' ')[0];
   return html`<${Head} noBack><${AiPill} /><//>
-    <${Hero}><h1 class="hi"><span>${h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'}${name ? ',' : ''}</span>${name && html` <span>${name}</span>`}</h1><p class="sub">¿Qué te preparas?</p><//>
+    <${Hero} />
+    <h1 class="hi"><span>${h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'}${name ? ',' : ''}</span>${name && html` <span>${name}</span>`}</h1><p class="sub">¿Qué te preparas?</p>
     <${TwoWays} />${r && html`<div class="rows again"><${Row} title=${`Repetir ${recipeName(r)}`} sub=${join(get('coffee', r.coffeeId)?.name, recipeLine(r))} right=${html`<${Icon} n="play" s=${20} />`} onClick=${() => go('timer', r.id)} /></div>`}
     <div class="cols"><div><${CheckIn} /></div><div><${Month} /></div></div>
     <${MonthCoffees} />
