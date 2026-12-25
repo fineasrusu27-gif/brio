@@ -86,6 +86,11 @@ Deno.serve(async (pet) => {
   if (!q.ok) { await q.body?.cancel(); return responde(401, { error: "sesion" }); }
   const yo = await q.json() as { id: string; email?: string };
 
+  // En la web normal no se vende nada con la clave de prueba: ahí solo valen tarjetas de mentira
+  const abierto = !clave.includes("_test_") || vuelta.endsWith("/prueba/");
+  if (accion === "estado") return responde(200, { abierto });
+  if (accion === "comprar" && !abierto) return responde(503, { error: "clave" });
+
   try {
     const s = new Stripe(clave, { httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 1, timeout: 20_000 });
     let fila = await lee(yo.id);

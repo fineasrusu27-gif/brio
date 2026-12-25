@@ -589,7 +589,7 @@ document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(e.ta
   }catch{}
   fotoB=false;if(tab==='food'&&!dlg.open)render();if(msg)toast(msg);else if(!W&&!dlg.open)open('meal')});
 /* ---------- Premium ---------- */
-let plan=null,preT=0;
+let plan=null,preT=0,abierto=null;
 const planL=()=>link&&!cuLost?plan||LS.get('brio.plan'):null,quedaN=()=>planL()?.quedan;
 async function cargaPlan(){if(!link)return;try{await cliente();const{data,error}=await sb.rpc('mi_plan');if(error||!link)return;const ch=JSON.stringify(plan)!==JSON.stringify(data);plan=data;LS.set('brio.plan',data);
   // Al llegar la fecha se mira en Stripe si se ha renovado
@@ -602,10 +602,10 @@ const fechaL=d=>new Date(d).toLocaleDateString('es-ES',{day:'numeric',month:'lon
 const premiumD=()=>{const p=planL();if(p?.premium)return`${head('Eres Premium')}<p>${p.cancela?`Lo has cancelado. Sigue activo hasta el ${fechaL(p.hasta)} y no se cobrará más.`:`Se renueva el ${fechaL(p.hasta)} por 2,99 €.`}</p><p class="dim">Hoy te quedan ${p.quedan} fotos con IA.</p><button class="btn" data-a="pgest" ${cuBusy?'disabled':''}>${p.cancela?'Reactivar o ver facturas':'Cancelar o cambiar tarjeta'}</button>`;
   if(p?.pendiente)return`${head('Hay un problema con el pago')}<p>El último cobro no ha salido bien. Revisa la tarjeta para volver a tener Premium, o cancélalo.</p><button class="btn pri" data-a="pgest" ${cuBusy?'disabled':''}>Revisar el pago</button>`;
   return`${head('Brío Premium')}<div class="c"><p class="big num">2,99 €</p><p class="dim">al mes, IVA incluido</p></div><div class="list"><div><span class="grow"><b>10 fotos con IA al día</b><small>Haz la foto y calcula la comida</small></span></div><div><span class="grow"><b>Cancela cuando quieras</b><small>Desde aquí, sin llamar a nadie</small></span></div></div>${p&&!p.premium?`<p class="dim">${p.quedan?`Aún te ${p.quedan===1?'queda 1 foto':`quedan ${p.quedan} fotos`} de prueba.`:'Ya has usado tus 3 fotos de prueba.'} Todo lo demás de Brío sigue siendo gratis.</p>`:''}
-  <label class="cuok"><input id="pre-ok" type="checkbox"><span>Paga una persona mayor de edad. Se renueva cada mes hasta cancelarlo. <a href="condiciones.html" target="_blank" rel="noopener">Condiciones</a></span></label><button class="btn pri" data-a="pcomprar" ${cuBusy?'disabled':''}>Hazte Premium</button>`};
+  ${abierto===false?'<button class="btn pri" disabled>Muy pronto</button>':`<label class="cuok"><input id="pre-ok" type="checkbox"><span>Paga una persona mayor de edad. Se renueva cada mes hasta cancelarlo. <a href="condiciones.html" target="_blank" rel="noopener">Condiciones</a></span></label><button class="btn pri" data-a="pcomprar" ${cuBusy?'disabled':''}>Hazte Premium</button>`}`};
 async function irPago(ac){if(cuBusy)return;botonOff(true);cuBusy=true;let u;try{u=(await pago(ac)).url;if(!/^https:\/\/[a-z]+\.stripe\.com\//.test(u))throw Error('x')}catch(e){u=null;if(e.pago==='ya'){await cargaPlan();toast('Ya tienes una suscripción')}else toast(e.message==='sesion'?'Tu sesión ha caducado. Vuelve a entrar en tu perfil.':e.pago==='clave'||e.pago==='real'?'Los pagos aún no están activados':'No se ha podido abrir el pago. Prueba en un momento.')}
   cuBusy=false;botonOff(false);if(u){await sube();location.href=u}else redraw()}
-Object.assign(A,{premium(){if(!link||cuLost){toast('Primero necesitas una cuenta');return A.cuenta('nueva')}open('premium');cargaPlan()},
+Object.assign(A,{premium(){if(!link||cuLost){toast('Primero necesitas una cuenta');return A.cuenta('nueva')}open('premium');cargaPlan();pago('estado').catch(e=>{if(e.pago==='clave'||e.pago==='real')return{abierto:false};throw e}).then(d=>{if(abierto!==d.abierto){abierto=d.abierto;if(sheet?.n==='premium')redraw()}}).catch(()=>{})},
  pcomprar(){if(!$('#pre-ok').checked)return toast('Marca antes la casilla');irPago('comprar')},pgest(){irPago('gestionar')}});
 const planCard=()=>mode==='local'?`<button class="card swc" data-a="premium"><span class="grow"><b>Brío Premium</b><small>${planL()?.premium?'Activo':planL()?.pendiente?'Hay un problema con el pago':'10 fotos con IA al día por 2,99 € al mes'}</small></span>${ic('r')}</button>`:'';
 // Al volver de Stripe: se pregunta unas cuantas veces, por si el pago tarda en confirmarse
