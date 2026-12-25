@@ -18,11 +18,10 @@
 <nav id="nav" aria-label="Secciones" hidden></nav>
 <dialog id="dlg" aria-label="Panel"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="three.min.js"></script>
-<script src="body.js"></script>
-<script src="body3d.js"></script>
-<script src="data.js"></script>
-<script src="foods.js"></script>
-<script src="motion.js"></script>
-<script src="app.js"></script>
+<script>
+var LG='es',LGQ=false;
+try{var q=new URLSearchParams(location.search).get('lang');if(q!=='es'&&q!=='en')q=null;if(q){LG=q;LGQ=true;localStorage.setItem('brio.lang',JSON.stringify(q))}else{q=JSON.parse(localStorage.getItem('brio.lang'));if(q==='es'||q==='en'){LG=q;LGQ=true}}}catch(e){}
+if(LG==='en'){document.documentElement.lang='en';document.querySelector('.boot p').textContent='Loading your data…';document.getElementById('nav').setAttribute('aria-label','Sections')}
+['three.min','body','*body3d','*data','*foods','motion','novedades','*app'].forEach(function(f){document.write('<script src="'+f.replace('*',LG==='en'?'en/':'')+'.js"><\/script>')})
+</script>
 </body></html>

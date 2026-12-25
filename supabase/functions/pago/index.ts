@@ -56,7 +56,7 @@ async function sincroniza(s: Stripe, usuario: string, cliente: string): Promise<
 }
 const activo = (f: Fila) => ["active", "trialing"].includes(f.estado) && !!f.hasta && Date.parse(f.hasta) > Date.now();
 
-async function portal(s: Stripe, cliente: string, vuelta: string) {
+async function portal(s: Stripe, cliente: string, vuelta: string, idioma: "es" | "en") {
   const c = await s.billingPortal.configurations.list({ active: true, limit: 20 });
   const mia = c.data.find((x) => x.metadata?.app === "brio") ?? await s.billingPortal.configurations.create({
     metadata: { app: "brio" },
@@ -67,7 +67,7 @@ async function portal(s: Stripe, cliente: string, vuelta: string) {
       subscription_cancel: { enabled: true, mode: "at_period_end" },
     },
   });
-  return await s.billingPortal.sessions.create({ customer: cliente, configuration: mia.id, return_url: vuelta + "?premium=vuelta", locale: "es" });
+  return await s.billingPortal.sessions.create({ customer: cliente, configuration: mia.id, return_url: vuelta + "?premium=vuelta", locale: idioma });
 }
 
 Deno.serve(async (pet) => {
@@ -86,8 +86,8 @@ async function atiende(pet: Request): Promise<Response> {
   // Seguro: con una clave de dinero real no hace nada hasta activarlo a propósito
   if (!clave.includes("_test_") && Deno.env.get("PAGOS_REALES") !== "si") return responde(503, { error: "real" });
 
-  let accion = "", vuelta = "";
-  try { const d = await pet.json(); accion = String(d.accion); vuelta = String(d.vuelta ?? ""); } catch { return responde(400, { error: "datos" }); }
+  let accion = "", vuelta = "", idioma: "es" | "en" = "es";
+  try { const d = await pet.json(); accion = String(d.accion); vuelta = String(d.vuelta ?? ""); if (d.idioma === "en") idioma = "en"; } catch { return responde(400, { error: "datos" }); }
   if (![WEB + "/", WEB + "/prueba/", VIEJA + "/brio/", VIEJA + "/brio/prueba/"].includes(vuelta)) vuelta = WEB + "/";
 
   const q = await fetch(`${BASE}/auth/v1/user`, { headers: { apikey: PUBLICA, authorization: sesion } });
@@ -106,7 +106,7 @@ async function atiende(pet: Request): Promise<Response> {
 
     if (accion === "gestionar") {
       if (!fila?.cliente) return responde(404, { error: "nada" });
-      return responde(200, { url: (await portal(s, fila.cliente, vuelta)).url });
+      return responde(200, { url: (await portal(s, fila.cliente, vuelta, idioma)).url });
     }
 
     if (accion === "baja") {
@@ -119,7 +119,7 @@ async function atiende(pet: Request): Promise<Response> {
 
     if (accion === "comprar") {
       if (!fila?.cliente) {
-        const c = await s.customers.create({ email: yo.email, preferred_locales: ["es"], metadata: { usuario: yo.id } }, { idempotencyKey: `cliente-${yo.id}` });
+        const c = await s.customers.create({ email: yo.email, preferred_locales: [idioma], metadata: { usuario: yo.id } }, { idempotencyKey: `cliente-${yo.id}-${idioma}` });
         fila = { usuario: yo.id, cliente: c.id, estado: "ninguno" };
         await guarda(fila);
       }
@@ -132,8 +132,8 @@ async function atiende(pet: Request): Promise<Response> {
         mode: "subscription",
         customer: cliente,
         client_reference_id: yo.id,
-        locale: "es",
-        line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: PRECIO, tax_behavior: "inclusive", recurring: { interval: "month" }, product_data: { name: "Brío Premium", description: "10 fotos con IA al día. Se renueva cada mes hasta que lo canceles." } } }],
+        locale: idioma,
+        line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: PRECIO, tax_behavior: "inclusive", recurring: { interval: "month" }, product_data: { name: "Brío Premium", description: idioma === "en" ? "10 AI photos a day. It renews every month until you cancel." : "10 fotos con IA al día. Se renueva cada mes hasta que lo canceles." } } }],
         subscription_data: { metadata: { usuario: yo.id } },
         custom_text: { submit: { message: "Paga una persona mayor de edad. Se puede cancelar cuando quieras desde Brío." } },
         success_url: vuelta + "?premium=ok",
