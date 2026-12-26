@@ -48,3 +48,10 @@ Los márgenes de `js/data.js` son estimaciones publicadas, cada una con su fuent
 ## Créditos
 
 Preact y htm, Inter (OFL), Natural Earth (dominio público), cafeterías de OpenStreetMap (ODbL) con Overpass, y Photon o Nominatim de reserva. Son servidores públicos para poco uso: cada ciudad se guarda 14 días, y con mucho tráfico conviene cambiar `OVERPASS`, `PHOTON` y `GEOCODER`.
+
+## Amigos, muro e invitaciones
+
+- `src/social.js`: usuarios, amigos, publicaciones, me gusta, bloqueos y denuncias. Nadie aparece ante los demás hasta que elige un `@usuario`; el correo no se enseña nunca. Una publicación con 3 denuncias deja de verse.
+- Una invitación cuenta cuando la persona invitada crea su cuenta desde el enlace y apunta su primer café. Con 5, un año de IA; con 10, para siempre.
+- Código de quien lleva la app: da la IA sin invitar y permite revisar denuncias. Vale para 3 cuentas. En el repositorio solo está su huella, `OWNER_HASH` en `wrangler.jsonc`. Para cambiarlo: elige un código largo y al azar, quita los guiones, ponlo en mayúsculas y guarda su SHA-256.
+- Prueba: `node test/social.mjs`.

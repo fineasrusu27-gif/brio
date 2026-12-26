@@ -5,6 +5,7 @@ const M = new Map(), dirty = new Set(), subs = new Set();
 export const state = { ready: false, user: null, ai: false, mode: null, sync: 'ok', error: null };
 export const subscribe = f => { subs.add(f); return () => subs.delete(f); };
 let queued; const emit = () => { if (!queued) { queued = true; queueMicrotask(() => { queued = false; subs.forEach(f => f()); }); } };
+export const touch = () => emit();
 const key = (k, id) => k + ':' + id;
 let A; // adaptador activo
 
@@ -78,8 +79,8 @@ function serverAdapter() {
     })(); return busy;
   }
   const set = s => { if (state.sync !== s) { state.sync = s; emit(); } }, soon = debounce(sync, 500);
-  async function enter(user, ai) {
-    const first = state.user?.id !== user.id; state.user = user; state.ai = ai; ls.set('sc.user', user);
+  async function enter(user, ai, locked) {
+    const first = state.user?.id !== user.id; state.user = user; state.ai = ai; state.locked = !!locked; ls.set('sc.user', user);
     if (first) { M.clear(); dirty.clear(); since = 0; await idb.open('saturday-' + user.id); for (const r of await idb.all() || []) if (r?.kind) { M.set(key(r.kind, r.id), { kind: r.kind, id: r.id, u: r.u, data: r.data }); if (r.dirty) dirty.add(key(r.kind, r.id)); } since = await idb.get('since') || 0; }
     if (!M.size) await sync(); else sync();
     clearInterval(timer); timer = setInterval(() => document.visibilityState === 'visible' && state.user && sync(), 45000);
@@ -89,18 +90,18 @@ function serverAdapter() {
   return {
     async start() {
       state.mode = 'server';
-      try { const d = await api('me'); await enter(d.user, d.ai); }
+      try { const d = await api('me'); await enter(d.user, d.ai, d.locked); }
       catch (e) { const u = ls.get('sc.user'); if (e.status === 401 || !u) { ls.set('sc.user', null); state.ready = true; emit(); } else { state.sync = 'offline'; await enter(u, false); } }
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     },
-    enter: async d => { const m = await api('me'); await enter(d.user, m.ai); },
+    enter: async d => { const m = await api('me'); await enter(d.user, m.ai, m.locked); },
     put(r) { idb.many([{ ...r, dirty: true }]); soon(); },
     async leave() { const n = 'saturday-' + state.user.id; await sync(); if (dirty.size) throw new ApiError(0, 'red'); await api('logout', {}); clearInterval(timer); idb.db?.close(); try { indexedDB.deleteDatabase(n); caches.keys().then(k => k.forEach(x => caches.delete(x))); } catch {} M.clear(); ls.set('sc.user', null); state.user = null; emit(); },
     async photo(blob) { const r = await api('photos', undefined, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob }); return r.id; },
     photoUrl: id => 'api/photos/' + id, dropPhoto: id => api('photos/' + id, undefined, { method: 'DELETE' }).catch(() => {}),
     ask: (kind, data, image) => api('ai', { kind, data, image }).then(r => r.result),
     cafes: (lat, lng, q) => api('cafes', { lat, lng, q }).then(r => r.cafes), sync,
-    async checkAI() { try { const d = await api('me'); if (state.ai !== d.ai) { state.ai = d.ai; emit(); } } catch {} },
+    async checkAI() { try { const d = await api('me'); if (state.ai !== d.ai || state.locked !== d.locked) { state.ai = d.ai; state.locked = d.locked; emit(); } } catch {} },
   };
 }
 

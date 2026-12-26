@@ -820,7 +820,7 @@ La contraseña no es correcta.|The password isn’t right.
 No se ha podido eliminar. Vuelve a intentarlo.|It couldn’t be deleted. Try again.
 Cerrar sesión|Log out
 Eliminar la cuenta|Delete account
-Borra para siempre tus cafés, recetas, preparaciones y fotos. No se puede deshacer.|This deletes your coffees, recipes, brews and photos for good. It can’t be undone.
+Borra para siempre tus cafés, recetas, preparaciones, fotos y lo que hayas compartido. No se puede deshacer.|Deletes your coffees, recipes, brews, photos and anything you’ve shared, forever. This can’t be undone.
 Escribe tu contraseña para confirmar|Type your password to confirm
 Eliminar mi cuenta|Delete my account
 Quiero eliminarla|I want to delete it
@@ -1049,6 +1049,132 @@ El arábica tiene el doble que el robusta, porque conserva los de sus dos padres
 Es un Bourbon que se quedó bajito. Una mutación natural encontrada en Brasil.|A Bourbon that stayed short. A natural mutation found in Brazil.
 Ese año se presentó la AeroPress en una feria de Seattle. La inventó el ingeniero Alan Adler.|The year the AeroPress was launched at a Seattle trade show. Engineer Alan Adler invented it.
 La diseñó un químico alemán, Peter Schlumbohm, y la patentó en 1941.|A German chemist, Peter Schlumbohm, designed it and patented it in 1941.
+Muro y amigos|Wall and friends
+Comparte tus recetas, guarda las de otros y añade a tus amigos.|Share your recipes, save other people’s and add your friends.
+Tu racha|Your streak
+Los días seguidos que llevas con café, al abrir la app.|How many days in a row you’ve had coffee, when you open the app.
+Invita y gana|Invite and earn
+Con 5 amigos, un año de IA. Con 10, para siempre.|With 5 friends, a year of AI. With 10, forever.
+día de racha|day streak
+días de racha|day streak
+día seguido|day in a row
+días seguidos|days in a row
+Hoy ya cuenta. Hasta mañana.|Today counts. See you tomorrow.
+Apunta el café de hoy y empieza otra.|Log today’s coffee and start a new one.
+SEGUIR|CONTINUE
+YA ME LO HE TOMADO|I’VE HAD IT
+Todavía no|Not yet
+Usuario|Username
+Sobre ti|About you
+Filtro por la mañana, cortado por la tarde|Filter in the morning, cortado in the afternoon
+Así te encuentran tus amigos. Tu correo no se enseña nunca.|This is how friends find you. Your email is never shown.
+Mi perfil|My profile
+Elige tu usuario|Choose your username
+Ese usuario ya está cogido.|That username is taken.
+Entre 3 y 20 letras, números, puntos o guiones bajos.|3 to 20 letters, numbers, dots or underscores.
+Falta tu nombre.|Your name is missing.
+No se ha encontrado a esa persona.|That person couldn’t be found.
+Ese código no es correcto.|That code isn’t right.
+Ese código ya se ha usado en otras cuentas.|That code has already been used on other accounts.
+Has llegado al tope de hoy. Prueba mañana.|You’ve reached today’s limit. Try tomorrow.
+Primero elige tu usuario.|Choose your username first.
+Escribe algo o añade una foto.|Write something or add a photo.
+Esa publicación ya no está.|That post is gone.
+No ha salido bien. Vuelve a intentarlo.|That didn’t work. Try again.
+Apunto mis cafés y mis recetas en Saturday Cafe. Entra con mi enlace:|I keep my coffees and recipes in Saturday Cafe. Join with my link:
+Enlace copiado|Link copied
+Solicitud enviada|Request sent
+Di algo, si quieres|Say something, if you like
+¿Qué quieres contar?|What do you want to share?
+Lo ven|Visible to
+Amigos|Friends
+COMPARTIR|SHARE
+Compartir|Share
+Compartido|Shared
+Compartir receta|Share recipe
+Compartir en el muro|Share on the wall
+Compartir algo|Share something
+COMPARTIR ALGO|SHARE SOMETHING
+Guardada en tus recetas|Saved to your recipes
+GUARDAR EN MIS RECETAS|SAVE TO MY RECIPES
+Guardar receta|Save recipe
+Ver los pasos|See the steps
+Publicación|Post
+Eliminar publicación|Delete post
+Se quita del muro para todos.|It’s removed from the wall for everyone.
+Está bien, dejarla|It’s fine, keep it
+Revisada|Reviewed
+Denunciar|Report
+Gracias. Ya no la verás.|Thanks. You won’t see it again.
+No veréis nada el uno del otro.|You won’t see anything from each other.
+Bloquear|Block
+Bloqueado|Blocked
+Bloqueados|Blocked
+Desbloquear|Unblock
+solo amigos|friends only
+Muro|Wall
+Mira qué se preparan los demás|See what others are brewing
+Comparte tus recetas y guarda las suyas|Share your recipes and save theirs
+No se puede cargar el muro|The wall can’t load
+Revisa la conexión.|Check your connection.
+Tus amigos aún no han compartido nada|Your friends haven’t shared anything yet
+Todavía no hay nada|Nothing here yet
+Comparte una receta tuya o invita a alguien.|Share one of your recipes or invite someone.
+Ver mi perfil|See my profile
+Para compartir y que te encuentren|To share and be found
+Nombre o usuario|Name or username
+Buscar personas|Search people
+Enviada|Sent
+Aceptar|Accept
+ACEPTAR|ACCEPT
+Nadie con ese nombre.|Nobody by that name.
+Quieren ser tus amigos|They want to be friends
+Tus amigos|Your friends
+Quitar de amigos|Remove friend
+Quitado de amigos|Friend removed
+Busca a alguien o mándale tu enlace.|Search for someone or send them your link.
+INVITAR|INVITE
+Invitar|Invite
+Solicitudes enviadas|Requests sent
+Este perfil no está|This profile isn’t here
+Puede que ya no exista.|It may no longer exist.
+No hay conexión|No connection
+Prueba en un momento.|Try again in a moment.
+Editar mi perfil|Edit my profile
+recetas|recipes
+receta|recipe
+amigo|friend
+Tú|You
+amigos|friends
+AÑADIR A AMIGOS|ADD FRIEND
+Todavía no ha compartido nada.|Nothing shared yet.
+Código|Code
+USAR CÓDIGO|USE CODE
+Tengo un código|I have a code
+Para quien lleva la app|For whoever runs the app
+La IA es tuya para siempre|The AI is yours forever
+La IA es tuya|The AI is yours
+Para siempre, sin límite de tiempo.|Forever, with no time limit.
+Para siempre|Forever
+Un año de IA|A year of AI
+Invita a cinco,|Invite five,
+un año de IA|get a year of AI
+Con diez, para siempre. La IA crea y corrige tus recetas y contesta tus dudas.|With ten, forever. The AI creates and fixes your recipes and answers your questions.
+de 10. Conseguido.|of 10. Done.
+Hay 1 amigo que aún no ha apuntado su primer café.|1 friend hasn’t logged their first coffee yet.
+MANDAR MI ENLACE|SEND MY LINK
+Cuenta cuando tu amigo crea su cuenta con tu enlace y apunta su primer café.|It counts once your friend creates an account with your link and logs their first coffee.
+Denuncias|Reports
+Todo en orden|All good
+Nadie ha denunciado nada.|Nobody has reported anything.
+Publicaciones que alguien ha señalado|Posts someone has flagged
+Se gana invitando|Earned by inviting
+Con 5 amigos la tienes un año. Con 10, para siempre.|With 5 friends you get it for a year. With 10, forever.
+Tu acceso a la IA ha terminado.|Your access to the AI has ended.
+Mi perfil público|My public profile
+Recetas y fotos de los demás|Other people’s recipes and photos
+Con 5 amigos, un año de IA|With 5 friends, a year of AI
+Receta compartida por otra persona.|Recipe shared by someone else.
 `;
 export const words = Object.fromEntries(T.trim().split('\n').map(l => l.split('|')));
 export const rules = [
@@ -1076,4 +1202,7 @@ export const rules = [
   [/^En un (.+) bajo la temperatura para que la fermentación no tape el resto\.$/, 'With this process ($1) I lower the temperature so the fermentation doesn’t cover everything else.'], [/^A (\d+) m el grano es más denso\. Un grado más ayuda a sacar dulzor\.$/, 'At $1 m the bean is denser. One more degree helps bring out sweetness.'],
   [/^Lleva (\d+) días tostado y aún tiene mucho gas\.$/, 'It was roasted $1 days ago and still holds a lot of gas.'], [/^Lleva (\d+) días tostado\.$/, 'It was roasted $1 days ago.'], [/^Me acerco a la media de tus (\d+) preparaciones con 4 o más estrellas\.$/, 'I’m moving closer to the average of your $1 brews with 4 stars or more.'], [/^Receta equilibrada para (.+)\.$/, 'A balanced recipe for $1.'],
   [/^La versión anterior te gustó más, así que parto de ella \((v\d+)\)\.$/, 'You liked the previous version more, so I’m starting from it ($1).'],
+  [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
+  [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
+  [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
 ];

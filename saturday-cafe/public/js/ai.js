@@ -4,7 +4,7 @@ import { state, backend, grinder as grinderBy, grinders, brews, family, get, lis
 import { coffeeFacts, recipeFacts, brewFacts, grinderFacts } from './prompts.js';
 import { diagnose, learn, makeRecipe, safeChange, num, clamp, grindText, snap, buildSteps } from './engine.js';
 import { GOALS, PROCESSES, ROASTS, TAGS } from './data.js';
-export const aiError = c => ({ permiso: 'No has dado permiso para usar Claude.', limite: 'Has llegado al tope de consultas de hoy.', 'ia-ocupada': 'La IA está saturada.', red: 'No hay conexión.', 'sin-ia': 'La IA no está configurada.', 'clave-ia': 'La clave de la IA no funciona.' }[c] || 'La IA no ha respondido bien.');
+export const aiError = c => ({ permiso: 'No has dado permiso para usar Claude.', limite: 'Has llegado al tope de consultas de hoy.', 'ia-ocupada': 'La IA está saturada.', red: 'No hay conexión.', 'sin-ia': 'La IA no está configurada.', 'sin-acceso': 'Tu acceso a la IA ha terminado.', 'clave-ia': 'La clave de la IA no funciona.' }[c] || 'La IA no ha respondido bien.');
 const blobToB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
 const str = (v, n = 400) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 const tastes = kind => { const L = learn(brews(), kind); return { valoradas: L.rated, con_4_o_mas: L.good, ratio_medio: L.ratio && +L.ratio.toFixed(1), temperatura_media: L.temp && +L.temp.toFixed(1), quejas: Object.fromEntries(Object.entries(L.tags).map(([k, v]) => [TAGS[k], v])) }; };

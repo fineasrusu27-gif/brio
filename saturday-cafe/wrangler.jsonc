@@ -13,7 +13,9 @@
     "MODEL": "claude-opus-5-6",
     // Topes de consultas a la IA por día: por persona y en total
     "AI_DAILY_USER": "40",
-    "AI_DAILY_TOTAL": "300"
+    "AI_DAILY_TOTAL": "300",
+    // Huella (SHA-256) del código de quien lleva la app. El código no se guarda en ningún sitio
+    "OWNER_HASH": "63b31c6c354a40b8da4c13eaf4d6a7024ef2e3499378bc0d170d1118ea42b6b8"
   }
   // Secreto necesario para el AI Barista: npx wrangler secret put ANTHROPIC_API_KEY
 }

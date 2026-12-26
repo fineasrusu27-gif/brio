@@ -1,6 +1,7 @@
 // API de Saturday Cafe: cuentas, sincronización, fotos, IA y búsqueda de cafeterías.
 import Anthropic from '@anthropic-ai/sdk';
 import { prompt, KINDS } from '../public/js/prompts.js';
+import { SOCIAL_SCHEMA, socialRoutes, perks, invited, forget, seesPhoto } from './social.js';
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, salt TEXT NOT NULL, pass TEXT NOT NULL, recovery TEXT NOT NULL, created INTEGER NOT NULL)`,
@@ -12,6 +13,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS photos_user ON photos (user_id)`,
   `CREATE TABLE IF NOT EXISTS counters (k TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS cafes (k TEXT PRIMARY KEY, data TEXT NOT NULL, until INTEGER NOT NULL)`,
+  ...SOCIAL_SCHEMA,
 ];
 const KIND = new Set(['coffee', 'recipe', 'brew', 'tasting', 'place', 'grinder', 'method', 'collection', 'prefs', 'day', 'stamp']);
 const DAY = 864e5, SESSION = 180 * DAY, MAX_DOCS = 20000, MAX_PHOTOS = 1500;
@@ -63,6 +65,7 @@ const routes = {
     const salt = rand(), code = recoveryCode(), u = { id: rand(), email, name };
     try { await db.prepare(`INSERT INTO users VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(u.id, email, name, salt, await sha(salt + key), await sha(salt + normCode(code)), Date.now()).run(); }
     catch (e) { if (/UNIQUE/i.test(String(e))) throw new Fail(409, 'existe'); throw e; }
+    await invited(db, u, d.invite).catch(e => console.error('invite', e));
     return open(req, db, u, { recovery: code });
   },
   async 'POST login'(req, env, db) {
@@ -85,12 +88,12 @@ const routes = {
     const t = tokenOf(req); if (t) await db.prepare(`DELETE FROM sessions WHERE token = ?`).bind(await sha(t)).run();
     return json({ ok: true }, 200, { 'Set-Cookie': cookie(req, '', 0) });
   },
-  async 'GET me'(req, env, db) { return json({ user: await auth(req, db), ai: !!env.ANTHROPIC_API_KEY }); },
+  async 'GET me'(req, env, db) { const u = await auth(req, db), { ai } = await perks(db, u), on = !!env.ANTHROPIC_API_KEY; return json({ user: u, ai: ai && on, locked: on && !ai }); },
   async 'POST delete-account'(req, env, db) {
     const u = await auth(req, db), { key } = creds({ ...(await body(req)), email: u.email });
     const r = await db.prepare(`SELECT salt, pass FROM users WHERE id = ?`).bind(u.id).first();
     if (!same(await sha(r.salt + key), r.pass)) throw new Fail(401, 'credenciales');
-    await db.batch(['docs', 'photos', 'sessions'].map(t => db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(u.id)).concat(db.prepare(`DELETE FROM users WHERE id = ?`).bind(u.id)));
+    await db.batch(['docs', 'photos', 'sessions'].map(t => db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(u.id)).concat(forget(db, u.id), db.prepare(`DELETE FROM users WHERE id = ?`).bind(u.id)));
     return json({ ok: true }, 200, { 'Set-Cookie': cookie(req, '', 0) });
   },
   /* Sincronización: recibe los cambios locales, gana la edición más reciente y devuelve lo que haya cambiado desde `since`. */
@@ -117,13 +120,14 @@ const routes = {
     const id = rand(); await db.prepare(`INSERT INTO photos VALUES (?, ?, ?, ?, ?)`).bind(id, u.id, type, b, Date.now()).run(); return json({ id });
   },
   async 'GET photos'(req, env, db, id) {
-    const u = await auth(req, db), p = await db.prepare(`SELECT type, bytes FROM photos WHERE id = ? AND user_id = ?`).bind(id || '', u.id).first();
+    const u = await auth(req, db), p = await db.prepare(`SELECT type, bytes FROM photos WHERE id = ? AND (user_id = ? OR ?)`).bind(id || '', u.id, await seesPhoto(db, u.id, id || '') ? 1 : 0).first();
     if (!p) throw new Fail(404, 'foto');
     return new Response(new Uint8Array(p.bytes), { headers: { 'Content-Type': p.type, 'Cache-Control': 'private, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
   },
   async 'DELETE photos'(req, env, db, id) { const u = await auth(req, db); await db.prepare(`DELETE FROM photos WHERE id = ? AND user_id = ?`).bind(id || '', u.id).run(); return json({ ok: true }); },
   async 'POST ai'(req, env, db) {
     const u = await auth(req, db); if (!env.ANTHROPIC_API_KEY) throw new Fail(503, 'sin-ia');
+    if (!(await perks(db, u)).ai) throw new Fail(403, 'sin-acceso');
     const d = await body(req, 3e6); if (!KINDS.includes(d.kind)) throw new Fail(400, 'tipo');
     if (JSON.stringify(d.data ?? null).length > 6e4) throw new Fail(413, 'grande');
     if (d.kind === 'scan' && !/^[A-Za-z0-9+/=]{100,2800000}$/.test(d.image || '')) throw new Fail(400, 'foto');
@@ -147,6 +151,7 @@ const routes = {
     return json({ cafes: v });
   },
 };
+Object.assign(routes, socialRoutes({ auth, body, json, count, sha, same, normCode, ip, Fail }));
 const near = (c, lat, lng) => Math.hypot((c.lat - lat) * 111, (c.lng - lng) * 111 * Math.cos(lat * Math.PI / 180));
 const ask = async (url, o = {}) => { const r = await fetch(url, { ...o, signal: AbortSignal.timeout(6000), headers: { 'User-Agent': 'SaturdayCafe/1.0', 'Accept-Language': 'es', ...o.headers } }); if (!r.ok) throw new Error(url.split('/')[2] + ' ' + r.status); return r.json(); };
 const shop = (name, t = {}) => t.shop === 'coffee' || /coffee_shop/.test(t.cuisine || '') || /coffee|roast|specialty|especialidad|tostador/i.test(name) ? 1 : 0;

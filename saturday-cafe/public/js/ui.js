@@ -1,4 +1,4 @@
-import { html, useState, useEffect, useRef, useMemo, useCallback, Icon, back, go, dec, mmss, num, norm, toast, sheet, closeSheet, onOverlay, overlay, clearToast, shrink, clamp } from './lib.js';
+import { html, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect, Icon, back, go, dec, mmss, num, norm, toast, sheet, closeSheet, onOverlay, overlay, clearToast, shrink, clamp } from './lib.js';
 import { grindText } from './engine.js';
 import { backend, photoUrl, patch } from './store.js';
 import { BOX, SHAPE } from './logo.js';
@@ -12,7 +12,17 @@ export const Row = ({ title, sub, right, onClick, photo, lead }) => html`<button
 export const Empty = ({ title, text, action, onAction, art }) => html`<div class="empty">${art}<h3>${title}</h3><p>${text}</p>${action && html`<button class="btn line" onClick=${onAction}>${action}</button>`}</div>`;
 export const Facts = ({ items }) => html`<dl class="facts">${items.filter(x => x && x[1] != null && x[1] !== '' && x[1] !== false).map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
 export const Fav = ({ kind, doc }) => html`<button class=${'ib' + (doc.fav ? ' on' : '')} aria-pressed=${!!doc.fav} aria-label="Favorito" onClick=${() => { patch(kind, doc.id, { fav: !doc.fav }); toast(doc.fav ? 'Quitado de favoritos' : 'Guardado en favoritos'); }}><${Icon} n="heart" fill=${doc.fav} /></button>`;
-export const Tabs = ({ items, value, onChange, label }) => html`<div class="tabs" role="tablist" aria-label=${label}>${items.map(([k, t]) => html`<button role="tab" aria-selected=${k === value} onClick=${() => onChange(k)}>${t}</button>`)}</div>`;
+/* La raya se desliza hasta la pestaña y lo de debajo entra desde ese lado */
+export function Tabs({ items, value, onChange, label }) {
+  const box = useRef(), was = useRef(), i = items.findIndex(x => x[0] === value);
+  useLayoutEffect(() => {
+    const t = box.current.querySelector('[aria-selected=true]'), ink = box.current.lastChild; if (!t) return; ink.style.transform = `translateX(${t.offsetLeft}px) scaleX(${t.offsetWidth})`;
+    const d = was.current == null ? 0 : Math.sign(i - was.current); was.current = i; if (!d || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    box.current.scrollTo({ left: t.offsetLeft - box.current.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' });
+    for (let e = box.current.nextElementSibling, n = 0; e && n < 8; e = e.nextElementSibling, n++) e.animate([{ transform: `translateX(${d * 46}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: n * 45, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' });
+  }, [value]);
+  return html`<div class="tabs" role="tablist" aria-label=${label} ref=${box}>${items.map(([k, t]) => html`<button role="tab" aria-selected=${k === value} onClick=${() => onChange(k)}>${t}</button>`)}<i class="ink" aria-hidden="true" /></div>`;
+}
 
 const Star = ({ f }) => { const id = useMemo(() => 's' + Math.random().toString(36).slice(2), []); return html`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id=${id}><stop offset=${f} stop-color="currentColor" /><stop offset=${f} stop-color="transparent" /></linearGradient></defs><path fill=${`url(#${id})`} d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.1 6.7 20l1.1-6L3.4 9.8l6-.8z" /></svg>`; };
 export const Stars = ({ v }) => v ? html`<span class="score" aria-label=${`${dec(v)} de 5`}>${dec(v)}<${Star} f=${1} /></span>` : null;
@@ -34,7 +44,7 @@ export function Pick({ items, value, onChange, label, id, other = 'Otro' }) {
   const [own, set] = useState(!!value && !items.includes(value));
   return html`<div class="field pick"><span class="lab" id=${id + '-l'}>${label}</span><div class="chips" role="group" aria-labelledby=${id + '-l'}>${items.map(x => html`<button type="button" aria-pressed=${!own && value === x} onClick=${() => { set(false); onChange(!own && value === x ? '' : x); }}>${x}</button>`)}${other && html`<button type="button" aria-pressed=${own} onClick=${() => { set(!own); onChange(''); }}>${other}</button>`}</div>${own && html`<input id=${id} aria-label=${`${label}: ${other.toLowerCase()}`} placeholder="Escríbelo" maxlength="80" value=${value || ''} onInput=${e => onChange(e.target.value)} ref=${e => e && !e.dataset.f && (e.dataset.f = 1, e.focus({ preventScroll: true }))} />`}</div>`;
 }
-export const AiPill = () => html`<button class="aip" onClick=${() => go('ai')}><${Icon} n="spark" s=${18} />Barista IA</button>`;
+export const AiPill = () => html`<button class="aip" onClick=${() => go('ai')}><${Icon} n="spark" s=${18} /><span>Barista IA</span></button>`;
 
 export function Photo({ id, alt = '', cls = '' }) { const [bad, set] = useState(false); useEffect(() => set(false), [id]); return id && !bad ? html`<img class=${'photo ' + cls} src=${photoUrl(id)} alt=${alt} onError=${() => set(true)} />` : null; }
 export function PhotoPick({ value = [], max = 1, onChange, onFile, id }) {

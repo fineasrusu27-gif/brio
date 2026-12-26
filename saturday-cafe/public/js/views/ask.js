@@ -1,4 +1,5 @@
 import { html, useState, useEffect, useRef, go, Icon } from '../lib.js';
+import { circle, refresh, social } from '../social.js';
 import { state, backend, brews, currentCoffee, get } from '../store.js';
 import { Head, Section, Row } from '../ui.js';
 import { askBarista, aiError } from '../ai.js';
@@ -6,10 +7,11 @@ let talk = []; // la conversación dura lo que la app abierta
 const IDEAS = ['¿Qué receta me va mejor hoy?', '¿Por qué me sale ácido el espresso?', '¿Qué café debería comprar?'];
 export function Ask() {
   const [, r] = useState(0), [q, set] = useState(''), [busy, setBusy] = useState(false), end = useRef(), last = brews().find(b => get('recipe', b.recipeId)), alive = useRef(true), next = html`<${Icon} n="next" s=${18} />`;
-  useEffect(() => { backend.checkAI(); return () => { alive.current = false; }; }, []);
+  useEffect(() => { backend.checkAI(); if (social()) refresh().catch(() => {}); return () => { alive.current = false; }; }, []);
   useEffect(() => { if (talk.length) end.current?.scrollIntoView({ block: 'end' }); }, [talk.length, busy]);
   const send = async text => { text = text.trim(); if (!text || busy) return; const before = talk; talk = [...talk, { me: true, text }]; set(''); setBusy(true); try { const a = await askBarista(text, before.filter(t => !t.bad)); talk = [...talk, a]; } catch (e) { talk = [...talk, { bad: true, text: aiError(e.code), again: text }]; } if (alive.current) { setBusy(false); r(n => n + 1); } };
   const quick = html`<div class="rows"><${Row} title="Hazme una receta" sub=${currentCoffee()?.name || 'Elige el café y el método'} right=${next} onClick=${() => go('brew')} />${last && html`<${Row} title="Arregla mi última taza" sub=${last.coffeeName || 'Tu última preparación'} right=${next} onClick=${() => go(last.rating || last.tags?.length ? 'optimize' : 'cup', last.id)} />`}<${Row} title="Lee la etiqueta de una bolsa" sub="Haz una foto y rellena la ficha" right=${next} onClick=${() => go('coffeeedit')} /></div>`;
+  if (!state.ai && state.locked) return html`<${Head} title="Barista IA" /><div class="lockc f-b"><${Icon} n="spark" s=${34} /><h2>Se gana invitando</h2><p>Con 5 amigos la tienes un año. Con 10, para siempre.</p><div class="ticks" role="img" aria-label=${`${Math.min(10, circle.me?.count || 0)} de 10 amigos`}>${Array.from({ length: 10 }, (_, i) => html`<i class=${(i < (circle.me?.count || 0) ? 'on' : '') + (i === 4 ? ' mid' : '')} style=${`--i:${i}`} />`)}</div><button class="btn soft" onClick=${() => go('invite')}>INVITAR</button></div><${Section} title="Mientras tanto, con las reglas de la app">${quick}<//>`;
   if (!state.ai) return html`<${Head} title="Barista IA" /><div class="aioff"><${Icon} n="spark" s=${40} /><h2>La IA está apagada</h2><p>${state.mode === 'server' ? 'Falta poner la clave de Claude en Cloudflare. En cuanto esté, este botón se enciende solo.' : 'Claude no está disponible en esta vista.'}</p>${state.mode === 'server' && html`<p class="hint">Para quien lleva la app: secreto ANTHROPIC_API_KEY en los ajustes del Worker.</p>`}<button class="btn line" onClick=${() => backend.checkAI()}>Volver a comprobar</button></div><${Section} title="Mientras tanto, con las reglas de la app">${quick}<//>`;
   return html`<${Head} title="Barista IA" sub=${talk.length ? null : 'Conoce tus cafés, tu molino y tus tazas.'} />${!talk.length && quick}
     <div class="talk" role="log">${talk.map(t => html`<div class=${t.me ? 'me' : ''}><p>${t.text}</p>${t.bad && html`<button class="txt" onClick=${() => { talk = talk.slice(0, -2); send(t.again); }}>Reintentar</button>`}</div>`)}${busy && html`<div role="status"><p class="wait">Pensando…</p></div>`}</div>
