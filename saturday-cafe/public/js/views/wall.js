@@ -5,6 +5,7 @@ import { circle, refresh, say, shareLink, social, link, unread, WHY } from '../s
 import { method, allMethods, recipeName, recipeSub, way, coffeeTitle, hasAbout, grindOf, menu, coffeeOf } from '../shared.js';
 import { Face, tint, myName, mine } from '../face.js';
 import { Card, PhotoIn } from './card.js';
+import { openCode } from './gifts.js';
 export { Face };
 const at = p => p.handle ? '@' + p.handle : '';
 const next = html`<${Icon} n="next" s=${18} />`;
@@ -140,8 +141,6 @@ export function Person({ id }) {
 }
 
 /* Invitar y ganar la IA */
-function Code() { const [v, set] = useState(''), [err, setE] = useState(''), [busy, setB] = useState(false); return html`<form class="stack" style="gap:20px" onSubmit=${async e => { e.preventDefault(); setB(true); setE(''); try { await api('owner', { code: v }); await refresh(); closeSheet(); toast('La IA es tuya para siempre'); } catch (x) { setE(WHY[x.code] || 'No ha salido bien. Vuelve a intentarlo.'); setB(false); } }}><div class="field"><label for="ow">Código</label><input id="ow" autocapitalize="characters" autocomplete="off" spellcheck="false" value=${v} onInput=${e => set(e.target.value)} /></div>${err && html`<p class="err" role="alert">${err}</p>`}<button class="btn" disabled=${busy || !v.trim()}>USAR CÓDIGO</button></form>`; }
-export const openCode = () => sheet('Tengo un código', () => html`<${Code} />`);
 export function Invite() {
   useEffect(() => { refresh().catch(say); }, []); const m = circle.me, n = Math.min(10, m?.count || 0), done = m?.owner || m?.forever, year = !done && m?.until > Date.now();
   return html`<${Head} up=${['friends']} />

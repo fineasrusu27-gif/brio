@@ -56,6 +56,7 @@ Preact y htm, Inter (OFL), Natural Earth (dominio público), cafeterías de Open
 - Código de quien lleva la app: da la IA sin invitar y permite revisar denuncias. Vale para 3 cuentas. En el repositorio solo está su huella, `OWNER_HASH` en `wrangler.jsonc`. Para cambiarlo: elige un código largo y al azar, quita los guiones, ponlo en mayúsculas y guarda su SHA-256.
 - El feed agrupa por semanas y por persona, en cuadraditos. Tocar uno abre la publicación, con comentarios (los borra quien los escribe, quien publicó o quien lleva la app). El buscador de personas ignora tildes y mayúsculas y acepta un enlace de invitación.
 - Perfil: foto, fondo, latte art, mejor café y mejor receta. Tabla `profiles`; la pantalla es `js/views/card.js`. Esas dos fotos las ve cualquiera que pueda ver el perfil.
+- Códigos de regalo: quien lleva la app los crea en Perfil, «Códigos de regalo», con marcos y fondos premium y un tope de usos. Se canjean en «Tengo un código». Lo que tiene cada persona se comprueba en el servidor (`prizes`), y el marco de fundador es solo de quien lleva la app.
 - Prueba: `node test/social.mjs`.
 
 ## Navegación

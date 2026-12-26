@@ -5,17 +5,18 @@ import { Art, Stain, Chips, Facts, Stars, choose } from '../ui.js';
 import { circle, refresh, social } from '../social.js';
 import { Face, mine } from '../face.js';
 import { menu, method, coffeeTitle, coffeeLine, recipeName, recipeSub } from '../shared.js';
+import { FRAMES, RARE, FrameTile, CoverTile, openCode } from './gifts.js';
 import { pack, full, nameOf, editMe, stale } from './wall.js';
 export const COVERS = [['', 'Liso'], ['mist', 'Niebla'], ['rings', 'Anillos'], ['dots', 'Puntos'], ['lines', 'Líneas'], ['light', 'Claro']];
-const Cover = ({ k, seed }) => html`<div class=${'cov ' + (k || 'none')} aria-hidden="true">${k === 'rings' && html`<${Stain} seed=${'cov' + seed} />`}</div>`;
+export const Cover = ({ k, seed }) => html`<div class=${'cov ' + (k || 'none')} aria-hidden="true">${k === 'rings' && html`<${Stain} seed=${'cov' + seed} />`}</div>`;
 /* Lo mío vive en las preferencias; con cuentas, además, se sube una copia para que la vean los demás */
 export const myCard = () => { const c = prefs().card || {}, k = get('coffee', c.coffeeId), r = get('recipe', c.recipeId); return { ...mine(), handle: circle.me?.handle, bio: circle.me?.bio, cover: c.cover || '', art: c.art || '', coffee: k && { ...k, rating: ratingOf('coffeeId', k.id) }, recipe: r && pack(r) }; };
-async function put(p) {
+export async function wear(p) {
   const was = prefs().card || {};
   if (social()) { const { coffeeId, recipeId, ...d } = p, k = get('coffee', coffeeId), r = get('recipe', recipeId); await api('card', { ...d, ...('coffeeId' in p && { coffee: k && { name: k.name, roaster: k.roaster, country: k.country, process: k.process, notes: k.notes, rating: ratingOf('coffeeId', k.id) ?? undefined } }), ...('recipeId' in p && { recipe: r && pack(r) }) }); }
   setPrefs({ card: { ...was, ...p } }); for (const k of ['face', 'art']) if (k in p && was[k] && was[k] !== p[k]) backend.dropPhoto(was[k]); if (social()) { refresh().catch(() => {}); stale(); }
 }
-const safe = async (p, t) => { try { await put(p); if (t) toast(t); } catch (e) { toast(e.code === 'red' ? 'No hay conexión.' : 'No ha salido bien. Vuelve a intentarlo.'); } };
+const safe = async (p, t) => { try { await wear(p); if (t) toast(t); } catch (e) { toast(e.code === 'red' ? 'No hay conexión.' : 'No ha salido bien. Vuelve a intentarlo.'); } };
 /* Un hueco que abre las fotos del móvil */
 export function PhotoIn({ id, cls = '', label, onPick, children, max }) {
   const [busy, set] = useState(false);
@@ -29,16 +30,20 @@ const seeArt = id => sheet('Latte art', () => html`<img class="shot" src=${photo
 function Pins({ p, own }) {
   const opt = (t, see, change, off) => own ? menu(t, [['Ver', see], ['Cambiar', change], ['Quitar', off]]) : see();
   const tile = (t, on, body, run) => html`<button class="cell" aria-label=${`${t}: ${on}`} onClick=${run}>${body}<small>${t}</small></button>`, none = (t, run) => own && html`<button class="cell add" onClick=${run}><${Icon} n="plus" /><small>${t}</small></button>`;
-  const change = () => sheet('Latte art', () => html`<${PhotoIn} id="pin-a2" cls="snap" label="Elegir otra foto" onPick=${async id => { await put({ art: id }); closeSheet(); }}><${Icon} n="camera" s=${30} /><span><b>Elegir otra foto</b></span><//>`), n = p.recipe && nameOf(p.recipe);
+  const change = () => sheet('Latte art', () => html`<${PhotoIn} id="pin-a2" cls="snap" label="Elegir otra foto" onPick=${async id => { await wear({ art: id }); closeSheet(); }}><${Icon} n="camera" s=${30} /><span><b>Elegir otra foto</b></span><//>`), n = p.recipe && nameOf(p.recipe);
   if (!own && !p.art && !p.coffee && !p.recipe) return null;
-  return html`<div class="cells pins">${p.art ? html`<button class="cell pic" aria-label="Latte art" onClick=${() => opt('Latte art', () => seeArt(p.art), change, () => safe({ art: '' }))}><img src=${photoUrl(p.art)} alt="" /><small>Latte art</small></button>` : own && html`<${PhotoIn} id="pin-a" cls="cell add" label="Añadir mi latte art" onPick=${id => put({ art: id })}><${Icon} n="camera" /><small>Mi latte art</small><//>`}
+  return html`<div class="cells pins">${p.art ? html`<button class="cell pic" aria-label="Latte art" onClick=${() => opt('Latte art', () => seeArt(p.art), change, () => safe({ art: '' }))}><img src=${photoUrl(p.art)} alt="" /><small>Latte art</small></button>` : own && html`<${PhotoIn} id="pin-a" cls="cell add" label="Añadir mi latte art" onPick=${id => wear({ art: id })}><${Icon} n="camera" /><small>Mi latte art</small><//>`}
     ${p.coffee ? tile('Mejor café', coffeeTitle(p.coffee), html`<${Stain} seed=${p.coffee.name + (p.coffee.country || '')} /><b>${coffeeTitle(p.coffee)}</b>`, () => opt('Mejor café', () => seeCoffee(p.coffee), pickCoffee, () => safe({ coffeeId: '' }))) : none('Mi mejor café', pickCoffee)}
     ${p.recipe ? tile('Mejor receta', n[0], html`<${Art} m=${{ id: p.recipe.type === 'espresso' ? 'espresso' : p.recipe.method, kind: p.recipe.kind }} s=${64} /><b>${n[0]}</b>`, () => opt('Mejor receta', () => full({ recipe: p.recipe, by: p, mine: own }), pickRecipe, () => safe({ recipeId: '' }))) : none('Mi mejor receta', pickRecipe)}</div>`;
 }
-const cover = () => sheet('Fondo', () => { const [k, set] = useState(prefs().card?.cover || ''); return html`<div class="covs">${COVERS.map(([v, t]) => html`<button aria-pressed=${v === k} onClick=${() => { set(v); safe({ cover: v }); }}><${Cover} k=${v} seed=${circle.me?.pid || ''} /><span>${t}</span></button>`)}</div><div class="stack gap"><button class="btn" onClick=${closeSheet}>LISTO</button></div>`; });
-const face = () => { const has = !!mine().face; sheet('Foto de perfil', () => html`<${PhotoIn} id="me-f2" cls="snap" max=${640} label="Elegir foto" onPick=${async id => { await put({ face: id }); closeSheet(); }}><${Icon} n="camera" s=${30} /><span><b>Elegir foto</b><small>De tu galería o con la cámara</small></span><//>${has && html`<div class="stack gap"><button class="txt center" onClick=${() => { closeSheet(); safe({ face: '' }, 'Foto quitada'); }}>Quitar la foto</button></div>`}`); };
+/* Los premium solo salen si se han ganado con un código */
+const style = () => sheet('Personalizar', () => {
+  const c = prefs().card || {}, [k, set] = useState(c.cover || ''), [f, setF] = useState(mine().frame || ''), has = circle.me?.items || [], F = FRAMES.filter(x => has.includes(x[0])), B = [...RARE.filter(x => has.includes(x[0])), ...COVERS];
+  return html`${F.length > 0 && html`<h3 class="covh">Marco</h3><div class="covs">${[['', 'Sin marco'], ...F].map(([v, t]) => html`<${FrameTile} k=${v} t=${t} on=${v === f} onClick=${() => { setF(v); safe({ frame: v }); }} />`)}</div><h3 class="covh">Fondo</h3>`}<div class="covs">${B.map(([v, t]) => html`<${CoverTile} k=${v} t=${t} on=${v === k} onClick=${() => { set(v); safe({ cover: v }); }} />`)}</div><div class="stack gap"><button class="btn" onClick=${closeSheet}>LISTO</button>${social() && html`<button class="txt center" onClick=${openCode}>Tengo un código</button>`}</div>`;
+});
+const face = () => { const has = !!mine().face; sheet('Foto de perfil', () => html`<${PhotoIn} id="me-f2" cls="snap" max=${640} label="Elegir foto" onPick=${async id => { await wear({ face: id }); closeSheet(); }}><${Icon} n="camera" s=${30} /><span><b>Elegir foto</b><small>De tu galería o con la cámara</small></span><//>${has && html`<div class="stack gap"><button class="txt center" onClick=${() => { closeSheet(); safe({ face: '' }, 'Foto quitada'); }}>Quitar la foto</button></div>`}`); };
 export function Card({ p, own, children }) {
   return html`<section class=${'pcard' + (p.cover === 'light' ? ' lit' : '')}><${Cover} k=${p.cover} seed=${p.pid || ''} />
-    ${own ? html`<button class="facein" aria-label="Cambiar foto de perfil" onClick=${face}><${Face} p=${p} big /><i><${Icon} n="camera" s=${17} /></i></button><button class="pillb bg" onClick=${cover}>Fondo</button>` : html`<${Face} p=${p} big />`}
-    <h1>${asis(p.name || '')}</h1>${p.handle && html`<p class="sub">${asis('@' + p.handle)}</p>`}${p.bio && html`<p>${asis(p.bio)}</p>`}${own && social() && html`<button class="txt" onClick=${() => editMe()}>${!p.handle ? 'Elige tu usuario' : p.bio ? 'Editar' : 'Añadir algo sobre ti'}</button>`}${children}</section><${Pins} p=${p} own=${own} />`;
+    ${own ? html`<button class="facein" aria-label="Cambiar foto de perfil" onClick=${face}><${Face} p=${p} big /><i><${Icon} n="camera" s=${17} /></i></button><button class="pillb bg" onClick=${style}>Personalizar</button>` : html`<${Face} p=${p} big />`}
+    <h1>${asis(p.name || '')}</h1>${p.frame === 'founder' && html`<p class="tagf">Fundador</p>`}${p.handle && html`<p class="sub">${asis('@' + p.handle)}</p>`}${p.bio && html`<p>${asis(p.bio)}</p>`}${own && social() && html`<button class="txt" onClick=${() => editMe()}>${!p.handle ? 'Elige tu usuario' : p.bio ? 'Editar' : 'Añadir algo sobre ti'}</button>`}${children}</section><${Pins} p=${p} own=${own} />`;
 }

@@ -154,6 +154,45 @@ Olvidé la contraseña|I forgot my password
 Hola, ¿qué te preparas hoy?|Hi, what are you brewing today?
 ¿Qué te preparas?|What are you brewing?
 Curiosidad del día|Coffee fact of the day
+Personalizar|Customise
+Marco|Frame
+Sin marco|No frame
+Fundador|Founder
+Oro|Gold
+Plata|Silver
+Granos|Beans
+Oro líquido|Liquid gold
+Polvo de oro|Gold dust
+Seda negra|Black silk
+Marcos y fondos especiales|Special frames and backgrounds
+Códigos de regalo|Gift codes
+Crea códigos y regálalos|Create codes and give them away
+Marcos y fondos que nadie puede tener sin un código.|Frames and backgrounds nobody can have without a code.
+Cuánta gente puede usarlo|How many people can use it
+Una persona|One person
+Sin límite|No limit
+Tu propio código, si quieres|Your own code, if you like
+CREAR CÓDIGO|CREATE CODE
+Código creado|Code created
+REGALAR|GIVE IT
+Regalar|Give it
+Tus códigos|Your codes
+1 uso|1 use
+¿Eliminar este código?|Delete this code?
+Nadie más podrá usarlo. Quien ya lo usó se queda con su regalo.|Nobody else will be able to use it. Anyone who already did keeps their gift.
+Código eliminado|Code deleted
+Solo para quien lleva la app|Only for whoever runs the app
+Si tienes un código, úsalo desde tu perfil.|If you have a code, use it from your profile.
+Todo es tuyo|It’s all yours
+Es para ti|It’s for you
+PONÉRMELO|WEAR IT
+Ahora no|Not now
+Ya lo llevas puesto|You’re wearing it
+Ese código ya no tiene usos.|That code has no uses left.
+Ya tienes un código igual.|You already have a code like that.
+Entre 5 y 20 letras o números.|Between 5 and 20 letters or numbers.
+Eso solo se consigue con un código.|You can only get that with a code.
+Un regalo para tu perfil de Saturday Cafe. Entra en tu perfil, toca «Tengo un código» y pon:|A gift for your Saturday Cafe profile. Open your profile, tap “I have a code” and enter:
 Algo ha fallado aquí|Something broke here
 El resto de la app sigue funcionando.|The rest of the app still works.
 APUNTAR EL DE HOY|LOG TODAY’S
@@ -1251,6 +1290,7 @@ Receta compartida por otra persona.|Recipe shared by someone else.
 `;
 export const words = Object.fromEntries(T.trim().split('\n').map(l => l.split('|')));
 export const rules = [
+  [/^(\d+) de (\d+)$/, '$1 of $2'], [/^(\d+) usos$/, '$1 uses'],
   [/^Hola, (.+), ¿qué te preparas hoy\?$/, 'Hi, $1, what are you brewing today?'], [/^Menos (.+)$/, 'Less $1'], [/^Más (.+)$/, 'More $1'],
   [/^Mejor café: (.+)$/, 'Best coffee: $1'], [/^Mejor receta: (.+)$/, 'Best recipe: $1'], [/^Quitar (.+)$/, 'Remove $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^(.+): otro$/, '$1: other'],
   [/^Versión (\d+)$/, 'Version $1'], [/^Versión (\d+): (.+)$/, 'Version $1: $2'], [/^Abrir versión (\d+)$/, 'Open version $1'], [/^(v\d+), la mejor$/, '$1, the best'],
