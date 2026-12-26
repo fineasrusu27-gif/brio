@@ -38,7 +38,10 @@ export const ratingOf = (field, id) => { const v = list('brew').filter(b => b[fi
 
 /* ---------- Servidor propio ---------- */
 export class ApiError extends Error { constructor(s, c) { super(c); this.status = s; this.code = c; } }
-export async function api(path, data, opt = {}) {
+/* Los amigos de ejemplo contestan por el servidor mientras están puestos */
+export const hook = { api: null, photo: null };
+export const api = (path, data, opt = {}) => hook.api ? hook.api(path, data, opt, () => call(path, data, opt)) : call(path, data, opt);
+async function call(path, data, opt) {
   let r; try { r = await fetch('api/' + path, data === undefined ? { credentials: 'same-origin', ...opt } : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), ...opt }); } catch { throw new ApiError(0, 'red'); }
   const d = await r.json().catch(() => ({})); if (!r.ok) throw new ApiError(r.status, d.error || 'servidor'); return d;
 }
@@ -137,5 +140,5 @@ function claudeAdapter() {
 }
 A = globalThis.claude?.use ? claudeAdapter() : serverAdapter();
 export const backend = A;
-export const photoUrl = id => A.photoUrl(encodeURIComponent(id));
+export const photoUrl = id => hook.photo?.(id) || A.photoUrl(encodeURIComponent(id));
 export function exportAll() { const o = { app: 'Saturday Cafe', date: new Date().toISOString() }; for (const r of M.values()) if (r.data) (o[r.kind] ||= []).push({ id: r.id, ...r.data }); return JSON.stringify(o, null, 2); }

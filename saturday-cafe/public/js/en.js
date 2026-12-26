@@ -154,6 +154,109 @@ Olvidé la contraseña|I forgot my password
 Hola, ¿qué te preparas hoy?|Hi, what are you brewing today?
 ¿Qué te preparas?|What are you brewing?
 Curiosidad del día|Coffee fact of the day
+Molino de espresso|Espresso grinder
+Molino de filtro|Filter grinder
+Foto|Photo
+Avisos en Inicio|Notifications on Home
+Solicitudes, me gusta, comentarios y tus cafés.|Requests, likes, comments and your coffees.
+Cada código abre marcos y fondos distintos. En tu perfil.|Each code opens different frames and backgrounds. In your profile.
+Busca amigos desde el feed|Find friends from the feed
+Escribe un nombre y añádelo ahí mismo.|Type a name and add them right there.
+Un feed más pequeño|A smaller feed
+Todo lo que puedes añadir está en un solo botón.|Everything you can add is behind one button.
+Tu receta en una imagen|Your recipe as an image
+Con Premium, para mandarla por WhatsApp.|With Premium, to send on WhatsApp.
+Amigos de ejemplo|Sample friends
+Para ver el feed con vida. En tu perfil, Cuenta.|To see the feed come alive. In your profile, Account.
+Familia|Family
+Audiovisual|Filmmaker
+Música|Music
+Clásicos|Classics
+Sello de oro|Gold seal
+Anillo Saturday|Saturday Ring
+Luz cálida|Warm light
+Corona|Crown
+Ónix|Onyx
+Mármol y oro|Marble and gold
+Corazones|Hearts
+Oro rosa|Rose gold
+Luces de casa|Home lights
+Película|Film
+Grabando|Recording
+Celuloide|Celluloid
+Diafragma|Aperture
+Vinilo|Vinyl
+Ritmo|Beat
+Surcos|Grooves
+Manómetro|Gauge
+Marcos y códigos|Frames and codes
+Tu marco, tu fondo y tus códigos|Your frame, background and codes
+Elige tu marco|Choose your frame
+Se abren con un código|Opened with a code
+Escribe tu código|Type your code
+Usar|Use
+Código aceptado|Code accepted
+Crear y regalar códigos|Create and gift codes
+Crear códigos|Create codes
+Elige qué abre cada código. Puedes juntar varias colecciones.|Choose what each code opens. You can combine collections.
+Quitar el marco|Remove the frame
+Cada código abre marcos y fondos distintos. Los que consigas se quedan aquí.|Each code opens different frames and backgrounds. The ones you get stay here.
+Ya eres Premium|You’re Premium now
+Ver los demás|See the others
+Dar Premium|Give Premium
+La IA y lo demás, para siempre|AI and the rest, forever
+Con Premium y sin límite, quien encuentre el código usará la IA a tu cargo. Mejor pon un tope.|With Premium and no limit, anyone who finds the code uses the AI at your cost. Better set a cap.
+Un regalo para tu perfil de Saturday Cafe. En tu perfil, entra en «Marcos y códigos» y pon:|A gift for your Saturday Cafe profile. In your profile, open “Frames and codes” and type:
+Crea y corrige tus recetas|Creates and fixes your recipes
+Recetas como imagen|Recipes as images
+Para mandarlas por WhatsApp|To send on WhatsApp
+Más huecos en tu perfil|More slots on your profile
+Otra foto, tu cafetería y tu equipo|Another photo, your café and your gear
+Más huecos con Premium|More slots with Premium
+Invita a 5 amigos y lo tienes un año. Con 10, para siempre.|Invite 5 friends and it’s yours for a year. With 10, forever.
+Eso es de Premium.|That’s a Premium feature.
+Eres Premium|You’re Premium
+Con 5 amigos, un año de Premium|With 5 friends, a year of Premium
+Un año de Premium|A year of Premium
+un año de Premium|get a year of Premium
+Con diez, para siempre.|With ten, forever.
+Como imagen, para WhatsApp|As an image, for WhatsApp
+En el feed|In the feed
+Receta en imagen|Recipe image
+Negro|Black
+Blanco|White
+MANDAR|SEND
+Otra foto|Another photo
+Añadir otra foto|Add another photo
+Mi cafetería|My café
+Mi equipo|My gear
+Aún no tienes cafeterías|You don’t have any cafés yet
+Aún no has añadido tu equipo|You haven’t added your gear yet
+Molinos, máquina y cafeteras|Grinders, machine and brewers
+Cafés, favoritos y colecciones|Coffees, favourites and collections
+Avisos, racha, cafés, juego y curiosidad|Notifications, streak, coffees, game and fact
+Idioma, nombre, sonido y animación|Language, name, sound and animation
+Novedades, seguridad y tus datos|What’s new, security and your data
+Puestos. Toca para quitarlos|On. Tap to remove them
+Para ver el feed con vida|To see the feed come alive
+Amigos de ejemplo. Solo los ves tú.|Sample friends. Only you see them.
+Quitar los amigos de ejemplo|Remove the sample friends
+Ver un ejemplo con amigos|See an example with friends
+Busca a tus amigos|Find your friends
+Mándale tu enlace. Al crear su cuenta ya seréis amigos.|Send them your link. Once they sign up you’ll be friends.
+Mandar mi enlace|Send my link
+Invitar por WhatsApp|Invite on WhatsApp
+Invitar y ganar Premium|Invite and earn Premium
+Añadir al feed|Add to the feed
+Quitar aviso|Dismiss
+Quiere añadirte|Wants to add you
+Le gusta lo que has compartido|Likes what you shared
+Ha aceptado tu solicitud|Accepted your request
+Ha entrado con tu enlace|Joined with your link
+¿Cómo quedó tu café?|How was your coffee?
+Está en su mejor momento|At its best right now
+Tu mes ya está listo|Your month is ready
+Aquí salen tus solicitudes, me gusta y comentarios.|Your requests, likes and comments show up here.
 Personalizar|Customise
 Marco|Frame
 Sin marco|No frame
@@ -1290,6 +1393,7 @@ Receta compartida por otra persona.|Recipe shared by someone else.
 `;
 export const words = Object.fromEntries(T.trim().split('\n').map(l => l.split('|')));
 export const rules = [
+  [/^(.+): foto$/, '$1: photo'],  [/^Ver todos \((\d+)\)$/, 'See all ($1)'], [/^Solicitudes enviadas \((\d+)\)$/, 'Sent requests ($1)'], [/^Bloqueados \((\d+)\)$/, 'Blocked ($1)'], [/^Ver (\d+) más de ti$/, 'See $1 more of yours'], [/^Ver (\d+) más de (.+)$/, 'See $1 more from $2'], [/^Receta: (.+)$/, 'Recipe: $1'],
   [/^(\d+) de (\d+)$/, '$1 of $2'], [/^(\d+) usos$/, '$1 uses'],
   [/^Hola, (.+), ¿qué te preparas hoy\?$/, 'Hi, $1, what are you brewing today?'], [/^Menos (.+)$/, 'Less $1'], [/^Más (.+)$/, 'More $1'],
   [/^Mejor café: (.+)$/, 'Best coffee: $1'], [/^Mejor receta: (.+)$/, 'Best recipe: $1'], [/^Quitar (.+)$/, 'Remove $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^(.+): otro$/, '$1: other'],

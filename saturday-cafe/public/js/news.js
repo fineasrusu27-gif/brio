@@ -1,13 +1,13 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-27a', NEWS = [
-  ['Barista, en el centro', 'El botón blanco del menú. Está en todas partes.'],
-  ['Tu perfil', 'Toca tu cara, arriba a la derecha. Pon tu foto, un fondo y tus favoritos.'],
-  ['Un feed más simple', 'Cuadraditos por semanas. Toca uno para verlo y comentar.'],
-  ['Tus recetas, por café', 'Primero el origen y el nombre. Debajo, cómo se hace.'],
-  ['Apuntar una degustación', 'Ahora es lo primero del Journal.'],
-  ['Mi mes en café', 'Una imagen con tu mes para compartir. En Journal, Preparaciones.'],
+const V = '2026-12-28a', NEWS = [
+  ['Avisos en Inicio', 'Solicitudes, me gusta, comentarios y tus cafés.'],
+  ['Marcos y códigos', 'Cada código abre marcos y fondos distintos. En tu perfil.'],
+  ['Busca amigos desde el feed', 'Escribe un nombre y añádelo ahí mismo.'],
+  ['Un feed más pequeño', 'Todo lo que puedes añadir está en un solo botón.'],
+  ['Tu receta en una imagen', 'Con Premium, para mandarla por WhatsApp.'],
+  ['Amigos de ejemplo', 'Para ver el feed con vida. En tu perfil, Cuenta.'],
 ];
 const seen = () => prefs().news === V || ls.get('sc.news') === V, mark = () => { ls.set('sc.news', V); if (prefs().news !== V) setPrefs({ news: V }); };
 export const openNews = () => sheet('Novedades', () => html`<ul class="news">${NEWS.map(([t, x]) => html`<li><b>${t}</b><span>${x}</span></li>`)}</ul>`);

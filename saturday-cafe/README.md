@@ -1,6 +1,6 @@
 # Saturday Cafe
 
-*Understand your coffee. Perfect your brew.*
+*Make every cup a Saturday.*
 
 App de café de especialidad: biblioteca de cafés, recetas de filtro y espresso, modo preparación, AI Barista, diario, degustaciones, buscador de cafeterías por ciudad y colecciones. Vive en esta carpeta y no comparte nada con Brío.
 
@@ -56,7 +56,10 @@ Preact y htm, Inter (OFL), Natural Earth (dominio público), cafeterías de Open
 - Código de quien lleva la app: da la IA sin invitar y permite revisar denuncias. Vale para 3 cuentas. En el repositorio solo está su huella, `OWNER_HASH` en `wrangler.jsonc`. Para cambiarlo: elige un código largo y al azar, quita los guiones, ponlo en mayúsculas y guarda su SHA-256.
 - El feed agrupa por semanas y por persona, en cuadraditos. Tocar uno abre la publicación, con comentarios (los borra quien los escribe, quien publicó o quien lleva la app). El buscador de personas ignora tildes y mayúsculas y acepta un enlace de invitación.
 - Perfil: foto, fondo, latte art, mejor café y mejor receta. Tabla `profiles`; la pantalla es `js/views/card.js`. Esas dos fotos las ve cualquiera que pueda ver el perfil.
-- Códigos de regalo: quien lleva la app los crea en Perfil, «Códigos de regalo», con marcos y fondos premium y un tope de usos. Se canjean en «Tengo un código». Lo que tiene cada persona se comprueba en el servidor (`prizes`), y el marco de fundador es solo de quien lleva la app.
+- Códigos: en Perfil, «Marcos y códigos». Cada código abre una o varias colecciones de marcos y fondos (`public/js/themes.js`) y puede dar Premium para siempre. Quien lleva la app los crea ahí mismo, con un tope de usos. La colección Fundador (el Anillo Saturday y los demás) es solo de quien tiene el código de dueño. Lo que tiene cada persona se guarda en `prizes` y el servidor lo comprueba al ponérselo.
+- Premium: la IA, exportar recetas como imagen (`poster.js`) y más huecos en el perfil. Se gana invitando (5, un año; 10, siempre) o con un código.
+- Avisos: solicitudes, me gusta, comentarios, amistades aceptadas y quien entra con tu enlace, en Inicio y en la campana (`notices.js`, tabla `events`). No son avisos push.
+- Amigos de ejemplo (`demo.js`): se ponen y se quitan desde Perfil, Cuenta, o abriendo la app con `?ejemplo`. Viven en el móvil; el servidor no los conoce.
 - Prueba: `node test/social.mjs`.
 
 ## Navegación
