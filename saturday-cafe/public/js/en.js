@@ -104,8 +104,6 @@ Olvidé la contraseña|I forgot my password
 Hola, ¿qué te preparas hoy?|Hi, what are you brewing today?
 ¿Qué te preparas?|What are you brewing?
 Curiosidad del día|Coffee fact of the day
-¿Te has tomado un café?|Had a coffee?
-Apuntar un café|Log a coffee
 Filtro|Filter
 Sellos|Stamps
 Un sello por cada pop-up a la que vengas.|One stamp for every pop-up you come to.
@@ -132,6 +130,10 @@ Taza de café para dibujar|Coffee cup to draw on
 Despacio sale gordo. Rápido, fino.|Slow pours thick. Fast pours thin.
 Otra taza|Another cup
 Dibujo guardado|Drawing saved
+Apila las tazas|Stack the cups
+Soltar la taza|Drop the cup
+Toca para soltar la taza justo encima.|Tap to drop the cup right on top.
+¡Al suelo! Toca y empieza otra torre.|Down it goes! Tap to start another tower.
 Moja todo el café|Wet all the coffee
 Cama de café para mojar|Coffee bed to wet
 Bloom perfecto. Ni un grano seco.|Perfect bloom. Not one dry grain.

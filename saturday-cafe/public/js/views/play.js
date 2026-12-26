@@ -42,8 +42,34 @@ function Word() {
   const next = () => { const k = n + 1; setN(k); setPut([]); setL(scramble(WORDS[order.current[k % WORDS.length]][0])); };
   return html`<h3 style="text-align:center;max-width:18em">${clue}</h3><div class=${'gap-w' + (ok ? ' ok' : '')} aria-label="Tu palabra">${[...clean].map((_, k) => put[k] != null ? html`<button class="in" key=${'p' + k} aria-label=${`Quitar ${L[put[k]].c}`} disabled=${false} onClick=${() => !ok && setPut(put.filter((_, j) => j !== k))}>${L[put[k]].c}</button>` : html`<i key=${'h' + k} />`)}</div><div class="gap-w">${L.map((x, i) => html`<button key=${'l' + i} class="let" disabled=${put.includes(i)} onClick=${() => put.length < clean.length && setPut([...put, i])}>${x.c}</button>`)}</div><p aria-live="polite">${ok ? 'Esa es.' : bad ? 'Casi. Toca una letra para quitarla.' : 'Toca las letras en orden.'}</p><button class=${'btn' + (ok ? '' : ' line')} style="max-width:400px" onClick=${next}>Otra palabra</button>`;
 }
-const GAMES = [['Dibuja en tu café', Latte], ['Ordena las letras', Word], ['Moja todo el café', Bloom], ['Encuentra la pareja', Pairs]];
+/* Torre de tazas, como las del logo: cada toque suelta una */
+const W = 400, H = 500, STEP = 40, ROOM = 34;
+function taza(g, x, y, a = 0) { // x, y: centro de la base
+  g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#141414'; g.strokeStyle = '#fff'; g.lineWidth = 3;
+  g.beginPath(); g.ellipse(-46, -34, 15, 18, .25, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(-45, -34, 5, 9, .25, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(-48, -60); g.bezierCurveTo(-47, -26, -40, -4, -26, 0); g.quadraticCurveTo(0, 6, 26, 0); g.bezierCurveTo(40, -4, 47, -26, 48, -60); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(0, -60, 48, 11, 0, 0, 7); g.fill(); g.stroke(); g.restore();
+}
+function Tower() {
+  const el = useRef(), S = useRef(null), [over, setOver] = useState(false); S.current ||= { cups: [], cam: 0, t: 0, x: 200, mode: 'swing' };
+  useEffect(() => {
+    const c = el.current, k = Math.min(3, devicePixelRatio || 1), g = c.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; c.width = W * k; c.height = H * k; g.scale(k, k); g.lineCap = g.lineJoin = 'round'; let raf, was = performance.now();
+    const loop = now => {
+      const s = S.current, dt = Math.min(.05, (now - was) / 1000); was = now; const n = s.cups.length, last = n ? s.cups[n - 1] : 200, base = 440 - n * STEP; s.cam += (Math.max(0, (n - 4) * STEP) - s.cam) * Math.min(1, dt * 6); const top = 96 - s.cam;
+      if (s.mode === 'swing') { s.t += dt * Math.min(3.4, 1.5 + n * .12) * (calm ? .6 : 1); s.x = 200 + Math.sin(s.t) * 130; s.y = top; s.v = 0; s.a = 0; }
+      if (s.mode === 'drop') { s.v += 2600 * dt; s.y += s.v * dt; if (s.y >= base) { const d = s.x - last; if (Math.abs(d) <= ROOM) { s.cups.push(Math.abs(d) < 6 ? last : s.x); s.mode = 'swing'; s.t = Math.random() < .5 ? -1.5 : 1.6; navigator.vibrate?.(Math.abs(d) < 6 ? [10, 30, 10] : 10); } else { s.mode = 'fall'; s.side = Math.sign(d); s.v = -160; } } }
+      if (s.mode === 'fall') { s.v += 1500 * dt; s.y += s.v * dt; s.x += s.side * 170 * dt; s.a += s.side * 4 * dt; if (s.y > H + 160 - s.cam) { s.mode = 'over'; setOver(true); navigator.vibrate?.(60); } }
+      c.dataset.d = Math.round(s.x - last); c.dataset.n = n; c.dataset.m = s.mode;
+      g.fillStyle = '#141414'; g.fillRect(0, 0, W, H); g.save(); g.translate(0, s.cam); g.strokeStyle = '#fff'; g.lineWidth = 3;
+      g.beginPath(); g.ellipse(200, 446, 92, 20, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(108, 446); g.bezierCurveTo(118, 484, 282, 484, 292, 446); g.stroke(); g.beginPath(); g.ellipse(200, 443, 44, 8, 0, 0, 7); g.stroke();
+      s.cups.forEach((x, i) => taza(g, x, 440 - i * STEP)); if (s.mode !== 'over') taza(g, s.x, s.y, s.a); g.restore(); raf = requestAnimationFrame(loop);
+    }; raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
+  }, []);
+  const tap = () => { const s = S.current; if (s.mode === 'swing') s.mode = 'drop'; else if (s.mode === 'over') { S.current = { cups: [], cam: s.cam, t: 0, x: 200, mode: 'swing' }; setOver(false); } };
+  return html`<canvas ref=${el} class="tall" role="button" tabindex="0" aria-label="Soltar la taza" onPointerDown=${tap} onKeyDown=${e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(); } }} /><p aria-live="polite">${over ? '¡Al suelo! Toca y empieza otra torre.' : 'Toca para soltar la taza justo encima.'}</p>`;
+}
+const GAMES = [['Apila las tazas', Tower], ['Ordena las letras', Word], ['Moja todo el café', Bloom], ['Encuentra la pareja', Pairs], ['Dibuja en tu café', Latte]];
 /* La semana empieza en sábado; la 2973 es la del 26 de diciembre de 2026 */
 export const gameOf = (d = new Date()) => { const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), w = Math.floor((day - 2) / 7) - 2973; return (w % GAMES.length + GAMES.length) % GAMES.length; };
 export const PlayCard = () => html`<button class="playc" onClick=${() => go('play')}><span class="grow"><small>El juego de la semana</small><b>${GAMES[gameOf()][0]}</b></span></button>`;
-export function Play({ id }) { const [t, G] = GAMES[/^[0-3]$/.test(id) ? +id : gameOf()]; return html`<${Head} title=${t} sub="Cada sábado, un juego nuevo." /><div class="game"><${G} /></div>`; }
+export function Play({ id }) { const [t, G] = GAMES[/^[0-4]$/.test(id) ? +id : gameOf()]; return html`<${Head} title=${t} sub="Cada sábado, un juego nuevo." /><div class="game"><${G} /></div>`; }
