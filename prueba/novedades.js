@@ -1,5 +1,8 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:10,dia:'2026-12-26',
+ es:[['star','Premium trae mucho más','Sesión a tu medida, menú del día, aviso si te estancas, prepara mañana, resumen semanal y 3 colores.']],
+ en:[['star','Premium has much more','A session made for you, a daily menu, stall alerts, tomorrow’s prep, a weekly summary and 3 colours.']]},
 {v:9,dia:'2026-12-25',
  es:[['hoy','Menos texto, más visual','Tu personaje hace el entreno de hoy en grande, la semana va en círculos y tres anillos resumen el día.'],
   ['drop','Agua en un toque','Toca el anillo de la gota y se suma un vaso.']],
