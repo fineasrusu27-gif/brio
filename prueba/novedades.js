@@ -1,5 +1,8 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:12,dia:'2026-12-26',
+ es:[['dots','Dominadas bien hechas','Tu personaje ya no atraviesa la barra al subir.']],
+ en:[['dots','Better pull-ups','Your character no longer goes through the bar on the way up.']]},
 {v:11,dia:'2026-12-26',
  es:[['yo','Invita y gana Premium','Por cada 5 amigos que traigas tienes 2 semanas gratis. Está en tu perfil.']],
  en:[['yo','Invite and get Premium','Get 2 weeks free for every 5 friends you bring. Find it in your profile.']]},
