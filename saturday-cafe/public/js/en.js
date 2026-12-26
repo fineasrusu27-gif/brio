@@ -154,6 +154,132 @@ Olvidé la contraseña|I forgot my password
 Hola, ¿qué te preparas hoy?|Hi, what are you brewing today?
 ¿Qué te preparas?|What are you brewing?
 Curiosidad del día|Coffee fact of the day
+Subir foto|Upload photo
+Hacer café|Make coffee
+Tu semana|Your week
+Una foto al día|One photo a day
+1 día de racha|1-day streak
+Te queda 1 comodín|1 skip left
+Subir la foto de hoy|Upload today’s photo
+Añade a alguien|Add someone
+Puntuar|Rate
+Sin notas|No ratings yet
+1 nota|1 rating
+Compartida|Shared
+Ya está en tu perfil|It’s on your profile now
+Reto de la semana|Weekly challenge
+Último día|Last day
+Sube tu foto. Gana la mejor puntuada.|Upload your photo. The best rated one wins.
+Ya participas. Puntúa las de los demás.|You’re in. Rate everyone else’s.
+Subir foto al reto|Upload a photo to the challenge
+Subir otra|Upload another
+PARTICIPAR|JOIN IN
+Corazón|Heart
+Hoja|Leaf
+Tulipán|Tulip
+Cisne|Swan
+Dibujo libre|Anything you like
+Café con leche|Latte
+Se quita para todos.|It’s removed for everyone.
+No se pueden cargar las fotos|The photos can’t be loaded
+Tus amigos aún no han subido fotos|Your friends haven’t uploaded photos yet
+Aquí saldrán las fotos de los demás|Everyone else’s photos will show up here
+Mándales tu enlace o mira las de todos.|Send them your link or see everyone’s.
+Sube la tuya e invita a los tuyos.|Upload yours and invite your people.
+Gente de la comunidad|People in the community
+Todavía no ha subido fotos.|No photos yet.
+Qué ver|What to see
+Fotos|Photos
+de media|average
+foto|photo
+fotos|photos
+Regalarle algo|Give them something
+En mi perfil|On my profile
+Dime qué café tienes|Tell me what coffee you have
+Y te digo cómo hacerlo|And I’ll tell you how to brew it
+Tus recetas|Your recipes
+Las recetas que hagas se guardan aquí.|The recipes you make are saved here.
+¿Dónde?|Where?
+En una cafetería|At a café
+Cerca o de viaje|Nearby or travelling
+Tus fotos|Your photos
+Tu foto del|Your photo from
+foto subida|photo uploaded
+fotos subidas|photos uploaded
+nota media|average rating
+nota que has puesto|rating given
+notas que has puesto|ratings given
+comentario|comment
+comentarios|comments
+Te ha hecho un regalo|Sent you a gift
+Aquí salen tus solicitudes, notas y comentarios.|Your requests, ratings and comments show up here.
+Mensaje del fundador|Message from the founder
+Quitar mensaje|Remove message
+No puedes puntuar tu foto.|You can’t rate your own photo.
+Elige qué regalas.|Choose what to give.
+Panel de fundador|Founder panel
+Códigos, regalos, mensajes y cómo va|Codes, gifts, messages and how it’s going
+Mis fotos|My photos
+Así ven tu perfil los demás|How others see your profile
+Avisos, tu semana, juego y curiosidad|Notifications, your week, game and coffee fact
+Tu semana de fotos|Your week of photos
+Qué se ve en la app|What the app shows
+Es de Premium|It’s a Premium feature
+Pregúntale por tus cafés y recetas|Ask about your coffees and recipes
+Busca en tus cafés, recetas y tazas.|It searches your coffees, recipes and cups.
+¿Cuál es mi mejor café?|What’s my best coffee?
+Tu marco|Your frame
+Tu fondo|Your background
+Grosor|Thickness
+Fino|Thin
+Grueso|Thick
+Que se mueva|Moving
+Brillo alrededor|Glow around it
+¿Tienes un código?|Do you have a code?
+Cada código abre marcos y fondos nuevos.|Each code unlocks new frames and backgrounds.
+Degradado de oro|Gold gradient
+Pareja|Couple
+Dos anillos|Two rings
+Rubor|Blush
+Terciopelo|Velvet
+Porcelana|Porcelain
+Tinta|Ink
+Raya diplomática|Pinstripe
+El Barista IA y lo demás, para siempre|The AI Barista and the rest, forever
+Le llega un aviso y ya lo tiene, sin código.|They get a notification and it’s theirs, no code needed.
+Buscar a quién regalar|Search who to give to
+Lo verá todo el mundo arriba en Inicio|Everyone will see it at the top of Home
+Este sábado, cata a las 11|Tasting this Saturday at 11
+MANDAR A TODOS|SEND TO EVERYONE
+Quitar el mensaje|Remove the message
+Ya lo ven todos en Inicio|Everyone can see it on Home now
+Mensaje quitado|Message removed
+Lo han usado:|Used by:
+Cómo va|How it’s going
+personas|people
+nuevas esta semana|new this week
+fotos esta semana|photos this week
+notas esta semana|ratings this week
+denuncias|reports
+Crear un código|Create a code
+Para regalar marcos o Premium|To give frames or Premium
+Regalar a una persona|Give to one person
+Sin código. Le llega un aviso|No code. They get a notification
+¿A quién?|To whom?
+Mensaje para todos|Message to everyone
+Sale arriba en Inicio|Shows at the top of Home
+Inicio es de las fotos|Home is for photos
+Sube tu café, mira los de los demás y puntúalos.|Upload your coffee, see everyone else’s and rate them.
+Racha de fotos|Photo streak
+Una al día. Puedes saltarte dos días al mes.|One a day. You can skip two days a month.
+Cada lunes, otro dibujo. En Friends.|A new design every Monday. In Friends.
+El barista responde más corto|The barista gives shorter answers
+Y busca en tus cafés, recetas y tazas.|And searches your coffees, recipes and cups.
+Cafés y cafeterías juntos|Coffees and cafés together
+En Journal, Degustaciones.|In Journal, Tastings.
+Marcos a tu gusto|Frames your way
+Cambia grosor, giro y brillo. Y el fondo, aparte.|Change thickness, motion and glow. And the background, separately.
+Subo mis cafés a Saturday Cafe y nos los puntuamos. Entra con mi enlace:|I post my coffees on Saturday Cafe and we rate each other’s. Join with my link:
 Molino de espresso|Espresso grinder
 Molino de filtro|Filter grinder
 Foto|Photo
@@ -1422,4 +1548,5 @@ export const rules = [
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
   [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 amigo en común$/, '1 friend in common'], [/^(\d+) amigos en común$/, '$1 friends in common'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
+  [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Te quedan (\d+) comodines$/, '$1 skips left'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Compartida\. (\d+) días de racha$/, 'Shared. $1-day streak'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un (\d) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
 ];

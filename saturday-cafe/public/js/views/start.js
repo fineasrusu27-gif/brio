@@ -23,11 +23,11 @@ export function About({ value, onChange }) {
 /* Elegir el café de una receta sin salir de ella */
 export const askCoffee = (value, onChange) => sheet('Tu café', () => { const [v, set] = useState(value); return html`<div class="about"><${About} value=${v} onChange=${x => { set(x); onChange(x); }} /></div><div class="stack gap"><button class="btn" onClick=${closeSheet}>LISTO</button></div>`; });
 export const begin1 = () => { S = { coffeeId: '', about: {} }; go('start'); };
-export const StartCard = () => html`<button class="startc" onClick=${begin1}><span><b>Empezar</b><small>Dime qué café tienes y te digo cómo hacerlo</small></span><i><${Icon} n="next" s=${26} /></i></button>`;
+export const StartCard = () => html`<button class="startc" onClick=${begin1}><span><b>Dime qué café tienes</b><small>Y te digo cómo hacerlo</small></span><i><${Icon} n="next" s=${26} /></i></button>`;
 export function Start({ id }) {
   const [v, setV] = useState(S), set = x => { S = x; setV(x); }, [every, setE] = useState(false), [busy, setB] = useState(false), kit = allMethods().filter(m => prefs().kit?.includes(m.id)), few = kit.length > 0 && !every, known = v.coffeeId || hasAbout(v.about);
   if (busy) return html`<${Thinking} text=${state.ai ? 'El barista está preparando tu receta…' : 'Calculando…'} />`;
   const make = p => { setB(true); scrollTo(0, 0); cook({ ...p, ...S }).catch(() => { setB(false); toast('No ha salido bien. Vuelve a intentarlo.'); }); };
   if (id === 'how') return html`<${Head} up=${['start']} title="¿Cómo lo haces?" sub=${get('coffee', v.coffeeId)?.name || aboutName(v.about)} /><div class="sqs many"><${Tile} m="espresso" title="Espresso" onClick=${() => make({ type: 'espresso' })} />${(few ? kit : allMethods()).map(m => html`<${Tile} key=${m.id} m=${m} title=${m.name} onClick=${() => make({ type: 'filter', method: m.id })} />`)}${few && html`<${Tile} icon="more" title="Ver todos" onClick=${() => setE(true)} />`}</div>`;
-  return html`<div class="lab2 about"><${Head} up=${['home']} title="¿Qué café tienes?" sub="Marca lo que sepas." /><${About} value=${v} onChange=${set} /><div class="bulk"><button class="btn" onClick=${() => go('start', 'how')}>${known ? 'SIGUIENTE' : 'NO LO SÉ, SEGUIR'}</button></div></div>`;
+  return html`<div class="lab2 about"><${Head} up=${['recipes']} title="¿Qué café tienes?" sub="Marca lo que sepas." /><${About} value=${v} onChange=${set} /><div class="bulk"><button class="btn" onClick=${() => go('start', 'how')}>${known ? 'SIGUIENTE' : 'NO LO SÉ, SEGUIR'}</button></div></div>`;
 }

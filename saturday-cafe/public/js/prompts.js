@@ -9,7 +9,7 @@ export const SCHEMAS = {
   recipe: obj({ temp: N, dose: N, water: N, yield: N, time: N, grind: N, grind_note: S, preinf: N, prep: S, steps: arr(obj({ t: N, to: N, label: S, note: S })), why: arr(obj({ param: S, reason: S })), expect: S }),
   diagnose: obj({ summary: S, cause: S, why: S, keep: S, expect: S, param: { type: 'string', enum: ['grind', 'temp', 'water', 'yield', 'dose', 'time', 'pours', 'prep', 'none'] }, value: N, direction: { type: 'string', enum: ['finer', 'coarser', 'none'] }, prep_text: S, base: { type: 'string', enum: ['current', 'best'] } }),
   scan: obj({ name: S, roaster: S, country: S, region: S, farm: S, producer: S, varieties: arr(S), altitude: S, process: S, roast: S, roastDate: S, weight: N, notes: arr(S) }),
-  ask: obj({ answer: S, next: arr(S) }),
+  ask: obj({ answer: S, refs: arr(S), next: arr(S) }),
 };
 export const KINDS = Object.keys(SCHEMAS);
 const TASK = {
@@ -22,7 +22,7 @@ param: el único parámetro que cambia; "none" si está perfecto o si falta info
 Orden: prueba primero la molienda y después el tiempo, el agua o los vertidos. La temperatura solo si eso ya se ha probado en las versiones anteriores.
 No repitas un cambio que ya empeoró la taza en las versiones anteriores. Si la versión actual puntuó peor que otra, usa base "best" y calcula value desde esa.
 Sé muy breve. summary: la acción en 6 palabras o menos. cause, why, keep y expect: una frase corta cada una, de 15 palabras como mucho.`,
-  ask: `Responde a "pregunta" sobre café usando los cafés, molinos y preparaciones de la persona cuando vengan al caso. answer: 2 a 6 frases, concretas y prácticas. Si faltan datos para contestar bien, dilo y pide solo el más importante. Si no va de café, dilo con amabilidad y vuelve al café. next: hasta 3 preguntas cortas que la persona podría hacerte después, escritas en su voz.`,
+  ask: `Responde a "pregunta" sobre café. Mira primero "encontrado", "ultimas_preparaciones", "gustos" y "resumen": son los datos que la persona ha guardado en la app. Si la respuesta está ahí, contesta con sus nombres y cifras. Si no está, dilo en pocas palabras y contesta con lo que sabes de café. answer: de 1 a 3 frases cortas, 45 palabras como mucho, y la primera ya responde. Sin introducciones ni resúmenes. refs: los "ref" de lo que hayas usado de sus datos, 3 como mucho; vacío si nada. Si falta un dato para contestar bien, pide solo el más importante. Si no va de café, dilo con amabilidad y vuelve al café. next: hasta 3 preguntas cortas que la persona podría hacerte después, escritas en su voz.`,
   scan: `Lee la etiqueta de este paquete de café y devuelve los datos. Copia solo lo que se ve; deja vacío ("" , [] o null) lo que no aparezca. País, proceso, variedades y notas en español. process: Lavado, Natural, Honey, Anaeróbico, Co-fermentado u otro. roast: Claro, Medio claro, Medio, Medio oscuro, Oscuro o "". roastDate en AAAA-MM-DD solo si la fecha es completa. weight en gramos. altitude en metros.`,
 };
 export function prompt(kind, data) {

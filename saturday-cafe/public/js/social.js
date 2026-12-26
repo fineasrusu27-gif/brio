@@ -1,17 +1,17 @@
 // Amigos, muro e invitaciones: lo que se comparte vive en el servidor, no en la biblioteca de cada uno
 import { state, api, ls, subscribe, touch, prefs } from './store.js';
 import { toast, tr } from './lib.js';
-export const circle = { me: null, friends: [], asks: [], sent: [], blocked: [], notes: [], at: 0 };
+export const circle = { me: null, friends: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 };
 export const social = () => state.mode === 'server';
 /* Hay algo que mirar en el muro: comentarios nuevos o solicitudes */
-export const unread = () => (circle.heard || 0) > (prefs().heard || 0), news = () => unread() || circle.asks.length > 0;
+export const unread = () => (circle.heard || 0) > (prefs().heard || 0), news = () => circle.asks.length > 0;
 let wait;
 export const refresh = () => wait ||= api('circle').then(d => { Object.assign(circle, d, { at: Date.now() }); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
-export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', agotado: 'Ese código ya no tiene usos.', repetido: 'Ya tienes un código igual.', 'codigo-mal': 'Entre 5 y 20 letras o números.', premium: 'Eso es de Premium.', premio: 'Eso solo se consigue con un código.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
+export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', agotado: 'Ese código ya no tiene usos.', repetido: 'Ya tienes un código igual.', 'codigo-mal': 'Entre 5 y 20 letras o números.', premium: 'Eso es de Premium.', premio: 'Eso solo se consigue con un código.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', propia: 'No puedes puntuar tu foto.', regalo: 'Elige qué regalas.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
 export const say = e => toast(WHY[e.code] || 'No ha salido bien. Vuelve a intentarlo.');
 export const link = () => `${location.origin}/?i=${circle.me?.code || ''}`;
 export async function shareLink() {
-  const url = link(), text = tr('Apunto mis cafés y mis recetas en Saturday Cafe. Entra con mi enlace:');
+  const url = link(), text = tr('Subo mis cafés a Saturday Cafe y nos los puntuamos. Entra con mi enlace:');
   if (navigator.share) { try { await navigator.share({ title: 'Saturday Cafe', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   navigator.clipboard.writeText(url).then(() => toast('Enlace copiado'), () => toast('No se ha podido copiar'));
 }
@@ -23,7 +23,7 @@ export const inviteDone = () => ls.set(K, null);
 let who = '';
 subscribe(() => {
   const id = state.user?.id || ''; if (!state.ready || !social() || id === who) return; who = id;
-  Object.assign(circle, { me: null, friends: [], asks: [], sent: [], blocked: [], notes: [], at: 0 }); if (!id) return;
+  Object.assign(circle, { me: null, friends: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 }); if (!id) return;
   const code = invite(); inviteDone(); // quien ya tenía cuenta y abre un enlace, manda una solicitud
   (code ? api('friend', { code, act: 'add' }).then(d => { if (d.relation === 'sent') toast('Solicitud enviada'); }, () => {}) : Promise.resolve()).then(refresh).catch(() => {});
 });

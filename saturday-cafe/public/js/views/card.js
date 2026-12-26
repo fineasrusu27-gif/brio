@@ -7,7 +7,7 @@ import { Face, mine } from '../face.js';
 import { menu, method, coffeeTitle, coffeeLine, recipeName, recipeSub } from '../shared.js';
 import { CoverTile, openCode } from './gifts.js';
 import { Rosetta } from '../frames.js';
-import { THEMES, themeOf } from '../themes.js';
+import { themeOf } from '../themes.js';
 import { premium, openPremium } from '../premium.js';
 import { pack, full, nameOf, editMe, stale } from './wall.js';
 export const COVERS = [['', 'Liso'], ['mist', 'Niebla'], ['rings', 'Anillos'], ['dots', 'Puntos'], ['lines', 'Líneas'], ['light', 'Claro']];
@@ -45,15 +45,15 @@ function Pins({ p, own }) {
     ${m.place ? tile('Cafetería', m.place.name, html`<${Icon} n="pin" s=${26} /><b>${asis(m.place.name)}</b>`, () => own ? menu('Cafetería', [['Cambiar', pickPlace], ['Quitar', () => safe({ placeId: '' })]]) : sheet(asis(m.place.name), () => html`<p class="dim">${asis(m.place.city || '')}</p>`)) : none('Mi cafetería', pickPlace)}
     ${m.gear ? tile('Equipo', m.gear, html`<${Icon} n="brew" s=${26} /><b>${asis(m.gear)}</b>`, () => own && menu('Equipo', [['Cambiar', pickGear], ['Quitar', () => safe({ gear: '' })]])) : none('Mi equipo', pickGear)}` : ''}</div>${own && !premium() && html`<button class="txt" onClick=${openPremium}>Más huecos con Premium</button>`}`;
 }
-/* Los premium solo salen si se han ganado con un código */
+/* Sin cuentas solo hay fondos; con cuentas se abre Marcos y códigos */
 const style = () => sheet('Personalizar', () => {
-  const [k, set] = useState(prefs().card?.cover || ''), has = circle.me?.items || [], B = [...THEMES.flatMap(t => t.covers).filter(x => has.includes(x[0])), ...COVERS];
-  return html`${social() && html`<div class="rows" style="margin-bottom:20px"><${Row} title="Marcos y códigos" sub=${has.length ? 'Elige tu marco' : 'Se abren con un código'} lead=${html`<${Face} p=${mine()} />`} right=${html`<${Icon} n="next" s=${18} />`} onClick=${() => { closeSheet(); openCode(); }} /></div>`}<h3 class="covh">Fondo</h3><div class="covs">${B.map(([v, t]) => html`<${CoverTile} k=${v} t=${t} on=${v === k} onClick=${() => { set(v); safe({ cover: v }); }} />`)}</div><div class="stack gap"><button class="btn" onClick=${closeSheet}>LISTO</button></div>`;
+  const [k, set] = useState(prefs().card?.cover || '');
+  return html`<h3 class="covh">Fondo</h3><div class="covs">${COVERS.map(([v, t]) => html`<${CoverTile} k=${v} t=${t} on=${v === k} onClick=${() => { set(v); safe({ cover: v }); }} />`)}</div><div class="stack gap"><button class="btn" onClick=${closeSheet}>LISTO</button></div>`;
 });
 const face = () => { const has = !!mine().face; sheet('Foto de perfil', () => html`<${PhotoIn} id="me-f2" cls="snap" max=${640} label="Elegir foto" onPick=${async id => { await wear({ face: id }); closeSheet(); }}><${Icon} n="camera" s=${30} /><span><b>Elegir foto</b><small>De tu galería o con la cámara</small></span><//>${has && html`<div class="stack gap"><button class="txt center" onClick=${() => { closeSheet(); safe({ face: '' }, 'Foto quitada'); }}>Quitar la foto</button></div>`}`); };
 export function Card({ p, own, nums, children }) {
   const T = themeOf(p.frame);
   return html`${p.cover === 'ember' && html`<div class="aura" aria-hidden="true"><i /></div>`}<section class=${'pcard' + (p.cover === 'light' ? ' lit' : '')}><${Cover} k=${p.cover} seed=${p.pid || ''} />
-    ${own ? html`<button class="facein" aria-label="Cambiar foto de perfil" onClick=${face}><${Face} p=${p} big /><i><${Icon} n="camera" s=${14} /></i></button><button class="ib sty" aria-label="Personalizar" onClick=${style}><${Icon} n="edit" s=${19} /></button>` : html`<${Face} p=${p} big />`}
-    <div class="pinfo"><h1>${asis(p.name || '')}</h1>${T && T.id !== 'classic' && html`<p class=${'tagf t-' + T.id}>${T.name}</p>`}${p.handle && html`<p class="sub">${asis('@' + p.handle)}</p>`}${nums}${p.bio && html`<p class="bio">${asis(p.bio)}</p>`}${own && social() && html`<button class="txt" onClick=${() => editMe()}>${!p.handle ? 'Elige tu usuario' : p.bio ? 'Editar' : 'Añadir algo sobre ti'}</button>`}</div>${children && html`<div class="pact">${children}</div>`}</section><${Pins} p=${p} own=${own} />`;
+    ${own ? html`<button class="facein" aria-label="Cambiar foto de perfil" onClick=${face}><${Face} p=${p} big /><i><${Icon} n="camera" s=${14} /></i></button><button class="ib sty" aria-label="Personalizar" onClick=${social() ? openCode : style}><${Icon} n="edit" s=${19} /></button>` : html`<${Face} p=${p} big />`}
+    <div class="pinfo"><h1>${asis(p.name || '')}</h1>${p.boss ? html`<p class="tagf">Fundador</p>` : T && T.id !== 'classic' && html`<p class=${'tagf t-' + T.id}>${T.name}</p>`}${p.handle && html`<p class="sub">${asis('@' + p.handle)}</p>`}${nums}${p.bio && html`<p class="bio">${asis(p.bio)}</p>`}${own && social() && html`<button class="txt" onClick=${() => editMe()}>${!p.handle ? 'Elige tu usuario' : p.bio ? 'Editar' : 'Añadir algo sobre ti'}</button>`}</div>${children && html`<div class="pact">${children}</div>`}</section><${Pins} p=${p} own=${own} />`;
 }

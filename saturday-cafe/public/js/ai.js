@@ -1,6 +1,6 @@
 // AI Barista: pregunta a Claude y comprueba la respuesta. Si no está disponible, responde el motor de reglas y la app lo dice.
 import { lang } from './i18n.js';
-import { state, backend, grinder as grinderBy, grinders, brews, family, get, list } from './store.js';
+import { state, backend, grinder as grinderBy, grinders, brews, family, get, list, ratingOf } from './store.js';
 import { coffeeFacts, recipeFacts, brewFacts, grinderFacts } from './prompts.js';
 import { diagnose, learn, makeRecipe, safeChange, num, clamp, grindText, snap, buildSteps } from './engine.js';
 import { GOALS, PROCESSES, ROASTS, TAGS } from './data.js';
@@ -58,9 +58,20 @@ export async function scanBag(blob) {
   if (o.process) o.process = PROCESSES.find(p => p.toLowerCase() === o.process.toLowerCase()) || o.process; return o;
 }
 
-/* Conversación con el barista: la pregunta, lo hablado antes y lo que la app sabe de tus cafés */
+/* Lo que hay guardado en la app que tiene que ver con la pregunta. Sin coincidencias, lo mejor valorado y lo último */
+const flat = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), STOP = new Set('que cual como para con por una uno los las del mis mas muy hoy cafe cafes receta recetas the and what which how for with coffee'.split(' '));
+export function searchMine(question, max = 16) {
+  const Q = flat(question).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0, -1) : w), place = t => t.placeName || get('place', t.placeId)?.name, name = r => get('coffee', r.coffeeId)?.name;
+  const all = [...list('coffee').map(c => ['coffee', c, { ...coffeeFacts(c), terminado: c.finished || undefined, nota_media: ratingOf('coffeeId', c.id) || undefined }, c.createdAt]), ...list('recipe').map(r => ['recipe', r, { titulo: r.title || undefined, cafe: name(r), ...recipeFacts(r), steps: undefined, nota_media: ratingOf('recipeId', r.id) || undefined }, r.createdAt]), ...brews().map(b => ['brew', b, { cafe: b.coffeeName, ...brewFacts(b), dia: new Date(b.at).toISOString().slice(0, 10) }, b.at]),
+    ...list('tasting').map(t => ['tasting', t, { nombre: t.name, donde: place(t) || 'casa', dia: t.date, nota: t.rating, notas: t.notes, resena: t.review, pais: t.country, tostador: t.roaster }, t.createdAt]), ...list('place').map(p => ['place', p, { nombre: p.name, ciudad: p.city, nota: p.rating, comentario: p.comment }, p.createdAt])];
+  const type = { coffee: /cafe|coffee|bean/, recipe: /recet|recipe/, brew: /prepar|taza|brew|cup/, tasting: /prob|degust|tast/, place: /cafeter|sitio|donde|place|where/ }, fq = flat(question);
+  return all.map(([k, d, f, at]) => { const t = flat(JSON.stringify(f)); return { k, d, f, at: at || 0, s: Q.reduce((a, w) => a + (t.includes(w) ? 3 : 0), 0) + (type[k].test(fq) ? 1.5 : 0) + (f.nota_media || f.rating || f.nota || 0) / 5 }; }).sort((a, b) => b.s - a.s || b.at - a.at).slice(0, max).map(x => ({ ref: x.k + ':' + x.d.id, tipo: { coffee: 'café', recipe: 'receta', brew: 'preparación', tasting: 'degustación', place: 'cafetería' }[x.k], ...x.f }));
+}
+/* Conversación con el barista: la pregunta, lo hablado antes y lo que la app encuentra en tus datos */
 export async function askBarista(question, talk) {
-  const a = await backend.ask('ask', { ...(lang === 'en' && { idioma: 'en' }),  pregunta: question.slice(0, 600), conversacion: talk.slice(-6).map(t => ({ [t.me ? 'persona' : 'barista']: t.text.slice(0, 900) })), cafes: list('coffee').filter(c => !c.finished).slice(0, 10).map(coffeeFacts), molinos: grinders().map(grinderFacts), ultimas_preparaciones: brews().slice(0, 6).map(b => ({ cafe: b.coffeeName, ...brewFacts(b) })), gustos: { filtro: tastes('pour'), espresso: tastes('espresso') } });
+  const found = searchMine(question), n = k => list(k).length;
+  const a = await backend.ask('ask', { ...(lang === 'en' && { idioma: 'en' }), pregunta: question.slice(0, 600), conversacion: talk.slice(-6).map(t => ({ [t.me ? 'persona' : 'barista']: t.text.slice(0, 900) })), encontrado: found, resumen: { cafes: n('coffee'), recetas: n('recipe'), preparaciones: brews().length, degustaciones: n('tasting'), cafeterias: n('place') }, molinos: grinders().map(grinderFacts), ultimas_preparaciones: brews().slice(0, 5).map(b => ({ cafe: b.coffeeName, ...brewFacts(b) })), gustos: { filtro: tastes('pour'), espresso: tastes('espresso') } });
   if (!str(a.answer)) throw Object.assign(new Error('ia'), { code: 'ia' });
-  return { text: str(a.answer, 1800), next: (a.next || []).map(x => str(x, 80)).filter(Boolean).slice(0, 3) };
+  const refs = [...new Set((a.refs || []).map(x => str(x, 80)))].filter(x => found.some(f => f.ref === x)).slice(0, 3).map(x => [x.slice(0, x.indexOf(':')), x.slice(x.indexOf(':') + 1)]);
+  return { text: str(a.answer, 900), refs, next: (a.next || []).map(x => str(x, 80)).filter(Boolean).slice(0, 3) };
 }
