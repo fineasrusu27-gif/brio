@@ -721,8 +721,7 @@ const ac0=A.ac;Object.assign(A,{phe(n){esPre()?open(n,{i:0}):A.premium()},ac(k){
  psem(n){sheet.i=Math.min(0,(sheet.i||0)+ +n);redraw()}});
 
 /* ---------- Invitaciones: cada 5 amigos, 2 semanas de Premium ---------- */
-// Se enciende cuando la base de datos tenga las tablas de premium.sql
-const INVON=false;let inv=null,invE=0;
+const INVON=true;let inv=null,invE=0;
 {const q=new URLSearchParams(location.search).get('amigo');if(q&&/^[a-f0-9]{10}$/.test(q)){LS.set('brio.amigo',q);history.replaceState(null,'',location.pathname)}}
 const INVM={ok:'Invitation saved. Let\'s train!',tarde:'Invitations are only for new accounts',tuyo:'That\'s your own code',ya:'You already joined with an invitation',no:'That invitation doesn\'t exist'};
 async function invitado(){if(!INVON)return;const c=LS.get('brio.amigo');if(!c&&LS.get('brio.invd')===link.id+key())return;const{data,error}=await sb.rpc('invitado_hoy',{c:c||null});if(error)return;LS.set('brio.invd',link.id+key());if(c){localStorage.removeItem('brio.amigo');if(INVM[data])toast(INVM[data])}}

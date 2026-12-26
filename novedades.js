@@ -1,5 +1,8 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:11,dia:'2026-12-26',
+ es:[['yo','Invita y gana Premium','Por cada 5 amigos que traigas tienes 2 semanas gratis. Está en tu perfil.']],
+ en:[['yo','Invite and get Premium','Get 2 weeks free for every 5 friends you bring. Find it in your profile.']]},
 {v:10,dia:'2026-12-26',
  es:[['star','Premium trae mucho más','Sesión a tu medida, menú del día, aviso si te estancas, prepara mañana, resumen semanal y 3 colores.']],
  en:[['star','Premium has much more','A session made for you, a daily menu, stall alerts, tomorrow’s prep, a weekly summary and 3 colours.']]},
