@@ -8,13 +8,13 @@ export const aiError = c => ({ permiso: 'No has dado permiso para usar Claude.',
 const blobToB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
 const str = (v, n = 400) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 const tastes = kind => { const L = learn(brews(), kind); return { valoradas: L.rated, con_4_o_mas: L.good, ratio_medio: L.ratio && +L.ratio.toFixed(1), temperatura_media: L.temp && +L.temp.toFixed(1), quejas: Object.fromEntries(Object.entries(L.tags).map(([k, v]) => [TAGS[k], v])) }; };
-const history = (r, g) => brews().filter(b => b.rating && (b.coffeeId === r.coffeeId || (g && b.grinderId === g.id && b.method === r.method))).slice(0, 8).map(b => ({ cafe: b.coffeeName, ...brewFacts(b) }));
+const history = (r, g) => brews().filter(b => b.rating && ((r.coffeeId && b.coffeeId === r.coffeeId) || (g && b.grinderId === g.id && b.method === r.method))).slice(0, 8).map(b => ({ cafe: b.coffeeName, ...brewFacts(b) }));
 
 export async function aiRecipe(input) {
   const base = makeRecipe({ ...input, brews: brews() }); if (!state.ai) return { recipe: base };
   const { method: m, grinder: g, coffee: c } = input, esp = base.type === 'espresso';
   try {
-    const a = await backend.ask('recipe', { ...(lang === 'en' && { idioma: 'en' }),  cafe: c?.id ? coffeeFacts(c) : null, metodo: { nombre: m.name, tipo: m.kind }, molino: grinderFacts(g), objetivo: GOALS[input.goal], fijado_por_la_persona: Object.keys(input.want || {}), la_maquina_no_ajusta: Object.keys(input.off || {}).filter(k => input.off[k]).map(k => ({ pressure: 'presión', preinf: 'preinfusión' })[k]), equipo: recipeFacts(input.custom || {}), punto_de_partida: { ...recipeFacts(base), nota_molienda: base.grindNote }, gustos: tastes(m.kind), preparaciones_anteriores: history({ coffeeId: c?.id, method: m.id }, g) });
+    const a = await backend.ask('recipe', { ...(lang === 'en' && { idioma: 'en' }),  cafe: c && Object.keys(c).length ? coffeeFacts(c) : null, metodo: { nombre: m.name, tipo: m.kind }, molino: grinderFacts(g), objetivo: GOALS[input.goal], fijado_por_la_persona: Object.keys(input.want || {}), la_maquina_no_ajusta: Object.keys(input.off || {}).filter(k => input.off[k]).map(k => ({ pressure: 'presión', preinf: 'preinfusión' })[k]), equipo: recipeFacts(input.custom || {}), punto_de_partida: { ...recipeFacts(base), nota_molienda: base.grindNote }, gustos: tastes(m.kind), preparaciones_anteriores: history({ coffeeId: c?.id, method: m.id }, g) });
     const r = { ...base, source: 'ai' };
     r.temp = Math.round(clamp(num(a.temp) ?? base.temp, 78, 98));
     if (esp) { r.yield = Math.round(clamp(num(a.yield) ?? base.yield, r.dose, r.dose * 4.5) * 10) / 10; r.preinf = Math.round(clamp(num(a.preinf) ?? base.preinf, 0, 20)); r.prep = str(a.prep) || base.prep; } else r.water = Math.round(clamp(num(a.water) ?? base.water, r.dose * 10, r.dose * 20));
@@ -40,7 +40,7 @@ export async function aiDiagnose({ recipe: r, brew, method: m }) {
   if (!state.ai) return local;
   if ((brew.tags || []).length === 1 && brew.tags[0] === 'perfect' && !brew.comment) return local;
   try {
-    const best = versions.filter(v => v.rating).reduce((a, v) => !a || v.rating > a.rating ? v : a, null), c = get('coffee', r.coffeeId);
+    const best = versions.filter(v => v.rating).reduce((a, v) => !a || v.rating > a.rating ? v : a, null), c = get('coffee', r.coffeeId) || r.about;
     const a = await backend.ask('diagnose', { ...(lang === 'en' && { idioma: 'en' }),  cafe: c && coffeeFacts(c), metodo: { nombre: m.name, tipo: m.kind }, molino: grinderFacts(g), objetivo: GOALS[r.goal], receta_actual: recipeFacts(r), resultado: brewFacts(brew), versiones: versions.map(v => ({ version: v.recipe.version || 1, valoracion: v.rating, cambio: v.recipe.change, ...recipeFacts(v.recipe), steps: undefined })), mejor_version: best?.recipe.version ?? null, gustos: tastes(m.kind), otras_preparaciones: history(r, g), propuesta_por_reglas: { accion: local.summary, cambio: local.change } });
     /* La temperatura es el último recurso: antes, molienda o tiempo */
     if (a.param === 'temp' && local.change && local.change.param !== 'temp') return local;

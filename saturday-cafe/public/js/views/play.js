@@ -1,4 +1,4 @@
-// El juego de la semana: uno distinto cada sábado, sin puntos ni marcas
+// El juego del día: uno distinto cada día, sin puntos ni marcas
 import { html, useState, useEffect, useRef, go, toast } from '../lib.js';
 import { Head, Art, Cups } from '../ui.js';
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -69,7 +69,6 @@ function Tower() {
   return html`<canvas ref=${el} class="tall" role="button" tabindex="0" aria-label="Soltar la taza" onPointerDown=${tap} onKeyDown=${e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(); } }} /><p aria-live="polite">${over ? '¡Al suelo! Toca y empieza otra torre.' : 'Toca para soltar la taza justo encima.'}</p>`;
 }
 const GAMES = [['Apila las tazas', Tower], ['Ordena las letras', Word], ['Moja todo el café', Bloom], ['Encuentra la pareja', Pairs], ['Dibuja en tu café', Latte]];
-/* La semana empieza en sábado; la 2973 es la del 26 de diciembre de 2026 */
-export const gameOf = (d = new Date()) => { const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), w = Math.floor((day - 2) / 7) - 2973; return (w % GAMES.length + GAMES.length) % GAMES.length; };
-export const PlayCard = () => html`<button class="playc" onClick=${() => go('play')}><span class="grow"><small>El juego de la semana</small><b>${GAMES[gameOf()][0]}</b></span></button>`;
-export function Play({ id }) { const [t, G] = GAMES[/^[0-4]$/.test(id) ? +id : gameOf()]; return html`<${Head} title=${t} sub="Cada sábado, un juego nuevo." /><div class="game"><${G} /></div>`; }
+export const gameOf = (d = new Date()) => { const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), w = day - 20813; return (w % GAMES.length + GAMES.length) % GAMES.length; };
+export const PlayCard = () => html`<button class="playc" onClick=${() => go('play')}><span class="grow"><small>El juego de hoy</small><b>${GAMES[gameOf()][0]}</b></span></button>`;
+export function Play({ id }) { const [t, G] = GAMES[/^[0-4]$/.test(id) ? +id : gameOf()]; return html`<${Head} title=${t} sub="Mañana, otro distinto." /><div class="game"><${G} /></div>`; }

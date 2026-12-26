@@ -1,5 +1,65 @@
 // Inglés: «texto en español|texto en inglés». Las frases con datos dentro van en `rules`.
 const T = `
+Más|More
+Empezar|Start
+Dime qué café tienes y te digo cómo hacerlo|Tell me what coffee you have and I’ll tell you how to brew it
+Foto de la bolsa|Photo of the bag
+La IA lee la etiqueta por ti|The AI reads the label for you
+Con la IA. Se gana invitando a 5 amigos|With the AI. Earn it by inviting 5 friends
+Uno de los míos|One of mine
+Más datos|More details
+Fecha de tueste|Roast date
+Tu café|Your coffee
+¿Qué café tienes?|What coffee do you have?
+Marca lo que sepas.|Pick what you know.
+¿Cómo lo haces?|How do you brew it?
+SIGUIENTE|NEXT
+NO LO SÉ, SEGUIR|I DON’T KNOW, CONTINUE
+No he podido leer la etiqueta. Márcalo tú.|I couldn’t read the label. Pick it yourself.
+Guardar este café en mis cafés|Save this coffee to my coffees
+Mis cafés|My coffees
+Una foto de la bolsa o cuatro datos, y te digo cómo hacerlo. Sin guardar el café.|A photo of the bag or a few details, and I’ll tell you how to brew it. No need to save the coffee.
+El muro, más vivo|A livelier wall
+Comentarios, la foto del día y un buscador de amigos mejor.|Comments, a photo of the day and better friend search.
+Un juego cada día|A game every day
+Tus cafés|Your coffees
+Tu colección sigue igual. Ahora está en Profile.|Your collection is just the same. It’s now in Profile.
+Hay novedades|There’s something new
+¿Qué receta?|Which recipe?
+Aún no tienes recetas|You don’t have any recipes yet
+Crear|Create
+Comentario|Comment
+Comentarios|Comments
+Gracias. Ya no lo verás.|Thanks. You won’t see it again.
+No se ha podido cargar. Reintentar|It couldn’t load. Try again
+Nadie ha comentado todavía.|No comments yet.
+Tu comentario|Your comment
+Escribe un comentario|Write a comment
+Enviar comentario|Send comment
+Fotos de hoy|Today’s photos
+Tu foto de hoy|Your photo today
+Ver tu foto de hoy|See your photo today
+Tu foto|Your photo
+Avisos|Notifications
+Avisos, hay nuevos|Notifications, new ones
+Receta|Recipe
+¿Qué has preparado hoy?|What did you brew today?
+Busca a alguien o invita a los tuyos.|Search for someone or invite your people.
+Buscar amigos|Find friends
+Cuando alguien comente lo tuyo, saldrá aquí.|When someone comments on your posts, it’ll show up here.
+Esa publicación ya no está|That post is gone
+Puede que la hayan borrado.|It may have been deleted.
+Nombre, @usuario o enlace|Name, @username or link
+Borrar búsqueda|Clear search
+Buscando…|Searching…
+Nadie con ese nombre|Nobody by that name
+Si aún no está en la app, mándale tu enlace. Al crear su cuenta ya seréis amigos.|If they’re not on the app yet, send them your link. You’ll be friends as soon as they create an account.
+Ya sois amigos|You’re friends now
+Invitar a un amigo|Invite a friend
+Por WhatsApp o donde quieras|On WhatsApp or anywhere you like
+Quizá conozcas a|People you may know
+Aún no tienes. Búscalos arriba o mándales tu enlace.|None yet. Search above or send them your link.
+No puedes hacer eso.|You can’t do that.
 de|of
 Español|Español
 Cafés to Buy|Coffees to Buy
@@ -123,8 +183,8 @@ Ya me la han dado|I’ve already got it
 ¿Ya tienes tu sorpresa?|Got your surprise?
 Se guarda esta tarjeta y empieza otra nueva.|This card is kept and a new one starts.
 Sí, empezar otra|Yes, start another
-El juego de la semana|Game of the week
-Cada sábado, un juego nuevo.|A new game every Saturday.
+El juego de hoy|Today’s game
+Mañana, otro distinto.|A different one tomorrow.
 Dibuja en tu café|Draw on your coffee
 Taza de café para dibujar|Coffee cup to draw on
 Despacio sale gordo. Rápido, fino.|Slow pours thick. Fast pours thin.
@@ -169,7 +229,7 @@ Cerrar novedades|Close what’s new
 Mira qué hay nuevo en la app|See what’s new in the app
 Tarjeta de sellos|Stamp card
 Un sello por cada pop-up. Lo consigues con una foto del evento.|One stamp per pop-up. You get it with a photo of the event.
-Abajo del todo, en Inicio. Cambia cada sábado y no lleva puntos.|Right at the bottom of Home. It changes every Saturday and has no points.
+Abajo del todo, en Inicio. Sin puntos.|Right at the bottom of Home. No points.
 Tus recetas tienen su propio apartado en el menú.|Your recipes have their own place in the menu.
 La app también en inglés. Se cambia en Profile, en Ajustes.|The app is now in English too. Change it in Profile, under Settings.
 En casa|At home
@@ -1204,5 +1264,5 @@ export const rules = [
   [/^La versión anterior te gustó más, así que parto de ella \((v\d+)\)\.$/, 'You liked the previous version more, so I’m starting from it ($1).'],
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
-  [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
+  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 amigo en común$/, '1 friend in common'], [/^(\d+) amigos en común$/, '$1 friends in common'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
 ];

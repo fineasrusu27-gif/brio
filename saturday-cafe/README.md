@@ -54,4 +54,9 @@ Preact y htm, Inter (OFL), Natural Earth (dominio público), cafeterías de Open
 - `src/social.js`: usuarios, amigos, publicaciones, me gusta, bloqueos y denuncias. Nadie aparece ante los demás hasta que elige un `@usuario`; el correo no se enseña nunca. Una publicación con 3 denuncias deja de verse.
 - Una invitación cuenta cuando la persona invitada crea su cuenta desde el enlace y apunta su primer café. Con 5, un año de IA; con 10, para siempre.
 - Código de quien lleva la app: da la IA sin invitar y permite revisar denuncias. Vale para 3 cuentas. En el repositorio solo está su huella, `OWNER_HASH` en `wrangler.jsonc`. Para cambiarlo: elige un código largo y al azar, quita los guiones, ponlo en mayúsculas y guarda su SHA-256.
+- El muro tiene comentarios (los borra quien los escribe, quien publicó o quien lleva la app), avisos y una fila con las fotos de tus amigos de las últimas 24 horas. El buscador de personas ignora tildes y mayúsculas y acepta un enlace de invitación.
 - Prueba: `node test/social.mjs`.
+
+## Empezar
+
+`public/js/views/start.js`: una foto de la bolsa o unos toques (origen, proceso, tueste), el método, y sale la receta. El café no se guarda en la colección: sus datos viajan dentro de la receta, en `about`. Sin acceso a la IA, la receta la calcula `engine.js`.

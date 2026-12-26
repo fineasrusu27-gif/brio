@@ -1,11 +1,13 @@
 // Amigos, muro e invitaciones: lo que se comparte vive en el servidor, no en la biblioteca de cada uno
-import { state, api, ls, subscribe, touch } from './store.js';
+import { state, api, ls, subscribe, touch, prefs } from './store.js';
 import { toast, tr } from './lib.js';
 export const circle = { me: null, friends: [], asks: [], sent: [], blocked: [], at: 0 };
 export const social = () => state.mode === 'server';
+/* Hay algo que mirar en el muro: comentarios nuevos o solicitudes */
+export const unread = () => (circle.heard || 0) > (prefs().heard || 0), news = () => unread() || circle.asks.length > 0;
 let wait;
 export const refresh = () => wait ||= api('circle').then(d => { Object.assign(circle, d, { at: Date.now() }); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
-export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', post: 'Esa publicación ya no está.' };
+export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
 export const say = e => toast(WHY[e.code] || 'No ha salido bien. Vuelve a intentarlo.');
 export const link = () => `${location.origin}/?i=${circle.me?.code || ''}`;
 export async function shareLink() {
