@@ -38,5 +38,5 @@ const F = [
   ['Chemex', 'La diseñó un químico alemán, Peter Schlumbohm, y la patentó en 1941.', 'Works in Progress', 'https://worksinprogress.co/issue/how-pour-over-coffee-got-good/'],
 ];
 const day = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), START = 20812; // 25 de diciembre de 2026
-export const factOf = (more = 0, d = new Date()) => { const [big, text, by, url] = F.at(((day(d) - START + more) % F.length + F.length) % F.length); return { big, text, by, url }; };
+export const factOf = (d = new Date()) => { const [big, text, by, url] = F.at(((day(d) - START) % F.length + F.length) % F.length); return { big, text, by, url }; };
 export const FACTS = F.length;

@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { makeRecipe, diagnose, applyChange, safeChange, grindFor, grindText, buildSteps, pourCount, readRecipe } from '../public/js/engine.js';
+import { makeRecipe, diagnose, applyChange, safeChange, grindFor, grindText, buildSteps, pourCount } from '../public/js/engine.js';
 import { METHODS, GRINDERS, methodOf } from '../public/js/data.js';
 const G = id => GRINDERS.find(g => g.id === id), M = methodOf;
 test('todas las combinaciones dan pasos ordenados que suman el agua', () => {
@@ -32,7 +32,7 @@ test('ácido y poco dulce: solo cambia la molienda, más fina, y la original que
 test('si el cambio empeora, vuelve a la versión buena y prueba otra cosa', () => {
   const r = base(), v2 = { ...applyChange(r, { param: 'grind', value: r.grind - 2, dir: -1 }, { method: M('v60'), grinder: G('c40'), version: 2 }), id: 'b' };
   const d = diagnose({ recipe: v2, brew: { tags: ['sour'], rating: 2 }, grinder: G('c40'), method: M('v60'), versions: [{ recipe: r, rating: 3.5 }, { recipe: v2, rating: 2 }] });
-  assert.equal(d.baseId, 'a'); assert.equal(d.change.param, 'temp');
+  assert.equal(d.baseId, 'a'); assert.equal(d.change.param, 'pours');
 });
 test('espresso aguado reduce el rendimiento y sus pasos', () => {
   const m = M('espresso'), r = { id: 'e', ...makeRecipe({ coffee: {}, method: m, grinder: G('niche') }) }, d = diagnose({ recipe: r, brew: { tags: ['weak'], rating: 3 }, grinder: G('niche'), method: m, versions: [] });
@@ -55,13 +55,11 @@ test('los esquemas de la IA no mezclan enum con tipos múltiples (la API los rec
   const walk = (o, p) => { if (!o || typeof o !== 'object') return; assert.ok(!(o.enum && Array.isArray(o.type)), p); for (const [k, v] of Object.entries(o)) walk(v, p + '.' + k); };
   walk(SCHEMAS, 'SCHEMAS');
 });
-
-test('entiende recetas escritas o dictadas', () => {
-  const near = (a, b) => assert.ok(Math.abs(a - b) < .01, `${a} no es ${b}`);
-  let r = readRecipe('18 g, 36 g, 28 s, 93°', true); assert.equal(r.dose, 18); near(r.ratio, 2); assert.equal(r.time, 28); assert.equal(r.temp, 93);
-  r = readRecipe('15 gramos de café, 250 de agua, 2:40, 94 grados y molienda 5,2', false); assert.equal(r.dose, 15); near(r.ratio, 250 / 15); assert.equal(r.time, 160); assert.equal(r.temp, 94); assert.equal(r.grind, 5.2);
-  r = readRecipe('20 g 1:16 en 3 minutos y 10 segundos', false); assert.equal(r.dose, 20); near(r.ratio, 16); assert.equal(r.time, 190);
-  r = readRecipe('18,5 gramos, 40 en taza, 30 segundos, 9 bares, preinfusión de 6 segundos', true); assert.equal(r.dose, 18.5); near(r.ratio, 40 / 18.5); assert.equal(r.time, 30); assert.equal(r.pressure, 9); assert.equal(r.preinf, 6);
-  r = readRecipe('16 g, 256 g, 1:45', false); assert.equal(r.time, 105); near(r.ratio, 16);
-  assert.deepEqual(readRecipe('hola', false), {}); assert.deepEqual(readRecipe('', true), {});
+test('la temperatura es siempre el último cambio que propone', () => {
+  for (const id of ['v60', 'espresso', 'aeropress']) for (const tags of [['sour'], ['bitter'], ['sour', 'flat'], ['bitter', 'dry']]) for (const time of [24, 28, 32]) {
+    const m = methodOf(id), r = { ...makeRecipe({ method: m }), id: 'a' }, d = diagnose({ recipe: r, brew: { tags, rating: 3, time: id === 'espresso' ? time : r.time }, method: m, versions: [{ recipe: r, rating: 3 }] });
+    assert.ok(d.change && d.change.param !== 'temp', `${id} ${tags} ${time}: ${d.change?.param}`); }
+});
+test('presión y preinfusión se pueden apagar', () => {
+  const r = makeRecipe({ method: methodOf('espresso'), off: { pressure: true, preinf: true } }); assert.equal(r.pressure, null); assert.equal(r.preinf, null); assert.equal(r.dose, 18); assert.ok(!r.steps.some(s => /Preinf/.test(s.label)));
 });

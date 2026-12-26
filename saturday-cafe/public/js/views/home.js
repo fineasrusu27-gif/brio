@@ -1,45 +1,27 @@
-import { html, useState, useEffect, go, join, fshort, today, Icon, toast, sheet, closeSheet } from '../lib.js';
-import { state, get, list, brews, currentCoffee, prefs, setPrefs, save, grinders } from '../store.js';
-import { Head, Section, Row, Stars, Art, Photo, Pick, AiPill, Stain } from '../ui.js';
-import { method, recipeName, recipeLine, coffeeLine, titleOf, menu } from '../shared.js';
+import { html, useState, useEffect, useRef, today, Icon } from '../lib.js';
+import { Head, AiPill } from '../ui.js';
 import { factOf } from '../facts.js';
-import { SIPS, ORIGINS, PROCESSES, ROASTS } from '../data.js';
-import { Month, cupsOn, addCup, restDay, monthIds, holdMonth } from '../days.js';
-import { begin, TwoWays } from './brew.js';
-/* Una curiosidad distinta cada día; al tocar «Otra» se adelanta la siguiente */
-function Fact() {
-  const [n, set] = useState(0), f = factOf(n);
-  return html`<section class="fact" aria-label="Curiosidad del día"><div key=${n}><small>${n ? 'Otra curiosidad' : 'Curiosidad del día'}</small><h1>${f.big}</h1><p>${f.text}</p></div><div class="ff"><a href=${f.url} target="_blank" rel="noopener">${f.by}</a><button class="txt" onClick=${() => set(n + 1)}>Otra</button></div></section>`;
-}
-/* Vaso que se llena con los cafés de hoy */
-const Glass = ({ n }) => html`<svg class="glass" viewBox="0 0 64 76" aria-hidden="true"><defs><clipPath id="gl"><path d="M9 6H55L49 70H15Z" /></clipPath></defs><g clip-path="url(#gl)"><path class="liq" style=${`--y:${n ? Math.max(12, 46 - n * 13) : 78}px`} d="M-64 4Q-56 0-48 4T-32 4-16 4 0 4 16 4 32 4 48 4 64 4 80 4 96 4 112 4 128 4V90H-64Z" /></g><path class="edge" d="M9 6H55L49 70H15Z" /></svg>`;
-function CheckIn() {
-  const T = today(), c = cupsOn(T), [w, setW] = useState(''), [d, setD] = useState(''), [more, setMore] = useState(false), [out, setOut] = useState(false), [late, setLate] = useState(false);
-  const add = x => { addCup(T, x, w); setOut(w === 'out'); setW(''); setD(''); setMore(false); navigator.vibrate?.(8); }, asking = !w && (more || (!c.n && !c.none));
-  return html`<section class="panel check"><div class="ctop"><div><h2>${w ? (w === 'home' ? '¿Qué te has hecho?' : '¿Qué te has tomado?') : asking ? (more ? '¿Otro más?' : late ? 'Aún estás a tiempo' : '¿Qué tal? ¿Te has tomado tu café?') : c.n ? (c.n === 1 ? 'Hoy llevas un café' : `Hoy llevas ${c.n} cafés`) : 'Hoy, día sin café'}</h2>${!w && !asking && html`<p>${c.n ? 'Apuntado en tu mes.' : 'También cuenta.'}</p>`}</div><${Glass} n=${c.n} /></div>
-    ${w ? html`<${Pick} id="ck" label="Toca uno" items=${SIPS} value=${d} onChange=${x => SIPS.includes(x) ? add(x) : setD(x)} />${d && html`<button class="btn" onClick=${() => add(d.trim() || 'Café')}>APUNTAR</button>`}<button class="txt" onClick=${() => { setW(''); setD(''); }}>Volver</button>`
-      : asking ? html`<div class="chips big">${late && !more && html`<button aria-pressed="true" onClick=${() => go('brew')}>Preparar uno</button>`}<button onClick=${() => setW('home')}>Sí, en casa</button><button onClick=${() => setW('out')}>Sí, fuera</button>${more ? html`<button onClick=${() => setMore(false)}>No</button>` : html`${late ? html`<button onClick=${() => restDay(T)}>Hoy no tomo</button>` : html`<button onClick=${() => setLate(true)}>Todavía no</button>`}`}</div>`
-        : html`<div class="chips big"><button onClick=${() => setMore(true)}>${c.n ? 'Apuntar otro' : 'Al final sí'}</button>${out && html`<button onClick=${() => go('explore')}>¿En qué cafetería?</button>`}</div>`}</section>`;
-}
-/* Café nuevo tocando opciones; la ficha completa queda a un toque */
-function Quick() {
-  const [d, set] = useState({}), up = p => set({ ...d, ...p }), auto = join(d.country, d.process).replace(' · ', ' ').trim() || 'Mi café';
-  const done = () => { const c = save('coffee', { ...d, name: d.name?.trim() || auto, grinderId: prefs().grinder || grinders()[0]?.id || '', methodId: prefs().method || '' }); holdMonth([...monthIds(), c.id]); if (!get('coffee', prefs().current)) setPrefs({ current: c.id }); closeSheet(); toast('Café añadido a este mes'); };
-  return html`<div class="stack gap" style="margin-top:0"><${Pick} id="q-country" label="¿De dónde es?" items=${ORIGINS.slice(0, 7)} value=${d.country} onChange=${country => up({ country })} /><${Pick} id="q-process" label="Proceso" items=${PROCESSES.slice(0, 5)} value=${d.process} onChange=${process => up({ process })} /><${Pick} id="q-roast" label="Tueste" items=${ROASTS} value=${d.roast} onChange=${roast => up({ roast })} other=${null} />
-    <div class="field"><label for="q-name">Nombre, si quieres</label><input id="q-name" maxlength="120" placeholder=${auto} value=${d.name || ''} onInput=${e => up({ name: e.target.value })} /></div><button class="btn" onClick=${done}>GUARDAR CAFÉ</button><button class="txt center" onClick=${() => { closeSheet(); go('coffeeedit'); }}>Rellenar la ficha completa</button></div>`;
-}
-const quick = () => sheet('Añadir un café', () => html`<${Quick} />`);
-const Choose = () => { const ids = monthIds(), all = list('coffee').sort((a, b) => b.createdAt - a.createdAt); return html`<div class="rows">${all.map(c => html`<${Row} title=${c.name} sub=${coffeeLine(c)} right=${ids.includes(c.id) ? html`<${Icon} n="check" />` : ''} onClick=${() => holdMonth(ids.includes(c.id) ? ids.filter(x => x !== c.id) : [...ids, c.id])} />`)}</div><div class="stack gap"><button class="btn" onClick=${closeSheet}>LISTO</button><button class="btn line" onClick=${quick}>Añadir otro café</button></div>`; };
-function MonthCoffees() {
-  const cur = currentCoffee()?.id, v = monthIds().map(id => get('coffee', id)).sort((a, b) => (b.id === cur) - (a.id === cur) || b.createdAt - a.createdAt);
-  const open = c => menu(c.name, [['Preparar con este café', () => go('brew', c.id)], c.id !== cur && ['Es el que estoy usando', () => { setPrefs({ current: c.id }); toast('En el molino'); }], ['Ver su ficha', () => go('coffee', c.id)], ['Quitar de este mes', () => holdMonth(monthIds().filter(x => x !== c.id))]]);
-  return html`<${Section} title="Mis cafés de este mes" action=${list('coffee').length ? 'Elegir' : null} onAction=${() => sheet('¿Qué café tienes este mes?', () => html`<${Choose} />`)}><div class="shelf">${v.map(c => html`<button class="bag" key=${c.id} onClick=${() => open(c)}><div class="pic">${c.photo ? html`<${Photo} id=${c.photo} />` : html`<${Stain} seed=${c.id + c.name} />`}</div><b>${c.name}</b><small>${c.id === cur ? 'En el molino' : c.country || c.roaster || ''}</small></button>`)}<button class="bag add" onClick=${quick}><div class="pic"><${Icon} n="plus" s=${28} /></div><b>Añadir café</b><small>Tocando opciones</small></button></div><//>`;
+import { Month, openDay } from '../days.js';
+import { begin, Ways } from './brew.js';
+import { method } from '../shared.js';
+import { prefs } from '../store.js';
+/* Sirve tu taza: mientras se mantiene pulsada se llena, y al soltar abre la receta de ese tamaño */
+const SIZES = ['Espresso', '1 taza', '2 tazas', '3 tazas'], STEP = 900;
+function Pour() {
+  const [on, setOn] = useState(false), [n, setN] = useState(-1), [tip, setTip] = useState(false), fill = useRef(), raf = useRef(0), t0 = useRef(0), now = useRef(-1);
+  const stop = () => { cancelAnimationFrame(raf.current); t0.current = 0; now.current = -1; setOn(false); setN(-1); if (fill.current) fill.current.style.transform = ''; };
+  useEffect(() => stop, []);
+  const tick = () => { const t = performance.now() - t0.current, i = Math.min(3, Math.floor(t / STEP)); fill.current.style.transform = `translateY(${100 - Math.min(100, t / STEP * 25)}%)`; if (i !== now.current) { now.current = i; setN(i); navigator.vibrate?.(8); } raf.current = requestAnimationFrame(tick); };
+  const start = () => { if (t0.current) return; t0.current = performance.now(); setOn(true); setTip(false); tick(); };
+  const end = () => { if (!t0.current) return; const t = performance.now() - t0.current, i = now.current; stop(); if (t < 220) return setTip(true); if (!i) return begin({ type: 'espresso' }); const id = prefs().kit?.[0] || (prefs().method !== 'espresso' && prefs().method) || 'origami'; begin({ type: 'filter', method: id, dose: Math.min(80, method(id).dose * i) }); };
+  return html`<div class="serve"><button class=${'pourc' + (on ? ' on' : '')} aria-label="Mantén pulsado para servir tu taza" onPointerDown=${e => { e.currentTarget.setPointerCapture(e.pointerId); start(); }} onPointerUp=${end} onPointerCancel=${stop} onContextMenu=${e => e.preventDefault()} onKeyDown=${e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) start(); } }} onKeyUp=${e => (e.key === ' ' || e.key === 'Enter') && end()} onBlur=${stop}><i ref=${fill} /><b>${on ? SIZES[Math.max(0, n)] : 'Sirve'}</b></button><small aria-live="polite">${on ? 'Suelta cuando quieras' : tip ? 'Déjalo pulsado un poco más' : 'Mantén pulsado y llena tu taza'}</small></div>`;
 }
 export function Home() {
-  const last = brews()[0], r = last && get('recipe', last.recipeId), name = state.user.name?.split(' ')[0];
-  return html`<${Head} noBack><${AiPill} /><//>
-    <${Fact} />
-    <h2 class="ask">¿Qué te preparas${name ? `, ${name}` : ''}?</h2><${TwoWays} />${r && html`<div class="rows again"><${Row} title=${`Repetir ${recipeName(r)}`} sub=${join(get('coffee', r.coffeeId)?.name, recipeLine(r))} right=${html`<${Icon} n="play" s=${20} />`} onClick=${() => go('timer', r.id)} /></div>`}
-    <div class="cols"><div><${CheckIn} /></div><div><${Month} /></div></div>
-    <${MonthCoffees} />`;
+  const [, again] = useState(0); // al volver otro día, cambia la curiosidad
+  useEffect(() => { const f = () => document.visibilityState === 'visible' && again(n => n + 1); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
+  const f = factOf();
+  return html`<p class="banner" lang="en">See you on Saturday</p><${Head} noBack><${AiPill} /><//>
+    <section class="hola"><h1>Hola, ¿qué te preparas hoy?</h1><${Ways} /><${Pour} /></section>
+    <section class="fact" aria-label="Curiosidad del día"><small>Curiosidad del día</small><h2>${f.big}</h2><p>${f.text}</p><a href=${f.url} target="_blank" rel="noopener">${f.by}</a></section>
+    <section class="log"><div class="sech"><h2>¿Te has tomado un café?</h2></div><button class="btn" onClick=${() => openDay(today())}><${Icon} n="plus" s=${20} />Apuntar un café</button><${Month} /></section>`;
 }

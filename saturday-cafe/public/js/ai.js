@@ -13,14 +13,14 @@ export async function aiRecipe(input) {
   const base = makeRecipe({ ...input, brews: brews() }); if (!state.ai) return { recipe: base };
   const { method: m, grinder: g, coffee: c } = input, esp = base.type === 'espresso';
   try {
-    const a = await backend.ask('recipe', { cafe: c?.id ? coffeeFacts(c) : null, metodo: { nombre: m.name, tipo: m.kind }, molino: grinderFacts(g), objetivo: GOALS[input.goal], fijado_por_la_persona: Object.keys(input.want || {}), equipo: recipeFacts(input.custom || {}), punto_de_partida: { ...recipeFacts(base), nota_molienda: base.grindNote }, gustos: tastes(m.kind), preparaciones_anteriores: history({ coffeeId: c?.id, method: m.id }, g) });
+    const a = await backend.ask('recipe', { cafe: c?.id ? coffeeFacts(c) : null, metodo: { nombre: m.name, tipo: m.kind }, molino: grinderFacts(g), objetivo: GOALS[input.goal], fijado_por_la_persona: Object.keys(input.want || {}), la_maquina_no_ajusta: Object.keys(input.off || {}).filter(k => input.off[k]).map(k => ({ pressure: 'presión', preinf: 'preinfusión' })[k]), equipo: recipeFacts(input.custom || {}), punto_de_partida: { ...recipeFacts(base), nota_molienda: base.grindNote }, gustos: tastes(m.kind), preparaciones_anteriores: history({ coffeeId: c?.id, method: m.id }, g) });
     const r = { ...base, source: 'ai' };
     r.temp = Math.round(clamp(num(a.temp) ?? base.temp, 78, 98));
     if (esp) { r.yield = Math.round(clamp(num(a.yield) ?? base.yield, r.dose, r.dose * 4.5) * 10) / 10; r.preinf = Math.round(clamp(num(a.preinf) ?? base.preinf, 0, 20)); r.prep = str(a.prep) || base.prep; } else r.water = Math.round(clamp(num(a.water) ?? base.water, r.dose * 10, r.dose * 20));
     r.time = Math.round(clamp(num(a.time) ?? base.time, base.time * .5, base.time * 1.8));
     if (g && num(a.grind) != null && !(esp && g.noEspresso) && (base.grind != null || history({ coffeeId: c?.id, method: m.id }, g).length)) { r.grind = snap(g, num(a.grind)); r.grindText = grindText(g, r.grind); r.grindNote = (str(a.grind_note, 240) || base.grindNote); r.grindBasis = base.grindBasis; }
-    const w0 = input.want || {}; if (w0.ratio) r[esp ? 'yield' : 'water'] = base[esp ? 'yield' : 'water']; for (const k of ['temp', 'time', 'preinf', 'grind']) if (w0[k] != null) r[k] = base[k]; if (w0.grind != null) Object.assign(r, { grindText: base.grindText, grindNote: base.grindNote, grindBasis: base.grindBasis }); if (esp) r.preinf = Math.min(r.preinf, r.time - 5);
-    r.steps = steps(a.steps, r) || buildSteps({ method: m, dose: r.dose, water: r.water, time: r.time, pours: m.pours, out: r.yield, preinf: r.preinf });
+    const w0 = input.want || {}; if (w0.ratio) r[esp ? 'yield' : 'water'] = base[esp ? 'yield' : 'water']; for (const k of ['temp', 'time', 'preinf', 'grind']) if (w0[k] != null) r[k] = base[k]; if (w0.grind != null) Object.assign(r, { grindText: base.grindText, grindNote: base.grindNote, grindBasis: base.grindBasis }); if (esp) r.preinf = input.off?.preinf ? null : Math.min(r.preinf, r.time - 5);
+    r.steps = !(esp && input.off?.preinf) && steps(a.steps, r) || buildSteps({ method: m, dose: r.dose, water: r.water, time: r.time, pours: m.pours, out: r.yield, preinf: r.preinf });
     const w = (a.why || []).filter(x => x?.reason).slice(0, 4).map(x => ({ param: str(x.param, 40), reason: str(x.reason) })); if (w.length) r.why = w; r.expect = str(a.expect) || base.expect;
     return { recipe: r };
   } catch (e) { return { recipe: base, error: aiError(e.code) }; }
@@ -41,6 +41,8 @@ export async function aiDiagnose({ recipe: r, brew, method: m }) {
   try {
     const best = versions.filter(v => v.rating).reduce((a, v) => !a || v.rating > a.rating ? v : a, null), c = get('coffee', r.coffeeId);
     const a = await backend.ask('diagnose', { cafe: c && coffeeFacts(c), metodo: { nombre: m.name, tipo: m.kind }, molino: grinderFacts(g), objetivo: GOALS[r.goal], receta_actual: recipeFacts(r), resultado: brewFacts(brew), versiones: versions.map(v => ({ version: v.recipe.version || 1, valoracion: v.rating, cambio: v.recipe.change, ...recipeFacts(v.recipe), steps: undefined })), mejor_version: best?.recipe.version ?? null, gustos: tastes(m.kind), otras_preparaciones: history(r, g), propuesta_por_reglas: { accion: local.summary, cambio: local.change } });
+    /* La temperatura es el último recurso: antes, molienda o tiempo */
+    if (a.param === 'temp' && local.change && local.change.param !== 'temp') return local;
     const base = a.base === 'best' && best ? best.recipe : r, raw = a.param === 'none' ? null : { param: a.param, value: a.value, dir: { finer: -1, coarser: 1 }[a.direction], text: a.prep_text }, change = raw && safeChange(raw, base, g, m);
     if (raw && !change || !str(a.summary) || !str(a.why)) return { ...local, error: 'La propuesta de la IA no era válida.' };
     if (raw && change.param !== 'prep' && change.value != null && num(a.value) != null && Math.abs(change.value - num(a.value)) > Math.max(.6, (g?.step || 0))) return { ...local, error: 'La IA proponía un cambio demasiado grande.' };

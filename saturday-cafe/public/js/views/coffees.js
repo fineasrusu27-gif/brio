@@ -6,6 +6,7 @@ import { PROCESSES, ORIGINS, VARIETIES, NOTES, PROFILES, ROASTS } from '../data.
 import { daysSince } from '../engine.js';
 import { scanBag, aiError } from '../ai.js';
 import { monthIds, holdMonth } from '../days.js';
+import { MonthCoffees } from './shelf.js';
 export const uniq = (k, f) => [...new Set(list(k).flatMap(d => d[f] || []))].sort((a, b) => String(a).localeCompare(b));
 const AGES = { fresh: ['Menos de 2 semanas', d => d < 14], mid: ['De 2 a 6 semanas', d => d >= 14 && d <= 42], old: ['Más de 6 semanas', d => d > 42] };
 let F = { q: '', tab: 'open', country: '', process: '', roaster: '', variety: '', age: '', sort: 'new' };
@@ -17,7 +18,7 @@ export function Coffees() {
     return html`<${G} t="Ordenar" k="sort" items=${[['new', 'Recientes'], ['roast', 'Fecha de tueste'], ['best', 'Mejor valorados'], ['name', 'Nombre']]} /><${G} t="País" k="country" items=${uniq('coffee', 'country')} /><${G} t="Proceso" k="process" items=${uniq('coffee', 'process')} /><${G} t="Tostador" k="roaster" items=${uniq('coffee', 'roaster')} /><${G} t="Variedad" k="variety" items=${uniq('coffee', 'varieties')} /><${G} t="Tueste" k="age" items=${Object.entries(AGES).map(([k, a]) => [k, a[0]])} /><button class="btn" onClick=${closeSheet}>Ver cafés</button><button class="txt" onClick=${() => up({ country: '', process: '', roaster: '', variety: '', age: '', sort: 'new' })}>Quitar filtros</button>`; });
   const cur = currentCoffee()?.id;
   return html`<${Head} noBack title="Mi colección"><button class="ib" aria-label="Registrar nuevo café" onClick=${() => go('coffeeedit')}><${Icon} n="plus" /></button><//>
-    ${!all.length ? html`<${Empty} art=${html`<${Art} m=${{ id: 'chemex' }} s=${130} />`} title="Tu primera bolsa" text="Registra el café que tienes abierto. Con el origen, el proceso y la fecha de tueste, las recetas salen mucho más afinadas." action="Registrar nuevo café" onAction=${() => go('coffeeedit')} />` : html`
+    <${MonthCoffees} />${!all.length ? html`<${Empty} art=${html`<${Art} m=${{ id: 'chemex' }} s=${130} />`} title="Tu primera bolsa" text="Registra el café que tienes abierto. Con el origen, el proceso y la fecha de tueste, las recetas salen mucho más afinadas." action="Registrar nuevo café" onAction=${() => go('coffeeedit')} />` : html`
     <div class="search"><${Icon} n="search" s=${18} /><input id="coffee-q" type="search" placeholder="Nombre, origen, variedad o nota" aria-label="Buscar cafés" value=${f.q} onInput=${e => set({ q: e.target.value })} /><button class="ib" aria-label=${`Filtros${n ? `, ${n} activos` : ''}`} onClick=${filters}><${Icon} n="filter" /></button></div>
     ${n > 0 && html`<div class="chips">${['country', 'process', 'roaster', 'variety', 'age'].filter(k => f[k]).map(k => html`<button aria-pressed="true" aria-label="Quitar filtro" onClick=${() => set({ [k]: '' })}>${k === 'age' ? AGES[f.age][0] : f[k]}<${Icon} n="close" s=${12} /></button>`)}</div>`}
     <${Tabs} label="Estado" value=${f.tab} onChange=${tab => set({ tab })} items=${[['open', 'En uso'], ['done', 'Terminados'], ['all', 'Todos']]} />

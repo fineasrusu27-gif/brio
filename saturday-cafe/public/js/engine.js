@@ -75,7 +75,7 @@ export function learn(brews, kind) {
 }
 
 /* ---------- Receta ---------- */
-export function makeRecipe({ coffee: c = {}, method: m, grinder, goal = 'balance', dose, want = {}, brews = [], drink = 'Espresso', filter, custom = {} }) {
+export function makeRecipe({ coffee: c = {}, method: m, grinder, goal = 'balance', dose, want = {}, brews = [], drink = 'Espresso', filter, custom = {}, off = {} }) {
   const why = [], esp = m.kind === 'espresso', proc = (c.process || '').toLowerCase(), roast = (c.roast || '').toLowerCase(), age = daysSince(c.roastDate), alt = parseInt(String(c.altitude || '').replace(/[.\s]/g, ''), 10) || 0;
   let temp = m.temp, ratio = m.ratio, time = m.time, shift = 0, bloom = 45, pours = m.pours;
   dose = num(dose) || m.dose;
@@ -103,7 +103,7 @@ export function makeRecipe({ coffee: c = {}, method: m, grinder, goal = 'balance
   if (want.time) time = want.time;
   const gr = grindFor({ grinder, method: m, shift, brews, coffeeId: c.id });
   const o = { type: esp ? 'espresso' : 'filter', method: m.id, coffeeId: c.id || null, grinderId: grinder?.id || null, grind: gr.value, grindBasis: gr.basis, grindNote: gr.note, grindText: gr.text, dose, temp, time, goal, filter: filter || m.filters[0], source: 'engine' };
-  if (esp) Object.assign(o, { yield: r1(dose * ratio), pressure: want.pressure ?? 9, preinf: Math.min(want.preinf ?? (light ? 8 : 5), time - 5), drink, prep: 'Distribuye con WDT, nivela y prensa recto con presión constante.' });
+  if (esp) Object.assign(o, { yield: r1(dose * ratio), pressure: off.pressure ? null : want.pressure ?? 9, preinf: off.preinf ? null : Math.min(want.preinf ?? (light ? 8 : 5), time - 5), drink, prep: 'Distribuye con WDT, nivela y prensa recto con presión constante.' });
   else o.water = want.ratio ? Math.round(dose * ratio) : r5(dose * ratio);
   if (want.grind != null) Object.assign(o, { grind: want.grind, grindText: grindText(grinder, want.grind), grindBasis: 'yours', grindNote: 'Ajuste elegido por ti.' });
   Object.assign(o, custom);
@@ -172,10 +172,11 @@ export function diagnose({ recipe, brew, grinder: g, method: m, versions = [] })
     calmer: esp ? { ch: { param: 'prep', text: 'Deshaz los grumos con WDT hasta el fondo, nivela y prensa recto. Añade un papel inferior si lo tienes.' }, say: 'Cuida la preparación del puck', why: 'Ácido y amargo a la vez suele ser canalización: el agua se cuela por un punto, que se quema, y deja el resto sin extraer.' }
       : { ch: { param: 'pours', dir: -1, value: pourCount(base) - 1 }, say: 'Haz un vertido menos', why: 'Cada vertido remueve la cama y arrastra finos que obstruyen el filtro. Con menos agitación la extracción es más uniforme y la taza, más limpia.' },
   };
-  const imm = m.kind === 'immersion' || m.kind === 'press'; let order, cause;
+  A.pulses = { ch: { param: 'pours', dir: 1, value: pourCount(base) + 1 }, say: 'Haz un vertido más', why: 'Repartir el agua alarga el contacto y saca más dulzor.' };
+  const secs = brew.time || recipe.time, imm = m.kind === 'immersion' || m.kind === 'press'; let order, cause;
   if (under && over) { cause = 'Hay señales de falta y de exceso de extracción a la vez. Suele ser una extracción desigual.'; order = ['calmer', 'coarser', 'cooler']; }
-  else if (under) { cause = has('fast') ? 'El agua ha pasado demasiado deprisa y el café se ha quedado corto de extracción.' : 'La acidez sale primero y el dulzor después. La extracción se ha quedado corta.'; order = espOk ? ['longer', 'hotter', 'finer'] : imm ? ['finer', 'longer', 'hotter'] : ['finer', 'hotter', ...(esp ? ['longer'] : [])]; }
-  else if (over) { cause = has('slow') ? 'El agua ha tardado demasiado y ha arrastrado compuestos amargos.' : 'Se ha extraído de más: aparecen los compuestos amargos y secantes del final.'; order = has('dry') && !has('bitter', 'slow') && m.kind === 'pour' ? ['calmer', 'coarser', 'cooler'] : espOk ? ['shorter', 'cooler', 'coarser'] : imm ? ['coarser', 'shorter', 'cooler'] : ['coarser', 'cooler', ...(esp ? ['shorter'] : ['calmer'])]; }
+  else if (under) { cause = has('fast') ? 'El agua ha pasado demasiado deprisa y el café se ha quedado corto de extracción.' : 'La acidez sale primero y el dulzor después. La extracción se ha quedado corta.'; order = espOk && secs > 30 ? ['longer', 'finer', 'hotter'] : esp || imm ? ['finer', 'longer', 'hotter'] : ['finer', 'pulses', 'hotter']; }
+  else if (over) { cause = has('slow') ? 'El agua ha tardado demasiado y ha arrastrado compuestos amargos.' : 'Se ha extraído de más: aparecen los compuestos amargos y secantes del final.'; order = has('dry') && !has('bitter', 'slow') && m.kind === 'pour' ? ['calmer', 'coarser', 'cooler'] : espOk && secs < 26 ? ['shorter', 'coarser', 'cooler'] : esp || imm ? ['coarser', 'shorter', 'cooler'] : ['coarser', 'calmer', 'cooler']; }
   else if (has('muddy')) { cause = 'Demasiados finos o demasiada agitación mezclan los sabores.'; order = ['coarser', 'calmer', 'lighter']; }
   else if (has('weak')) { cause = 'La extracción parece correcta, pero hay poca concentración.'; order = ['stronger', 'finer']; }
   else if (has('strong')) { cause = 'La extracción parece correcta, pero hay demasiada concentración.'; order = ['lighter', 'coarser']; }
@@ -188,22 +189,4 @@ export function diagnose({ recipe, brew, grinder: g, method: m, versions = [] })
   const v = versions.find(x => x.recipe.id === base.id)?.recipe.version || 1;
   return { summary: `${pick.say}.`, cause: worse ? `La versión anterior te gustó más, así que parto de ella (v${v}). ${cause}` : cause, why: pick.why, change, keep: `Mantén igual ${Object.entries({ grind: 'la molienda', temp: 'la temperatura', [esp ? 'yield' : 'water']: esp ? 'el rendimiento' : 'el agua', dose: 'la dosis' }).filter(([k]) => k !== change.param).map(x => x[1]).join(', ')}. Así sabrás qué ha hecho el cambio.`,
     expect: under && !over ? 'Más dulzor y una acidez mejor integrada.' : over && !under ? 'Un final más limpio, con menos amargor.' : has('weak') ? 'Más cuerpo e intensidad.' : has('strong') ? 'Una taza más ligera y abierta.' : 'Sabores más limpios y definidos.', baseId: base.id };
-}
-
-/* Entiende una receta escrita o dictada: «18 g, 36 g, 28 s, 93°», «15 gramos, ratio 1:16, 2:40, molienda 5» */
-export function readRecipe(text, esp) {
-  let s = ' ' + String(text || '').toLowerCase().replace(/(\d),(\d)/g, '$1.$2') + ' ', m; const o = {}, N = '(\\d+(?:\\.\\d+)?)';
-  const take = (re, f) => { m = new RegExp(re).exec(s); if (m && f(m) !== false) s = s.slice(0, m.index) + ' ; ' + s.slice(m.index + m[0].length); };
-  take(`pre-?infusi[oó]n\\D{0,6}?${N}\\s*(?:segundos|seg|s)?`, m => { o.preinf = +m[1]; }); take(`${N}\\s*(?:segundos|seg|s)?\\s*(?:de )?pre-?infusi[oó]n`, m => { o.preinf = +m[1]; });
-  take(`${N}\\s*(?:bares|bar)\\b`, m => { o.pressure = +m[1]; });
-  take(`(?:molienda|molino|clics?|clicks?|punto)\\D{0,6}?${N}`, m => { o.grind = +m[1]; }); take(`${N}\\s*(?:clics?|clicks?)`, m => { o.grind = +m[1]; });
-  take(`ratio\\s*(?:de )?(?:1\\s*(?:[:/]|a)\\s*)?${N}`, m => { o.ratio = +m[1]; });
-  take(`\\b1\\s*(?:[:/]|a)\\s*${N}(?!\\s*(?:min|m\\b))`, m => { const r = +m[1]; if (!(esp ? r >= 1 && r <= 5 : r >= 10 && r <= 20) || /^0/.test(m[1])) return false; o.ratio = r; });
-  take(`${N}\\s*(?:°|º|grados|c\\b)\\s*c?\\b`, m => { o.temp = +m[1]; }); take(`${N}\\s*(?:°|º)`, m => { o.temp = +m[1]; });
-  take('(\\d+)\\s*(?::|min(?:utos?)?\\b(?:\\s*y)?|m\\b)\\s*(\\d{1,2})?\\s*(?:segundos|seg|s\\b)?', m => { o.time = m[1] * 60 + +(m[2] || 0); }); take(`${N}\\s*(?:segundos|seg|s)\\b`, m => { o.time = +m[1]; });
-  take(`${N}\\s*(?:gramos|gr|g)?\\s*(?:de )?(?:agua|en (?:la )?taza)`, m => { o.out = +m[1]; }); take(`${N}\\s*(?:gramos|gr|g)?\\s*(?:de )?caf[eé]`, m => { o.dose = +m[1]; }); take(`${N}\\s*ml\\b`, m => { o.out = +m[1]; });
-  const left = [...s.matchAll(new RegExp(`${N}\\s*(?:gramos|gr|g)\\b`, 'g'))].map(x => +x[1]).sort((a, b) => a - b);
-  if (o.dose == null && left.length) o.dose = left.shift(); if (o.out == null && left.length) o.out = left.pop();
-  if (o.dose != null && (o.dose < 5 || o.dose > 80)) delete o.dose; if (o.temp != null && (o.temp < 60 || o.temp > 100)) delete o.temp;
-  if (o.out && o.dose) o.ratio = o.out / o.dose; return o;
 }

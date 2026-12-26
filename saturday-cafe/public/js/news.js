@@ -1,15 +1,12 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-26', NEWS = [
-  ['Borra recetas', 'En Mis recetas, toca Elegir, marca las que sobren y elimínalas de una vez.'],
-  ['Una curiosidad cada día', 'Nada más entrar, un dato de café de especialidad. Mañana habrá otro.'],
-  ['Tu mes en cafés', 'Un calendario pequeño con los días que has tomado café. Toca un día para apuntarlo.'],
-  ['Recetas más fáciles', 'Todo en una lista. O escribe «18 g, 36 g, 28 s» y se rellena sola.'],
-  ['Mancha de sabor', 'Al valorar una taza, arrastra el punto hacia ácido, amargo, aguado o intenso.'],
-  ['Cafeterías de viaje', 'Elige una ciudad, busca sus cafeterías y apunta lo que bebiste tocando opciones.'],
-  ['Más molinos Mahlkönig', 'Los de casa, X54, X64 SD, E64 WS y Vario Home, y los de cafetería.'],
-  ['Barista IA', 'Un botón para preguntarle lo que quieras sobre tus cafés.'],
+const V = '2026-12-26b', NEWS = [
+  ['Sirve tu taza', 'En Inicio, mantén pulsado el círculo. Cuanto más lo llenas, más café: al soltar se abre la receta.'],
+  ['Inicio más simple', 'Espresso, Filtro y Recetas, la curiosidad del día y tu calendario de cafés.'],
+  ['Consejos cortos', 'Un solo cambio, en una frase. Primero la molienda o el tiempo; la temperatura, al final.'],
+  ['Tu equipo', 'En Perfil, elige tu molino y tu máquina de espresso, y tu molino y tus cafeteras de filtro.'],
+  ['Presión y preinfusión', 'Apágalas si tu máquina no las tiene. La app lo recuerda.'],
 ];
 const seen = () => prefs().news === V || ls.get('sc.news') === V, mark = () => { ls.set('sc.news', V); if (prefs().news !== V) setPrefs({ news: V }); };
 export const openNews = () => sheet('Novedades', () => html`<ul class="news">${NEWS.map(([t, x]) => html`<li><b>${t}</b><span>${x}</span></li>`)}</ul>`);

@@ -72,7 +72,6 @@ export const NOTES = ['Melocotón', 'Albaricoque', 'Jazmín', 'Bergamota', 'Lim�
 export const PROFILES = ['Afrutado', 'Floral', 'Cítrico', 'Dulce', 'Achocolatado', 'Especiado', 'Fermentado', 'Limpio', 'Complejo'];
 export const ROASTS = ['Claro', 'Medio claro', 'Medio', 'Medio oscuro', 'Oscuro'];
 export const GOALS = { balance: 'Equilibrio', clarity: 'Claridad', sweet: 'Dulzor', body: 'Cuerpo' };
-export const DRINKS = ['Espresso', 'Ristretto', 'Lungo', 'Cortado', 'Flat white', 'Cappuccino', 'Latte', 'Americano'];
 export const SIPS = ['Espresso', 'Filtro', 'Cortado', 'Cappuccino', 'Flat white', 'Latte', 'Cold brew'];
 export const BASKETS = ['IMS / VST 18 g', 'IMS / VST 20 g', 'Precisión 15 g', 'De serie, doble', 'De serie, simple', 'Presurizada'];
 export const TAGS = { sour: 'Demasiado ácido', bitter: 'Demasiado amargo', dry: 'Demasiado astringente', weak: 'Aguado', strong: 'Demasiado intenso', flat: 'Poco dulce', muddy: 'Sin claridad de sabores', fast: 'Extracción demasiado rápida', slow: 'Extracción demasiado lenta', perfect: 'Perfecto', other: 'Otro' };

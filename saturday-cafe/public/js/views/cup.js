@@ -1,20 +1,24 @@
-import { html, useState, useEffect, useRef, clamp, go, back, join, dec, mmss, fdate, ftime, Icon, toast, ask } from '../lib.js';
+import { html, useState, useEffect, useRef, go, back, join, dec, mmss, fdate, ftime, Icon, toast, ask } from '../lib.js';
 import { state, get, patch, remove, save, grinder, family, setPrefs } from '../store.js';
 import { Head, Section, Facts, Fav, Rate, Chips, Empty, Slider, Num, Stars } from '../ui.js';
 import { method, ratioText, addToCollection, menu, recipeName } from '../shared.js';
 import { TAGS } from '../data.js';
 import { applyChange, grindText, PARAMS } from '../engine.js';
 import { aiDiagnose } from '../ai.js';
-import { Thinking, Versions } from './brew.js';
-/* Mancha de sabor: se arrastra el punto hacia lo que sobra y la mancha lo sigue */
-const AX = [['x', 'sour', 'bitter'], ['y', 'weak', 'strong']], near = v => Math.abs(v) < .34;
+import { Thinking } from './brew.js';
+/* Mapa de sabor: el punto se mueve en local y solo se guarda al soltar. Fuera del punto, el dedo sigue bajando la página. */
+const AX = [['x', 'sour', 'bitter'], ['y', 'weak', 'strong']], near = v => Math.abs(v) < .34, R = 80;
 function Flavor({ b, set }) {
-  const svg = useRef(), m = b.flavor || { x: 0, y: 0 }, d = Math.hypot(m.x, m.y), at = Math.atan2(m.y, m.x), P = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 2 * Math.PI, c = Math.cos(a - at), r = 72 + d * (30 * Math.max(0, c) ** 2 - 12 * Math.max(0, -c)) + 6 * Math.sin(a * 3 + 1); return [Math.cos(a) * r, Math.sin(a) * r]; }), mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2].map(v => v.toFixed(1)).join(' ');
-  const path = `M${mid(P[15], P[0])}` + P.map((p, i) => `Q${p.map(v => v.toFixed(1)).join(' ')} ${mid(p, P[(i + 1) % 16])}`).join('') + 'Z';
-  const put = (x, y) => { const k = Math.max(1, Math.hypot(x, y)), f = { x: +(x / k).toFixed(2), y: +(y / k).toFixed(2) }, t = (b.tags || []).filter(v => !['sour', 'bitter', 'weak', 'strong', 'perfect'].includes(v)); AX.forEach(([a, lo, hi]) => { if (!near(f[a])) t.push(f[a] < 0 ? lo : hi); }); set({ flavor: f, tags: t }); };
-  const from = e => { const r = svg.current.getBoundingClientRect(); put((e.clientX - r.left - r.width / 2) / (r.width * .218), (e.clientY - r.top - r.height * .483) / (r.height * .248)); };
-  const say = join(near(m.x) ? '' : m.x < 0 ? 'Ácido' : 'Amargo', near(m.y) ? '' : m.y < 0 ? 'Aguado' : 'Intenso') || (b.flavor ? 'Equilibrado' : 'Mueve el punto');
-  return html`<div class="flavor"><svg ref=${svg} viewBox="-165 -140 330 290" role="slider" tabindex="0" aria-label="Mapa de sabor" aria-valuenow=${Math.round(d * 100)} aria-valuetext=${say} onPointerDown=${e => { e.currentTarget.setPointerCapture(e.pointerId); from(e); }} onPointerMove=${e => e.buttons && from(e)} onKeyDown=${e => { const k = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.2], ArrowDown: [0, .2] }[e.key]; if (k) { e.preventDefault(); put(m.x + k[0], m.y + k[1]); } }}><defs><radialGradient id="fl"><stop stop-color="#111" /><stop offset="1" stop-color="#8f8f8f" /></radialGradient></defs><path d=${path} fill="url(#fl)" stroke="#fff" stroke-width="1.6" /><circle cx=${clamp(m.x, -1, 1) * 72} cy=${clamp(m.y, -1, 1) * 72} r="13" fill="#fff" /><g>${[['Aguado', 0, -124], ['Intenso', 0, 132], ['Ácido', -140, 5], ['Amargo', 134, 5]].map(([t, x, y]) => html`<text x=${x} y=${y} text-anchor="middle">${t}</text>`)}</g></svg><p>${say}</p></div>`;
+  const box = useRef(), grab = useRef(null), raf = useRef(0), [live, setLive] = useState(null), m = live || b.flavor || { x: 0, y: 0 }, d = Math.min(1, Math.hypot(m.x, m.y));
+  const fit = (x, y) => { const k = Math.max(1, Math.hypot(x, y)); return { x: +(x / k).toFixed(2), y: +(y / k).toFixed(2) }; };
+  const keep = f => { const t = (b.tags || []).filter(v => !['sour', 'bitter', 'weak', 'strong', 'perfect'].includes(v)); AX.forEach(([a, lo, hi]) => { if (!near(f[a])) t.push(f[a] < 0 ? lo : hi); }); set({ flavor: f, tags: t }); setLive(null); };
+  const at = e => { const r = box.current.getBoundingClientRect(), g = grab.current || { x: 0, y: 0 }; return fit((e.clientX - g.x - r.left - r.width / 2) / R, (e.clientY - g.y - r.top - r.height / 2) / R); };
+  const down = e => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); const r = box.current.getBoundingClientRect(); grab.current = { x: e.clientX - r.left - r.width / 2 - m.x * R, y: e.clientY - r.top - r.height / 2 - m.y * R, f: m }; setLive(m); };
+  const move = e => { if (!grab.current) return; const f = grab.current.f = at(e); cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => grab.current && setLive(f)); };
+  const up = () => { if (!grab.current) return; const f = grab.current.f; grab.current = null; cancelAnimationFrame(raf.current); keep(f); navigator.vibrate?.(6); };
+  const say = join(near(m.x) ? '' : m.x < 0 ? 'Ácido' : 'Amargo', near(m.y) ? '' : m.y < 0 ? 'Aguado' : 'Intenso') || (b.flavor || live ? 'Equilibrado' : 'Mueve el punto');
+  return html`<div class="flavor"><div class="fmap" ref=${box} onClick=${e => e.target === e.currentTarget && keep(at(e))}>${[['Aguado', 't'], ['Intenso', 'b'], ['Ácido', 'l'], ['Amargo', 'r']].map(([t, c]) => html`<span class=${c}>${t}</span>`)}
+    <button type="button" class=${'fdot' + (live ? ' on' : '')} role="slider" aria-label="Mapa de sabor" aria-valuenow=${Math.round(d * 100)} aria-valuetext=${say} style=${`transform:translate3d(${m.x * R}px,${m.y * R}px,0)`} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up} onKeyDown=${e => { const k = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.2], ArrowDown: [0, .2] }[e.key]; if (k) { e.preventDefault(); keep(fit(m.x + k[0], m.y + k[1])); } }}><i /></button></div><p>${say}</p></div>`;
 }
 /* Una preparación: valoración, sensaciones y todos sus datos */
 export function Cup({ id }) {
@@ -45,13 +49,10 @@ export function Optimize({ id }) {
   if (!d) return html`<${Thinking} text=${state.ai ? 'El barista está analizando tu taza…' : 'Analizando tu taza…'} />`;
   const base0 = get('recipe', d.baseId) || r0, base = base0.id === r.id ? r : base0, g = grinder(base.grinderId), F = family(r0.rootId || r0.id), next = d.change && applyChange(base, { ...d.change, why: d.why }, { method: m, grinder: g, version: Math.max(...F.map(v => v.version || 1)) + 1 });
   const accept = to => { const n = save('recipe', { ...next, why: [{ param: PARAMS[d.change.param], reason: d.why }], expect: d.expect, source: d.source }); patch('brew', id, { advice: d.summary }); toast(`Versión ${n.version} guardada. La original sigue ahí.`); go(to, n.id, true); };
-  return html`<${Head} up=${['cup', id]} title=${d.summary} sub=${d.cause} />
-    ${next && html`<div class="change"><small>${PARAMS[d.change.param]}</small><p>${next.change.from && d.change.param !== 'prep' && html`<s>${next.change.from}</s>`}<span>${next.change.to}</span></p></div>`}
-    <div class="cols"><div>
-    ${d.why && html`<${Section} title="Por qué"><p>${d.why}</p><//>`}
-    ${d.keep && html`<${Section} title="Lo que no cambia"><p class="dim">${d.keep}</p><//>`}
-    ${d.expect && html`<${Section} title="Qué deberías notar"><p class="dim">${d.expect}</p><//>`}
-    <p class="hint" style="margin-top:22px">${d.source === 'ai' ? 'Análisis del AI Barista con los datos de tu ficha y tu historial.' : (d.error ? d.error + ' ' : '') + 'Análisis de la app con reglas de extracción, sin IA.'}</p>
-    </div><div><${Versions} r=${r0} /></div></div>
-    <div class="stack gap act">${next ? html`<button class="btn" onClick=${() => accept('timer')}>PREPARAR LA VERSIÓN ${next.version}</button><button class="btn line" onClick=${() => accept('recipe')}>Guardar para otro día</button>` : d.unsure ? html`<button class="btn" onClick=${() => back('cup', id)}>AÑADIR DETALLES</button>` : html`<button class="btn" onClick=${() => { if (!base0.fav) patch('recipe', base0.id, { fav: true }); toast('Receta en favoritos'); go('recipe', base0.id, true); }}>GUARDAR COMO FAVORITA</button><button class="btn line" onClick=${() => go('timer', base0.id, true)}>Repetirla</button>`}${d.error && html`<button class="txt center" onClick=${run}>Volver a preguntar a la IA</button>`}</div>`;
+  const WHAT = { grind: 'la molienda', temp: 'la temperatura', water: 'el agua', yield: 'lo que cae en taza', dose: 'la dosis', time: 'el tiempo', pours: 'los vertidos' }[d.change?.param];
+  return html`<${Head} up=${['cup', id]} title=${next && WHAT ? `Yo cambiaría ${WHAT}` : d.summary} />
+    ${next && html`<div class="change"><p>${next.change.from && d.change.param !== 'prep' && html`<s>${next.change.from}</s><${Icon} n="next" s=${26} />`}<span>${next.change.to}</span></p>${WHAT && html`<small>${d.summary}</small>`}</div>`}${!next && html`<p class="dim">${d.why}</p>`}
+    <div class="stack gap act">${next ? html`<button class="btn" onClick=${() => accept('timer')}>PROBAR EL CAMBIO</button><button class="btn line" onClick=${() => accept('recipe')}>Guardar para otro día</button>` : d.unsure ? html`<button class="btn" onClick=${() => back('cup', id)}>AÑADIR DETALLES</button>` : html`<button class="btn" onClick=${() => { if (!base0.fav) patch('recipe', base0.id, { fav: true }); toast('Receta en favoritos'); go('recipe', base0.id, true); }}>GUARDAR COMO FAVORITA</button><button class="btn line" onClick=${() => go('timer', base0.id, true)}>Repetirla</button>`}</div>
+    ${next && html`<details class="more"><summary>¿Por qué?<${Icon} n="down" s=${18} /></summary><p class="dim">${d.why} ${d.expect}</p><p class="hint">${d.source === 'ai' ? 'Lo propone el Barista IA.' : 'Lo proponen las reglas de la app, sin IA.'}</p></details>`}
+    ${d.error && html`<p class="hint">${d.error}</p><button class="txt" onClick=${run}>Volver a preguntar a la IA</button>`}`;
 }
