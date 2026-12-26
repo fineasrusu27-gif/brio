@@ -27,7 +27,7 @@ Sé muy breve. summary: la acción en 6 palabras o menos. cause, why, keep y exp
 };
 export function prompt(kind, data) {
   const user = kind === 'scan' ? 'Esta es la foto del paquete.' : `<datos>\n${JSON.stringify(data, null, 1).replaceAll('<', '\\u003c')}\n</datos>`;
-  return { system: ROLE + '\n\n' + TASK[kind], user, schema: SCHEMAS[kind] };
+  return { system: ROLE + '\n\n' + TASK[kind] + (data?.idioma === 'en' ? '\n\nLa persona usa la app en inglés: escribe todos los textos de la respuesta en inglés británico, natural y sencillo.' : ''), user, schema: SCHEMAS[kind] };
 }
 const pick = (o, ks) => Object.fromEntries(ks.filter(k => o?.[k] != null && o[k] !== '' && !(Array.isArray(o[k]) && !o[k].length)).map(k => [k, o[k]]));
 export const coffeeFacts = c => pick(c, ['name', 'roaster', 'country', 'region', 'farm', 'varieties', 'altitude', 'process', 'roast', 'roastDate', 'notes', 'profile', 'acidity', 'sweetness', 'body', 'intensity', 'water', 'waterTds']);

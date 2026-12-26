@@ -4,7 +4,8 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const r5 = v => Math.round(v / 5) * 5, r1 = v => Math.round(v * 10) / 10;
 export const num = v => { const n = typeof v === 'string' ? parseFloat(v.replace(',', '.')) : v; return Number.isFinite(n) ? n : null; };
 export const mmss = s => { s = Math.max(0, Math.round(s || 0)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-export const dec = (v, d = 1) => v == null || v === '' || !Number.isFinite(+v) ? '' : (+(+v).toFixed(d)).toString().replace('.', ',');
+let comma = ','; export const setComma = c => { comma = c; };
+export const dec = (v, d = 1) => v == null || v === '' || !Number.isFinite(+v) ? '' : (+(+v).toFixed(d)).toString().replace('.', comma);
 export const daysSince = (d, now = Date.now()) => { if (!/^\d{4}-\d\d-\d\d/.test(d || '')) return null; const [y, m, a] = d.slice(0, 10).split('-').map(Number); return Math.floor((now - new Date(y, m - 1, a)) / 864e5); };
 export const ratioOf = r => { const w = r.type === 'espresso' ? r.yield : r.water; return r.dose && w ? w / r.dose : null; };
 

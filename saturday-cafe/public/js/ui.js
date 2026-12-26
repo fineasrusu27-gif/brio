@@ -1,7 +1,9 @@
 import { html, useState, useEffect, useRef, useMemo, useCallback, Icon, back, go, dec, mmss, num, norm, toast, sheet, closeSheet, onOverlay, overlay, clearToast, shrink, clamp } from './lib.js';
 import { grindText } from './engine.js';
 import { backend, photoUrl, patch } from './store.js';
+import { BOX, SHAPE } from './logo.js';
 export { Art, Stain } from './art.js';
+export const Cups = () => html`<svg class="cups" viewBox=${BOX} aria-hidden="true"><path d=${SHAPE} fill="currentColor" fill-rule="evenodd" /></svg>`;
 
 export const Wordmark = ({ line }) => html`<p class=${'wm' + (line ? ' line' : '')} aria-label="Saturday Cafe">SATURDAY <span>CAFE</span></p>`;
 export const Head = ({ title, up = ['home'], children, sub, noBack }) => html`<header class="head"><div class="bar">${noBack ? html`<${Wordmark} line />` : html`<button class="ib" aria-label="Volver" onClick=${() => back(...up)}><${Icon} n="back" /></button><${Wordmark} line />`}<div class="acts">${children}</div></div>${title && html`<h1>${title}</h1>`}${sub && html`<p class="sub">${sub}</p>`}</header>`;

@@ -1,12 +1,11 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-26b', NEWS = [
-  ['Sirve tu taza', 'En Inicio, mantén pulsado el círculo. Cuanto más lo llenas, más café: al soltar se abre la receta.'],
-  ['Inicio más simple', 'Espresso, Filtro y Recetas, la curiosidad del día y tu calendario de cafés.'],
-  ['Consejos cortos', 'Un solo cambio, en una frase. Primero la molienda o el tiempo; la temperatura, al final.'],
-  ['Tu equipo', 'En Perfil, elige tu molino y tu máquina de espresso, y tu molino y tus cafeteras de filtro.'],
-  ['Presión y preinfusión', 'Apágalas si tu máquina no las tiene. La app lo recuerda.'],
+const V = '2026-12-26c', NEWS = [
+  ['Tarjeta de sellos', 'Un sello por cada pop-up. Lo consigues con una foto del evento.'],
+  ['El juego de la semana', 'Abajo del todo, en Inicio. Cambia cada sábado y no lleva puntos.'],
+  ['Recipes', 'Tus recetas tienen su propio apartado en el menú.'],
+  ['English', 'La app también en inglés. Se cambia en Profile, en Ajustes.'],
 ];
 const seen = () => prefs().news === V || ls.get('sc.news') === V, mark = () => { ls.set('sc.news', V); if (prefs().news !== V) setPrefs({ news: V }); };
 export const openNews = () => sheet('Novedades', () => html`<ul class="news">${NEWS.map(([t, x]) => html`<li><b>${t}</b><span>${x}</span></li>`)}</ul>`);

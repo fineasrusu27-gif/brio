@@ -10,7 +10,7 @@ const Y = { S: [[265, 270, .5], [704, 706, .5]], A: [[0, 580, .74], [750, 1000, 
 const grow = (v, zones, d) => { let r = v; for (const [a, b, w] of zones || []) r += d * w * Math.min(1, Math.max(0, (v - a) / (b - a))); return r; };
 /* Una letra: x, y en px, q = altura natural, dx y dy = lo que crece y b = grosor añadido por el borde, en milésimas */
 const letter = (c, x, y, q, dx, dy, b) => G[c][1].map(k => { let s = ''; for (let i = 0; i < k.length; i += 2) s += (i ? 'L' : 'M') + (x + (b / 2 + k[i] * (G[c][0] + dx - b) / G[c][0]) * q / 1000).toFixed(1) + ' ' + (y + (b / 2 + k[i + 1] * (1 - b / 1000) + grow(k[i + 1], Y[c], dy) - k[i + 1]) * q / 1000).toFixed(1); return s + 'Z'; }).join('');
-const TOP = 'SATURDAY', LOW = 'CAFE', GAP = 92, wide = w => [...w].reduce((n, c) => n + G[c][0], 0), FULL = wide(TOP) + GAP * 7, SPACE = 430, LINE = FULL + SPACE + wide(LOW) + GAP * 3;
+const TOP = 'SATURDAY', LOW = 'CAFE', GAP = 26, wide = w => [...w].reduce((n, c) => n + G[c][0], 0), FULL = wide(TOP) + GAP * 7, SPACE = 250, LINE = FULL + SPACE + wide(LOW) + GAP * 3;
 const clamp = v => Math.min(1, Math.max(0, v)), soft = v => { v = clamp(v); return v < .5 ? 16 * v ** 5 : 1 - (2 - 2 * v) ** 5 / 2; }, land = v => 1 - (1 - clamp(v)) ** 4;
 /* Todo el dibujo en el instante t (ms) */
 const frame = (t, W, H) => {

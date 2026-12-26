@@ -1,0 +1,1077 @@
+// Inglés: «texto en español|texto en inglés». Las frases con datos dentro van en `rules`.
+const T = `
+de|of
+Español|Español
+Cafés to Buy|Coffees to Buy
+Pink Bourbon El Paraíso|Pink Bourbon El Paraíso
+Espresso|Espresso
+Cortado|Cortado
+Cappuccino|Cappuccino
+Flat white|Flat white
+Latte|Latte
+Cold brew|Cold brew
+Natural|Natural
+Honey|Honey
+Experimental|Experimental
+Chocolate|Chocolate
+Mango|Mango
+Café turco|Turkish coffee
+Volver|Back
+Cerrar|Close
+Cancelar|Cancel
+Elegir|Choose
+Eliminar|Delete
+Editar|Edit
+Listo|Done
+LISTO|DONE
+GUARDAR|SAVE
+Buscar|Search
+Añadir|Add
+Ver|View
+Ver más|Show more
+Ver todos|See all
+Ver todas|See all
+Otro|Other
+Otra|Other
+Ninguno|None
+Nombre|Name
+Fecha|Date
+Peso|Weight
+Precio|Price
+Datos|Details
+Todas|All
+Todos|All
+Favoritas|Favourites
+Favorito|Favourite
+Favoritos|Favourites
+Deshacer|Undo
+Reintentar|Try again
+Eliminado|Deleted
+Quitar|Remove
+Más opciones|More options
+Quitado de favoritos|Removed from favourites
+Guardado en favoritos|Saved to favourites
+Escríbelo|Type it
+Escribe y pulsa Intro|Type and press Enter
+Sin indicar|Not set
+necesario|required
+Añadir foto|Add photo
+Quitar foto|Remove photo
+Foto guardada|Saved photo
+Guardando…|Saving…
+Valoración con decimales|Rating with decimals
+Valoración|Rating
+Falta un dato necesario|Something required is missing
+Nada por aquí.|Nothing here.
+No se ha podido guardar la foto. Prueba con otra o revisa la conexión.|The photo couldn’t be saved. Try another one or check your connection.
+Secciones|Sections
+Sin conexión. Los cambios se guardan aquí y se subirán después.|You’re offline. Changes are kept here and will upload later.
+No se han podido guardar los últimos cambios. Se reintentará.|Your latest changes couldn’t be saved. We’ll try again.
+No se puede abrir tu biblioteca|Your library can’t be opened
+Tu biblioteca está llena.|Your library is full.
+Ese texto es demasiado largo para guardarse.|That text is too long to save.
+Abre esta página con tu sesión de Claude iniciada para ver tu biblioteca.|Open this page while signed in to Claude to see your library.
+No se puede llegar a tus datos ahora mismo. Se sigue intentando.|Your data can’t be reached right now. Still trying.
+Se ha perdido la conexión con tus datos. Vuelve a abrir la página.|The connection to your data was lost. Open the page again.
+No se ha podido guardar el último cambio.|The last change couldn’t be saved.
+Ya hay una cuenta con ese correo. Inicia sesión.|There’s already an account with that email. Log in.
+El correo o la contraseña no coinciden.|The email or password doesn’t match.
+El código no corresponde a ese correo.|That code doesn’t match that email.
+Revisa el correo: no parece válido.|Check the email: it doesn’t look valid.
+Demasiados intentos. Espera un rato y vuelve a probar.|Too many attempts. Wait a while and try again.
+No hay conexión con el servidor.|Can’t reach the server.
+Iniciar sesión|Log in
+Entrar|Log in
+Crear cuenta|Create account
+CREAR CUENTA|CREATE ACCOUNT
+Recuperar acceso|Recover access
+Cambiar contraseña|Change password
+Guarda este código|Save this code
+Es la única forma de recuperar tu cuenta si olvidas la contraseña. No se vuelve a mostrar.|It’s the only way back into your account if you forget your password. It won’t be shown again.
+Código copiado|Code copied
+Selecciona el código y cópialo|Select the code and copy it
+Copiar código|Copy code
+Ya lo he guardado|I’ve saved it
+La contraseña necesita al menos 8 caracteres.|The password needs at least 8 characters.
+Algo ha fallado. Vuelve a intentarlo.|Something went wrong. Try again.
+Ya tengo cuenta|I have an account
+Correo|Email
+Código de recuperación|Recovery code
+Contraseña|Password
+Contraseña nueva|New password
+Un momento…|One moment…
+Olvidé la contraseña|I forgot my password
+Hola, ¿qué te preparas hoy?|Hi, what are you brewing today?
+¿Qué te preparas?|What are you brewing?
+Curiosidad del día|Coffee fact of the day
+¿Te has tomado un café?|Had a coffee?
+Apuntar un café|Log a coffee
+Filtro|Filter
+Sellos|Stamps
+Un sello por cada pop-up a la que vengas.|One stamp for every pop-up you come to.
+Añadir mi sello|Add my stamp
+Tu sello|Your stamp
+Haz o elige una foto de la pop-up.|Take or choose a photo of the pop-up.
+¿Qué día fue?|What day was it?
+PONER MI SELLO|STAMP MY CARD
+Revisa la fecha|Check the date
+Ya tienes el sello de ese día|You already have that day’s stamp
+Sello puesto. See you on Saturday|Stamped. See you on Saturday
+Foto de la pop-up|Photo of the pop-up
+Quitar este sello|Remove this stamp
+Tienes una sorpresa|You’ve got a surprise
+Enséñanos esta tarjeta en la próxima pop-up.|Show us this card at the next pop-up.
+Ya me la han dado|I’ve already got it
+¿Ya tienes tu sorpresa?|Got your surprise?
+Se guarda esta tarjeta y empieza otra nueva.|This card is kept and a new one starts.
+Sí, empezar otra|Yes, start another
+El juego de la semana|Game of the week
+Cada sábado, un juego nuevo.|A new game every Saturday.
+Dibuja en tu café|Draw on your coffee
+Taza de café para dibujar|Coffee cup to draw on
+Despacio sale gordo. Rápido, fino.|Slow pours thick. Fast pours thin.
+Otra taza|Another cup
+Dibujo guardado|Drawing saved
+Moja todo el café|Wet all the coffee
+Cama de café para mojar|Coffee bed to wet
+Bloom perfecto. Ni un grano seco.|Perfect bloom. Not one dry grain.
+Vierte con el dedo, en círculos, hasta mojar todos los granos.|Pour with your finger, in circles, until every grain is wet.
+Otro café|Another coffee
+Encuentra la pareja|Find the pair
+Carta tapada|Face-down card
+Todas emparejadas.|All matched.
+Encuentra las cafeteras iguales.|Find the matching brewers.
+Repartir otra vez|Deal again
+Ordena las letras|Unscramble the word
+La variedad más famosa de Panamá.|Panama’s most famous variety.
+Una cafetera de cristal inventada por un químico.|A glass brewer invented by a chemist.
+Quien está al otro lado de la barra.|The person on the other side of the bar.
+El primer vertido, cuando el café burbujea.|The first pour, when the coffee bubbles.
+Corto, intenso y a nueve bares.|Short, intense and at nine bars.
+Una variedad con nombre de isla.|A variety named after an island.
+Un cono de cerámica lleno de pliegues.|A ceramic cone full of folds.
+Un espresso con un poco de leche.|An espresso with a little milk.
+La especie con más cafeína.|The species with the most caffeine.
+La capa dorada del espresso.|The golden layer on an espresso.
+Un Bourbon que se quedó bajito.|A Bourbon that stayed short.
+Horas en agua fría.|Hours in cold water.
+Una región cafetera de Colombia.|A coffee region in Colombia.
+Mucha leche y a veces un dibujo.|Lots of milk and sometimes a drawing.
+Tu palabra|Your word
+Esa es.|That’s it.
+Casi. Toca una letra para quitarla.|Almost. Tap a letter to remove it.
+Toca las letras en orden.|Tap the letters in order.
+Otra palabra|Another word
+Novedades|What’s new
+Cerrar novedades|Close what’s new
+Mira qué hay nuevo en la app|See what’s new in the app
+Tarjeta de sellos|Stamp card
+Un sello por cada pop-up. Lo consigues con una foto del evento.|One stamp per pop-up. You get it with a photo of the event.
+Abajo del todo, en Inicio. Cambia cada sábado y no lleva puntos.|Right at the bottom of Home. It changes every Saturday and has no points.
+Tus recetas tienen su propio apartado en el menú.|Your recipes have their own place in the menu.
+La app también en inglés. Se cambia en Profile, en Ajustes.|The app is now in English too. Change it in Profile, under Settings.
+En casa|At home
+Fuera|Out
+Preparado|Brewed
+Café|Coffee
+Día sin café.|A day without coffee.
+Nada apuntado.|Nothing logged.
+Me tomé uno en casa|I had one at home
+Me tomé uno fuera|I had one out
+Quitar la marca|Remove the mark
+Ese día no tomé|I didn’t have any
+¿Qué fue?|What was it?
+APUNTAR|LOG IT
+Mes anterior|Previous month
+Mes siguiente|Next month
+Toca un día para apuntarlo.|Tap a day to log it.
+¿De dónde es?|Where is it from?
+Proceso|Process
+Tueste|Roast
+Nombre, si quieres|Name, if you like
+Mi café|My coffee
+GUARDAR CAFÉ|SAVE COFFEE
+Rellenar la ficha completa|Fill in all the details
+Añadir un café|Add a coffee
+Añadir otro café|Add another coffee
+Café añadido a este mes|Coffee added to this month
+Preparar con este café|Brew with this coffee
+Es el que estoy usando|It’s the one I’m using
+En el molino|In the grinder
+Ver su ficha|See its details
+Quitar de este mes|Remove from this month
+Mis cafés de este mes|My coffees this month
+¿Qué café tienes este mes?|Which coffees do you have this month?
+Añadir café|Add coffee
+Tocando opciones|Just by tapping
+Mi colección|My collection
+Registrar nuevo café|Add a new coffee
+Tu primera bolsa|Your first bag
+Registra el café que tienes abierto. Con el origen, el proceso y la fecha de tueste, las recetas salen mucho más afinadas.|Add the coffee you have open. With its origin, process and roast date, recipes turn out much sharper.
+Nombre, origen, variedad o nota|Name, origin, variety or note
+Buscar cafés|Search coffees
+Filtros|Filters
+Quitar filtro|Remove filter
+Quitar filtros|Clear filters
+Filtrar y ordenar|Filter and sort
+Ordenar|Sort
+Recientes|Recent
+Fecha de tueste|Roast date
+Mejor valorados|Best rated
+Menos de 2 semanas|Under 2 weeks
+De 2 a 6 semanas|2 to 6 weeks
+Más de 6 semanas|Over 6 weeks
+País|Country
+Tostador|Roaster
+Variedad|Variety
+Variedades|Varieties
+Ver cafés|See coffees
+Estado|Status
+En uso|In use
+Terminados|Finished
+Terminado|Finished
+Ningún café coincide con la búsqueda.|No coffee matches your search.
+Cuando acabes una bolsa, márcala como terminada en su ficha.|When you finish a bag, mark it as finished in its details.
+No tienes ningún café en uso.|You have no coffee in use.
+Este café ya no está|This coffee is gone
+Puede que lo hayas eliminado en otro dispositivo.|You may have deleted it on another device.
+Puede que la hayas eliminado en otro dispositivo.|You may have deleted it on another device.
+Acidez|Acidity
+Dulzor|Sweetness
+Cuerpo|Body
+Intensidad|Intensity
+Claridad|Clarity
+Eliminar café|Delete coffee
+Tus recetas y preparaciones se conservan.|Your recipes and brews are kept.
+Añadir a una colección|Add to a collection
+Usar como café actual|Use as current coffee
+Es tu café actual|It’s your current coffee
+Volver a ponerlo en uso|Put it back in use
+Marcar como terminado|Mark as finished
+días de tueste|days since roast
+tu media|your average
+preparación|brew
+preparaciones|brews
+quedan, aprox.|left, approx.
+PREPARAR|BREW
+En taza|In the cup
+Origen|Origin
+Región|Region
+Finca|Farm
+Productor|Producer
+Altitud|Altitude
+Sin datos. Añádelos desde el lápiz y las recetas serán más precisas.|No details yet. Add them with the pencil and recipes will be more precise.
+La bolsa|The bag
+Tostado|Roasted
+Comprado|Bought
+Abierto|Opened
+Molino|Grinder
+Método|Method
+Máquina|Machine
+Agua|Water
+Filtros y accesorios|Filters and accessories
+Tu mejor taza|Your best cup
+Recetas|Recipes
+Pulsa Preparar para crear la primera.|Tap Brew to create the first one.
+Preparaciones|Brews
+General|General
+Nombre del café|Coffee name
+País de origen|Country of origin
+Altitud (m s. n. m.)|Altitude (masl)
+Nivel de tueste|Roast level
+Compra|Purchase
+Apertura|Opening
+Notas de cata|Tasting notes
+Perfil de sabor|Flavour profile
+Fragancia|Fragrance
+Flores blancas, piel de limón|White flowers, lemon peel
+Sabores predominantes|Main flavours
+Equipo|Equipment
+Añade tu molino en Profile y aparecerá aquí.|Add your grinder in Profile and it will show up here.
+Máquina de espresso|Espresso machine
+Comentarios|Comments
+No he podido leer datos nuevos.|I couldn’t read anything new.
+Café registrado|Coffee added
+Nuevo café|New coffee
+Editar café|Edit coffee
+Solo el nombre es necesario. Lo demás puedes completarlo otro día.|Only the name is required. Fill in the rest another day.
+Los cambios se guardan solos.|Changes save themselves.
+Fotografía|Photo
+Fotografías|Photos
+Paquete|Bag
+Leyendo la etiqueta…|Reading the label…
+Rellenar con la foto|Fill in from the photo
+Lavado|Washed
+Anaeróbico|Anaerobic
+Co-fermentado|Co-fermented
+Maceración carbónica|Carbonic maceration
+Semilavado|Semi-washed
+Etiopía|Ethiopia
+Kenia|Kenya
+Brasil|Brazil
+Panamá|Panama
+México|Mexico
+Perú|Peru
+Ruanda|Rwanda
+R. D. del Congo|DR Congo
+Papúa Nueva Guinea|Papua New Guinea
+Tailandia|Thailand
+Estados Unidos (Hawái)|United States (Hawaii)
+Mezcla|Blend
+Melocotón|Peach
+Albaricoque|Apricot
+Jazmín|Jasmine
+Bergamota|Bergamot
+Limón|Lemon
+Naranja|Orange
+Mandarina|Mandarin
+Pomelo|Grapefruit
+Fresa|Strawberry
+Frambuesa|Raspberry
+Arándano|Blueberry
+Mora|Blackberry
+Cereza|Cherry
+Uva|Grape
+Manzana|Apple
+Pera|Pear
+Ciruela|Plum
+Piña|Pineapple
+Maracuyá|Passion fruit
+Lichi|Lychee
+Rosa|Rose
+Té negro|Black tea
+Miel|Honey
+Caramelo|Caramel
+Panela|Panela
+Vainilla|Vanilla
+Cacao|Cocoa
+Avellana|Hazelnut
+Almendra|Almond
+Canela|Cinnamon
+Vino tinto|Red wine
+Ron|Rum
+Afrutado|Fruity
+Floral|Floral
+Cítrico|Citrus
+Dulce|Sweet
+Achocolatado|Chocolatey
+Especiado|Spicy
+Fermentado|Fermented
+Limpio|Clean
+Complejo|Complex
+Claro|Light
+Medio claro|Medium light
+Medio|Medium
+Medio oscuro|Medium dark
+Oscuro|Dark
+Equilibrio|Balance
+Precisión 15 g|Precision 15 g
+De serie, doble|Stock, double
+De serie, simple|Stock, single
+Presurizada|Pressurised
+Demasiado ácido|Too sour
+Demasiado amargo|Too bitter
+Demasiado astringente|Too astringent
+Aguado|Watery
+Demasiado intenso|Too strong
+Poco dulce|Not sweet enough
+Sin claridad de sabores|Muddy flavours
+Extracción demasiado rápida|Ran too fast
+Extracción demasiado lenta|Ran too slow
+Perfecto|Perfect
+Método eliminado|Deleted method
+Papel cónico|Conical paper
+Papel cónico 01|Conical paper 01
+Papel cónico 02|Conical paper 02
+Papel ondulado (wave)|Wave paper
+Papel plano OREA|OREA flat paper
+Papel Chemex|Chemex paper
+Papel Wave 185|Wave 185 paper
+Papel Wave 155|Wave 155 paper
+Papel AeroPress|AeroPress paper
+Metálico|Metal
+Doble papel|Double paper
+Malla metálica|Metal mesh
+Sin filtro|No filter
+Papel inferior|Bottom paper
+Papel y puck screen|Paper and puck screen
+Tazas|Cups
+Café molido|Ground coffee
+dosis|dose
+café en taza|coffee in the cup
+agua|water
+Tiempo|Time
+Molienda|Grind
+Tu molino no llega|Your grinder can’t go that fine
+Añadir mi molino|Add my grinder
+Temperatura|Temperature
+Presión|Pressure
+Preinfusión|Pre-infusion
+segundos|seconds
+Volver a los valores recomendados|Back to the suggested values
+Más detalles|More details
+Qué buscas en la taza|What you want in the cup
+Objetivo|Goal
+Sin molino|No grinder
+Cesta|Basket
+Papel o pantalla|Paper or screen
+Que la haga la IA|Let AI make it
+Con IA|With AI
+El barista está preparando tu receta…|The barista is preparing your recipe…
+Calculando…|Working it out…
+Tipo|Type
+MARCA LAS QUE SOBREN|TICK THE ONES TO DELETE
+Elegida|Selected
+Sin elegir|Not selected
+No hay recetas aquí todavía.|No recipes here yet.
+Aún no hay recetas|No recipes yet
+Elige un café y un método. La receta queda guardada para repetirla cuando quieras.|Choose a coffee and a method. The recipe is saved so you can repeat it any time.
+Crear receta|Create recipe
+¿Eliminar esta receta?|Delete this recipe?
+Se eliminan con todas sus versiones.|All their versions are deleted too.
+Tus preparaciones se conservan en el Journal.|Your brews stay in the Journal.
+Receta eliminada|Recipe deleted
+Evolución|Progress
+Versión|Version
+Nota|Rating
+la mejor|the best
+Rendimiento|Yield
+Dosis|Dose
+Vertidos|Pours
+Preparación del puck|Puck prep
+Esta receta ya no está|This recipe is gone
+Eliminar receta|Delete recipe
+Se elimina solo esta versión. Tus preparaciones se conservan en el Journal.|Only this version is deleted. Your brews stay in the Journal.
+Registrar sin temporizador|Log without the timer
+Duplicar como receta nueva|Duplicate as a new recipe
+café|coffee
+en taza|in the cup
+ratio|ratio
+temperatura|temperature
+tiempo|time
+EMPEZAR|START
+Anotar mi ajuste|Note my setting
+Paso a paso|Step by step
+Por qué así|Why this way
+Receta del AI Barista a partir de tu ficha.|Recipe by the AI Barista, based on your coffee.
+Receta editada por ti.|Recipe edited by you.
+Receta calculada por la app con reglas de extracción, sin IA.|Recipe worked out by the app’s extraction rules, without AI.
+Detalles|Details
+Receta no encontrada|Recipe not found
+Dosis, agua y temperatura tienen que ser mayores que cero|Dose, water and temperature must be above zero
+Añade al menos un paso|Add at least one step
+Ajuste anotado por ti.|Setting noted by you.
+Receta guardada|Recipe saved
+Editar receta|Edit recipe
+Ya la has preparado, así que se guardará como versión nueva y la original queda intacta.|You’ve already brewed it, so it will be saved as a new version and the original stays as it is.
+TDS del agua|Water TDS
+Agua utilizada|Water used
+Distribución y preparación del puck|Distribution and puck prep
+Pasos|Steps
+Añadir paso|Add step
+Paso nuevo|New step
+Paso|Step
+Quitar paso|Remove step
+Segundo|Second
+Báscula al acabar|Scale at the end
+gramos acumulados|total grams
+GUARDAR VERSIÓN NUEVA|SAVE NEW VERSION
+Preparación|Prep
+Mapa de sabor|Flavour map
+Ácido|Sour
+Amargo|Bitter
+Intenso|Strong
+Equilibrado|Balanced
+Mueve el punto|Move the dot
+Esta preparación ya no está|This brew is gone
+Eliminar preparación|Delete brew
+Desaparece del Journal y de tus estadísticas.|It disappears from the Journal and your stats.
+¿Cómo ha quedado?|How did it turn out?
+Ver la receta|See the recipe
+Ver el café|See the coffee
+Tu valoración|Your rating
+Qué has notado|What you noticed
+Sensaciones|What you tasted
+Lo que quieras recordar de esta taza|Anything you want to remember about this cup
+Dejarlo para luego|Leave it for later
+Perfil|Profile
+Cómo se preparó|How it was brewed
+Receta|Recipe
+Tiempo real|Actual time
+Molienda real|Actual grind
+Sin número|No number
+Corrige lo que cambiaste sobre la marcha. La app usa estos números para tus próximas recetas.|Correct anything you changed on the go. The app uses these numbers for your next recipes.
+Falta la receta|The recipe is missing
+Esta preparación ya no tiene receta, así que no hay nada que ajustar.|This brew no longer has a recipe, so there’s nothing to adjust.
+El barista está analizando tu taza…|The barista is looking at your cup…
+Analizando tu taza…|Looking at your cup…
+la molienda|the grind
+la temperatura|the temperature
+el agua|the water
+lo que cae en taza|the yield
+la dosis|the dose
+el tiempo|the time
+los vertidos|the pours
+el rendimiento|the yield
+PROBAR EL CAMBIO|TRY THE CHANGE
+Guardar para otro día|Save for another day
+AÑADIR DETALLES|ADD DETAILS
+Receta en favoritos|Recipe added to favourites
+GUARDAR COMO FAVORITA|SAVE AS FAVOURITE
+Repetirla|Repeat it
+¿Por qué?|Why?
+Lo propone el Barista IA.|Suggested by the AI Barista.
+Lo proponen las reglas de la app, sin IA.|Suggested by the app’s rules, without AI.
+Volver a preguntar a la IA|Ask the AI again
+Elige otra para empezar.|Choose another one to start.
+Reiniciar|Restart
+El tiempo vuelve a cero y se recuperan los pasos de la receta.|The time goes back to zero and the recipe’s steps are restored.
+Ajustar pasos|Adjust steps
+Los cambios valen para esta preparación y quedan en su registro.|Changes apply to this brew and stay in its log.
+Guardado en tu Journal|Saved to your Journal
+Salir de la preparación|Leave this brew
+Se detiene el temporizador y no se guarda nada.|The timer stops and nothing is saved.
+Salir|Leave
+Prepara el equipo|Get your gear ready
+EN PAUSA|PAUSED
+Sonido|Sound
+Báscula|Scale
+Vierte ahora|Pour now
+Enjuaga el filtro y precalienta|Rinse the filter and preheat
+Precalienta|Preheat
+Cuando termine de caer, guárdalo.|When it finishes dripping, save it.
+TERMINAR|FINISH
+PAUSAR|PAUSE
+REANUDAR|RESUME
+COMENZAR|START
+Siguiente paso|Next step
+Terminar ya|Finish now
+Degustaciones|Tastings
+Cafeterías|Cafés
+Cafetería|Café
+Estadísticas|Stats
+Añadir cafetería|Add café
+Registrar café probado|Log a coffee you tried
+Apartados|Sections
+Aquí queda todo lo que preparas|Everything you brew lives here
+Cada vez que termines el temporizador, la preparación se guarda sola con su receta, molienda y tiempo.|Every time you finish the timer, the brew saves itself with its recipe, grind and time.
+Preparar café|Brew coffee
+Café, método o comentario|Coffee, method or comment
+Buscar preparaciones|Search brews
+Sin valorar|Not rated
+Nada coincide con la búsqueda.|Nothing matches your search.
+Los cafés que pruebas fuera|Coffees you try out
+Un filtro en una cafetería, una cata, el espresso de un amigo. Regístralo aunque no compres la bolsa.|A filter at a café, a cupping, a friend’s espresso. Log it even if you don’t buy the bag.
+Café, cafetería, tostador o nota|Coffee, café, roaster or note
+Buscar degustaciones|Search tastings
+Este registro ya no está|This entry is gone
+Eliminar degustación|Delete tasting
+Añadido a tu colección|Added to your collection
+Lo he comprado, pasar a mis cafés|I bought it, move it to my coffees
+de 5|out of 5
+tu valoración|your rating
+Notas|Notes
+Qué me ha gustado|What I liked
+Qué mejoraría|What I’d improve
+Bebida|Drink
+El café|The coffee
+Cafetería guardada|Saved café
+Otro lugar|Somewhere else
+Dónde lo has probado|Where you tried it
+Nombre de la cafetería|Café name
+Al guardar se añade también a tus cafeterías.|Saving also adds it to your cafés.
+Tu opinión|Your opinion
+Valoración general|Overall rating
+Reseña|Review
+Muy limpio, buena acidez, mucho dulzor y un final muy agradable|Very clean, nice acidity, lots of sweetness and a lovely finish
+Guardado en tu diario|Saved to your journal
+Café probado|Coffee tried
+Editar registro|Edit entry
+Sin ciudad|No city
+BUSCAR CAFETERÍAS|FIND CAFÉS
+Las cafeterías que visitas|The cafés you visit
+Estés en casa o de viaje: elige la ciudad, toca la cafetería y apunta lo que te tomaste.|At home or travelling: choose the city, tap the café and log what you had.
+Escribirla a mano|Type it in
+Nombre o ciudad|Name or city
+Buscar cafeterías|Search cafés
+Sin cafés apuntados|No coffees logged
+Esta cafetería ya no está|This café is gone
+Eliminar cafetería|Delete café
+Los cafés que probaste allí se conservan en tu diario.|The coffees you tried there stay in your journal.
+Lo que he probado aquí|What I’ve tried here
+Todavía nada.|Nothing yet.
+Todavía nada|Nothing yet
+Dirección|Address
+Visita|Visit
+Cómo llegar|Directions
+Abrir en Google Maps|Open in Google Maps
+Cafetería guardada en tu mes|Café saved to your month
+Nueva cafetería|New café
+Editar cafetería|Edit café
+Ciudad|City
+Fecha de visita|Date visited
+Web o Instagram|Website or Instagram
+@cafeteria|@cafe
+Aún no hay números|No numbers yet
+Con tu primera preparación empezarás a ver métodos, orígenes y cómo mejoran tus tazas.|After your first brew you’ll start to see methods, origins and how your cups improve.
+valoración media|average rating
+café probado fuera|coffee tried out
+cafés probados fuera|coffees tried out
+media fuera|average out
+Evolución de tus tazas|How your cups are going
+Métodos|Methods
+Orígenes|Origins
+Cafés mejor valorados|Best-rated coffees
+Recetas que mejor te salen|Recipes you make best
+Falta el nombre de la cafetería|The café’s name is missing
+Toca qué te tomaste|Tap what you had
+Apuntado en tu mes|Logged in your month
+¿Qué te tomaste?|What did you have?
+¿De dónde era el café?|Where was the coffee from?
+¿A qué te supo?|What did it taste like?
+¿Qué nota le das?|How would you rate it?
+Solo guardar la cafetería|Just save the café
+Otra cafetería|Another café
+No aparece. Puedes añadirla con «Otra cafetería».|Not found. You can add it with “Another café”.
+No hay conexión.|No connection.
+Has llegado al tope de búsquedas de hoy.|You’ve reached today’s search limit.
+El buscador de cafeterías no responde ahora mismo.|The café search isn’t responding right now.
+¿Dónde estás?|Where are you?
+Elige una ciudad y te enseñamos sus cafeterías.|Choose a city and we’ll show you its cafés.
+Ciudad o país|City or country
+No encuentro ese sitio. Prueba con la ciudad grande más cercana.|I can’t find that place. Try the nearest big city.
+Donde ya has estado|Where you’ve been
+Ideas de viaje|Travel ideas
+Cambiar ciudad|Change city
+Buscar cafetería|Search café
+Si no está en la lista|If it’s not on the list
+Buscando cafeterías…|Looking for cafés…
+La búsqueda online funciona en la app web. Aquí puedes añadir la cafetería a mano.|Online search works in the web app. Here you can add the café yourself.
+Datos de|Data from
+y sus colaboradores.|and its contributors.
+¿Qué receta me va mejor hoy?|Which recipe suits me best today?
+¿Por qué me sale ácido el espresso?|Why does my espresso taste sour?
+¿Qué café debería comprar?|Which coffee should I buy?
+Barista IA|AI Barista
+Hazme una receta|Make me a recipe
+Elige el café y el método|Choose the coffee and method
+Arregla mi última taza|Fix my last cup
+Tu última preparación|Your last brew
+Lee la etiqueta de una bolsa|Read a bag’s label
+Haz una foto y rellena la ficha|Take a photo and fill in the details
+La IA está apagada|AI is off
+Falta poner la clave de Claude en Cloudflare. En cuanto esté, este botón se enciende solo.|The Claude key still needs adding in Cloudflare. Once it’s there, this turns on by itself.
+Claude no está disponible en esta vista.|Claude isn’t available in this view.
+Para quien lleva la app: secreto ANTHROPIC_API_KEY en los ajustes del Worker.|For whoever runs the app: ANTHROPIC_API_KEY secret in the Worker’s settings.
+Volver a comprobar|Check again
+Mientras tanto, con las reglas de la app|Meanwhile, with the app’s rules
+Conoce tus cafés, tu molino y tus tazas.|It knows your coffees, your grinder and your cups.
+Pensando…|Thinking…
+Tu pregunta|Your question
+Pregunta lo que quieras|Ask anything
+Enviar|Send
+Tus preguntas y los datos de tus cafés se envían a Claude. Puede equivocarse.|Your questions and coffee data are sent to Claude. It can make mistakes.
+No has dado permiso para usar Claude.|You haven’t allowed the use of Claude.
+Has llegado al tope de consultas de hoy.|You’ve reached today’s limit.
+La IA está saturada.|The AI is overloaded.
+La IA no está configurada.|The AI isn’t set up.
+La clave de la IA no funciona.|The AI key doesn’t work.
+La IA no ha respondido bien.|The AI didn’t give a proper answer.
+La propuesta de la IA no era válida.|The AI’s suggestion wasn’t valid.
+La IA proponía un cambio demasiado grande.|The AI suggested too big a change.
+He usado el cálculo de la app.|I used the app’s own calculation.
+Cafés|Coffees
+Molinos|Grinders
+Colección nueva|New collection
+Crear y añadir|Create and add
+Elige un café|Choose a coffee
+Mi molino|My grinder
+Mi máquina|My machine
+Mis cafeteras|My brewers
+Molino para espresso|Espresso grinder
+Molino para filtro|Filter grinder
+Añadir otro molino|Add another grinder
+Toca la tuya|Tap yours
+Puedo ajustar la presión|I can adjust the pressure
+Puedo ajustar la preinfusión|I can adjust the pre-infusion
+Al hacer un filtro verás solo estas.|You’ll only see these when brewing filter.
+Más equipo|More gear
+Todos mis molinos|All my grinders
+Agua y accesorios|Water and accessories
+Métodos propios|My own methods
+Sin añadir|Not added
+Guardado|Saved
+Colecciones|Collections
+Ajustes|Settings
+Idioma|Language
+No se ha podido cambiar el idioma|The language couldn’t be changed
+Mi nombre|My name
+¿Cómo te llamas?|What’s your name?
+Mi taza ideal|My ideal cup
+Lo que suelo buscar en una taza.|What I usually look for in a cup.
+Sonido en cada paso|Sound at each step
+Vibración en cada paso|Vibration at each step
+Animación al abrir|Opening animation
+Ver la animación|Play the animation
+Cuenta|Account
+Lo último que ha cambiado en la app|The latest changes in the app
+Activo|On
+Apagado|Off
+Cuenta y seguridad|Account and security
+Cerrar sesión o eliminar la cuenta|Log out or delete your account
+Exportar mis datos|Export my data
+Copiar mis datos|Copy my data
+Todo tu registro en JSON, sin las fotos|Your whole log as JSON, without photos
+Al pedir una receta, un ajuste o hacerle una pregunta se envían a Claude los datos de tus cafés, tu molino y tus valoraciones.|When you ask for a recipe, an adjustment or a question, your coffee, grinder and rating data is sent to Claude.
+Datos copiados|Data copied
+No se ha podido copiar|Couldn’t copy
+Molino añadido|Grinder added
+Otro molino|Another grinder
+Escribe la escala tal como la ves en el molino. No la convertiremos a la de otros modelos.|Write the scale as you see it on the grinder. We won’t convert it to other models.
+Faltan la marca y el modelo|The brand and model are missing
+Revisa la escala: el máximo debe superar al mínimo|Check the scale: the maximum must be above the minimum
+GUARDAR MOLINO|SAVE GRINDER
+Añadir molino|Add grinder
+Marca o modelo|Brand or model
+Buscar molino|Search grinder
+Mazzer Mini, Eureka o el que tengas|Mazzer Mini, Eureka or whichever you have
+Marca|Brand
+Modelo|Model
+Eléctrico|Electric
+Manual|Manual
+Eléctrico, de casa|Electric, home
+Eléctrico, comercial|Electric, commercial
+Muelas|Burrs
+Planas, 64 mm|Flat, 64 mm
+Planas, 54 mm|Flat, 54 mm
+Planas, 65 mm|Flat, 65 mm
+Planas, 71 mm|Flat, 71 mm
+Planas, 80 mm|Flat, 80 mm
+Planas, 98 mm|Flat, 98 mm
+Planas cerámicas, 54 mm|Flat ceramic, 54 mm
+Cónicas, 38 mm|Conical, 38 mm
+Cónicas, 39 mm|Conical, 39 mm
+Cónicas, 40 mm|Conical, 40 mm
+Cónicas, 48 mm|Conical, 48 mm
+Cónicas, 63 mm|Conical, 63 mm
+Sistema de ajuste|Adjustment system
+Sin pasos|Stepless
+La escala cuenta|The scale counts
+Números del dial|Dial numbers
+Clics|Clicks
+Vueltas|Turns
+Mínimo|Minimum
+Máximo|Maximum
+Ajuste más pequeño|Smallest adjustment
+V60 y Origami|V60 and Origami
+Filtro en general|Filter in general
+Molino no encontrado|Grinder not found
+Quitar molino|Remove grinder
+Las recetas que lo usan conservan su número de molienda.|Recipes that use it keep their grind number.
+Usar para espresso|Use for espresso
+Usar para filtro|Use for filter
+Tu molino de espresso|Your espresso grinder
+Tu molino de filtro|Your filter grinder
+Quitar de mi equipo|Remove from my gear
+Características|Features
+Ajuste|Adjustment
+Escala|Scale
+Tus ajustes|Your settings
+El número que uses con cada café quedará aquí, y mandará sobre cualquier tabla.|The number you use with each coffee will stay here, and it beats any chart.
+Referencias publicadas|Published references
+Dos molinos iguales pueden estar calibrados distinto.|Two identical grinders can be calibrated differently.
+No hay cifras fiables para este molino, y preferimos no inventarlas. Anota tu número en la primera receta y los siguientes ajustes saldrán de ahí.|There are no reliable figures for this grinder, and we’d rather not make them up. Note your number in the first recipe and later adjustments will start from there.
+Tamaño de cada corrección|Size of each correction
+Cuántas posiciones del dial|How many dial positions
+Cuánto|How much
+mover la molienda cuando la app sugiere un punto más fino o más grueso.|to move the grind when the app suggests slightly finer or coarser.
+Editar método|Edit method
+Nuevo método|New method
+Clever, Hario Switch, sifón|Clever, Hario Switch, siphon
+Tipo de extracción|Type of extraction
+Vertido|Pour
+Inmersión|Immersion
+Inmersión y presión|Immersion and pressure
+Vertidos tras el bloom|Pours after the bloom
+Ponle un nombre|Give it a name
+Revisa los valores. El tiempo mínimo es 60 s|Check the values. The minimum time is 60 s
+Método guardado|Method saved
+Aparecen en Filtro junto a los demás.|They appear in Filter with the rest.
+Añadir método|Add method
+Lo que guardes aquí se sugiere al crear recetas y registrar cafés.|What you save here is suggested when you create recipes and add coffees.
+Aguas|Waters
+Agua del grifo filtrada|Filtered tap water
+Báscula, hervidor, WDT|Scale, kettle, WDT
+Hervidor de cuello de cisne|Gooseneck kettle
+Tamper calibrado|Calibrated tamper
+Toca el corazón en cualquier café, receta, preparación, cafetería o molino.|Tap the heart on any coffee, recipe, brew, café or grinder.
+Crear colección|Create collection
+Colección no encontrada|Collection not found
+Eliminar colección|Delete collection
+Lo que hay dentro no se borra.|What’s inside isn’t deleted.
+Terminar de editar|Finish editing
+Editar nombre y elementos|Edit name and items
+Vacía por ahora|Empty for now
+Abre cualquier ficha y, en los tres puntos, elige «Añadir a una colección».|Open any item and, in the three dots, choose “Add to a collection”.
+Hay cambios sin subir. Conéctate antes de cerrar sesión.|Some changes haven’t uploaded. Get online before logging out.
+La contraseña no es correcta.|The password isn’t right.
+No se ha podido eliminar. Vuelve a intentarlo.|It couldn’t be deleted. Try again.
+Cerrar sesión|Log out
+Eliminar la cuenta|Delete account
+Borra para siempre tus cafés, recetas, preparaciones y fotos. No se puede deshacer.|This deletes your coffees, recipes, brews and photos for good. It can’t be undone.
+Escribe tu contraseña para confirmar|Type your password to confirm
+Eliminar mi cuenta|Delete my account
+Quiero eliminarla|I want to delete it
+media|medium
+media-fina|medium-fine
+media-gruesa|medium-coarse
+gruesa|coarse
+fina|fine
+Dial con 31 posiciones|Dial with 31 positions
+Dial con 41 posiciones|Dial with 41 positions
+Solo filtro. No llega a espresso.|Filter only. Not fine enough for espresso.
+la guía de uso de Fellow|Fellow’s user guide
+De espresso a prensa francesa.|From espresso to French press.
+De casa y de dosis única. De espresso a cold brew.|Home use, single dose. From espresso to cold brew.
+la guía de Mahlkönig (espresso, filtro y molienda gruesa)|Mahlkönig’s guide (espresso, filter and coarse grind)
+Sin pasos, escala de 35 marcas|Stepless, 35-mark scale
+De casa. Sirve para espresso y para filtro.|Home use. Good for espresso and filter.
+las preguntas frecuentes de Mahlkönig|Mahlkönig’s FAQ
+Sin pasos, distancia entre muelas en micras|Stepless, burr distance in microns
+De casa, para espresso. Dosifica por peso.|Home use, for espresso. Doses by weight.
+Dos palancas, macro y micro|Two levers, macro and micro
+De casa. Ya no se fabrica.|Home use. No longer made.
+Para espresso.|For espresso.
+Dosifica por peso.|Doses by weight.
+Se coordina con la máquina.|Works in sync with the machine.
+Para espresso, con mucho volumen.|For espresso, high volume.
+Sucesor del Peak.|Successor to the Peak.
+También vale para el K30 Vario y el Twin.|Also covers the K30 Vario and the Twin.
+La versión baja del EK43.|The shorter version of the EK43.
+Con muelas de corte turco.|With Turkish-cut burrs.
+Un EK para todos los métodos.|An EK for every method.
+Con escala exterior|With an external scale
+Molino de tienda, para filtro.|Shop grinder, for filter.
+La numeración cambia según el año, el dial y la alineación.|The numbering varies by year, dial and alignment.
+Clics desde cero, unas 30 µm por clic|Clicks from zero, about 30 µm per click
+Con Red Clix hay el doble de clics: estas cifras no valen.|Red Clix has twice the clicks: these figures don’t apply.
+Comandante (espresso y filtro), Honest Coffee Guide (V60) y Barista Life (prensa)|Comandante (espresso and filter), Honest Coffee Guide (V60) and Barista Life (press)
+Clics desde cero|Clicks from zero
+Pensado para filtro.|Made for filter.
+Honest Coffee Guide y Complete Home Barista|Honest Coffee Guide and Complete Home Barista
+Vueltas desde cero, unas 23 µm por paso|Turns from zero, about 23 µm per step
+Ajuste más fino que el C3, útil para espresso.|Finer adjustment than the C3, useful for espresso.
+Externo, 100 clics por vuelta, 20 µm por clic|External, 100 clicks per turn, 20 µm per click
+El dial tiene 10 números de 10 clics: el número 7 son 70 clics.|The dial has 10 numbers of 10 clicks: number 7 is 70 clicks.
+Externo, 100 clics por vuelta, 8 µm por clic|External, 100 clicks per turn, 8 µm per click
+Muy buena resolución para espresso.|Very good resolution for espresso.
+Superior, 40 clics por vuelta, 12,5 µm por clic|Top, 40 clicks per turn, 12.5 µm per click
+Sirve para espresso y filtro.|Good for espresso and filter.
+Interno, 30 clics por vuelta, 25 µm por clic|Internal, 30 clicks per turn, 25 µm per click
+Pequeño, de viaje.|Small, for travel.
+Con pasos de unas 6 µm o sin pasos|Steps of about 6 µm, or stepless
+Se vende con muelas I200D o I189D.|Sold with I200D or I189D burrs.
+una receta de Jack Simpson en BeanScene|a Jack Simpson recipe in BeanScene
+40 posiciones: 1 a 20 finas, 21 a 40 de filtro|40 positions: 1 to 20 fine, 21 to 40 for filter
+Sus números no equivalen a los del Encore normal.|Its numbers don’t match the regular Encore’s.
+el manual de Baratza|Baratza’s manual
+Dosis única.|Single dose.
+la guía de Niche Coffee|Niche Coffee’s guide
+Los números dependen mucho de las muelas y de la calibración.|The numbers depend a lot on the burrs and calibration.
+Complete Home Barista, el margen es amplio|Complete Home Barista, the range is wide
+Elige un molino para tener una referencia en su escala.|Choose a grinder to get a reference on its scale.
+No recomendado|Not recommended
+Baja presión, hasta ver las primeras gotas.|Low pressure, until you see the first drops.
+Extracción|Extraction
+Flujo continuo y fino.|A thin, steady flow.
+Para un poco antes: siguen cayendo gotas.|Stop slightly early: drops keep falling.
+Vierte en unos 15 segundos y moja todo el café.|Pour in about 15 seconds and wet all the coffee.
+Remueve|Stir
+Tres vueltas suaves y pon el émbolo para que no gotee.|Three gentle turns, then insert the plunger so it doesn’t drip.
+Presiona|Press
+Despacio, unos 30 segundos. Para al oír el aire.|Slowly, about 30 seconds. Stop when you hear air.
+Vierte toda el agua y moja todo el café.|Pour all the water and wet all the coffee.
+Rompe la costra|Break the crust
+Remueve la superficie y retira la espuma.|Stir the surface and skim off the foam.
+Baja el émbolo y sirve|Lower the plunger and serve
+Solo hasta la superficie, sin apretar el poso.|Just to the surface, without squeezing the grounds.
+Moja todo el café y remueve con suavidad.|Wet all the coffee and stir gently.
+Segundo vertido|Second pour
+Tercer vertido|Third pour
+Cuarto vertido|Fourth pour
+Quinto vertido|Fifth pour
+Sexto vertido|Sixth pour
+Último vertido|Last pour
+Vierte y gira un poco el cono para nivelar.|Pour and swirl the cone a little to level it.
+En círculos, con caudal constante.|In circles, with a steady flow.
+Fin de la extracción|End of extraction
+La cama debe quedar plana.|The bed should be flat.
+El tueste claro es denso y cuesta más extraerlo: agua algo más caliente.|A light roast is dense and harder to extract: slightly hotter water.
+El tueste oscuro se extrae enseguida: agua más fría y molienda más gruesa para evitar amargor.|A dark roast extracts quickly: cooler water and a coarser grind to avoid bitterness.
+Los naturales sueltan más finos y son muy solubles: un grado menos y un punto más grueso.|Naturals shed more fines and are very soluble: one degree less and slightly coarser.
+Reposo|Rest
+Conviene esperar o alargar la preinfusión.|Best to wait or lengthen the pre-infusion.
+Alargo el bloom.|I’ve lengthened the bloom.
+Un poco más fino para recuperar intensidad.|Slightly finer to bring back intensity.
+Para ganar claridad: más agua por gramo, menos vertidos y molienda algo más gruesa.|For more clarity: more water per gram, fewer pours and a slightly coarser grind.
+Para ganar dulzor busco una extracción un poco más alta.|For more sweetness I’m aiming for a slightly higher extraction.
+Para ganar cuerpo: menos agua por gramo, más fino y más vertidos.|For more body: less water per gram, finer and more pours.
+Tus gustos|Your taste
+Distribuye con WDT, nivela y prensa recto con presión constante.|Distribute with a WDT, level and tamp straight with even pressure.
+Ajuste elegido por ti.|Setting chosen by you.
+Punto de partida|Starting point
+Completa la ficha del café (tueste, proceso y altitud) y será más precisa.|Fill in the coffee’s details (roast, process and altitude) and it will be more precise.
+Taza equilibrada, con acidez y dulzor a la par.|A balanced cup, with acidity and sweetness side by side.
+Taza limpia, con sabores bien separados.|A clean cup, with well-separated flavours.
+Taza redonda, con dulzor largo.|A round cup, with lasting sweetness.
+Taza con más textura e intensidad.|A cup with more texture and intensity.
+Ajuste a partir de tu versión anterior.|Adjusted from your previous version.
+Un punto más fino que la última vez|Slightly finer than last time
+Un punto más grueso que la última vez|Slightly coarser than last time
+No toques nada.|Don’t touch a thing.
+La taza está donde la querías.|The cup is where you wanted it.
+Cuando una receta funciona, repetirla igual es la mejor forma de saber que no fue casualidad.|When a recipe works, repeating it exactly is the best way to know it wasn’t luck.
+Todos los parámetros.|Every setting.
+El mismo resultado si mantienes agua, dosis y molienda.|The same result if you keep the water, dose and grind.
+Muele un poco más fino|Grind a little finer
+Con partículas más pequeñas el agua encuentra más superficie y tarda más en pasar. Se disuelven más azúcares, que equilibran la acidez.|With smaller particles the water meets more surface and takes longer to pass. More sugars dissolve and balance the acidity.
+Muele un poco más grueso|Grind a little coarser
+Con partículas más grandes el agua pasa antes y arrastra menos compuestos amargos y secantes, que son los últimos en salir.|With larger particles the water passes sooner and carries fewer bitter, drying compounds, which come out last.
+Sube la temperatura|Raise the temperature
+El agua más caliente disuelve antes los azúcares. Sube la extracción sin cambiar el flujo.|Hotter water dissolves sugars sooner. It raises extraction without changing the flow.
+Baja la temperatura|Lower the temperature
+El agua más fría extrae menos amargor y suaviza el final sin cambiar el flujo.|Cooler water extracts less bitterness and softens the finish without changing the flow.
+Deja correr algo más el espresso|Let the espresso run a little longer
+El tiempo ya es correcto. Más agua por el mismo café extrae más dulzor y baja la concentración de ácidos.|The time is already right. More water through the same coffee extracts more sweetness and dilutes the acids.
+Alarga la infusión|Steep a little longer
+En inmersión el tiempo manda: medio minuto más termina de sacar los azúcares.|In immersion, time rules: half a minute more finishes extracting the sugars.
+Corta antes el espresso|Cut the espresso sooner
+Lo último en salir es lo más amargo. Si cortas antes, se queda en la máquina.|The last part to come out is the most bitter. Cut sooner and it stays in the machine.
+Acorta la infusión|Steep a little less
+En inmersión el tiempo manda: medio minuto menos deja fuera parte del amargor.|In immersion, time rules: half a minute less leaves some bitterness out.
+Reduce el rendimiento|Reduce the yield
+Usa menos agua|Use less water
+El sabor está bien pero diluido. Mantener la dosis y bajar el agua concentra la taza sin cambiar la molienda.|The flavour is good but diluted. Keeping the dose and using less water concentrates the cup without changing the grind.
+Aumenta el rendimiento|Increase the yield
+Usa más agua|Use more water
+La concentración es alta. Con más agua para la misma dosis los sabores se abren.|The concentration is high. With more water for the same dose, the flavours open up.
+Cuida la preparación del puck|Take care of your puck prep
+Deshaz los grumos con WDT hasta el fondo, nivela y prensa recto. Añade un papel inferior si lo tienes.|Break up clumps with a WDT all the way down, level and tamp straight. Add a bottom paper if you have one.
+Ácido y amargo a la vez suele ser canalización: el agua se cuela por un punto, que se quema, y deja el resto sin extraer.|Sour and bitter together is usually channelling: water rushes through one spot, over-extracts it and leaves the rest behind.
+Haz un vertido menos|Do one pour fewer
+Cada vertido remueve la cama y arrastra finos que obstruyen el filtro. Con menos agitación la extracción es más uniforme y la taza, más limpia.|Each pour stirs the bed and moves fines that clog the filter. With less agitation the extraction is more even and the cup cleaner.
+Haz un vertido más|Do one more pour
+Repartir el agua alarga el contacto y saca más dulzor.|Spreading out the water lengthens contact and brings out more sweetness.
+Hay señales de falta y de exceso de extracción a la vez. Suele ser una extracción desigual.|There are signs of under- and over-extraction at once. It’s usually an uneven extraction.
+El agua ha pasado demasiado deprisa y el café se ha quedado corto de extracción.|The water passed too quickly and the coffee is under-extracted.
+La acidez sale primero y el dulzor después. La extracción se ha quedado corta.|Acidity comes out first and sweetness later. The extraction fell short.
+El agua ha tardado demasiado y ha arrastrado compuestos amargos.|The water took too long and pulled out bitter compounds.
+Se ha extraído de más: aparecen los compuestos amargos y secantes del final.|It’s over-extracted: the bitter, drying compounds from the end are showing.
+Demasiados finos o demasiada agitación mezclan los sabores.|Too many fines or too much agitation muddles the flavours.
+La extracción parece correcta, pero hay poca concentración.|The extraction seems right, but it’s too weak.
+La extracción parece correcta, pero hay demasiada concentración.|The extraction seems right, but it’s too concentrated.
+Necesito una pista más.|I need one more clue.
+Con la valoración sola no sé hacia dónde ir.|The rating alone doesn’t tell me where to go.
+Marca lo que has notado, por ejemplo acidez, amargor o falta de cuerpo, y te propongo un cambio concreto.|Tick what you noticed, such as acidity, bitterness or lack of body, and I’ll suggest one specific change.
+Has probado los cambios más claros.|You’ve tried the most obvious changes.
+Las variaciones evidentes ya han empeorado la taza. Vuelve a la versión mejor valorada y prueba otra agua, otro filtro u otro objetivo de sabor.|The obvious variations have already made the cup worse. Go back to your best-rated version and try another water, filter or flavour goal.
+Más dulzor y una acidez mejor integrada.|More sweetness and better-integrated acidity.
+Un final más limpio, con menos amargor.|A cleaner finish, with less bitterness.
+Más cuerpo e intensidad.|More body and intensity.
+Una taza más ligera y abierta.|A lighter, more open cup.
+Sabores más limpios y definidos.|Cleaner, more defined flavours.
+30.204 $|$30,204
+Es lo que se pagó por un kilo del café en verde más caro de la historia: un Geisha lavado de Hacienda La Esmeralda, en Panamá, en 2025.|That’s what was paid for a kilo of the most expensive green coffee in history: a washed Geisha from Hacienda La Esmeralda, Panama, in 2025.
+2.000 cerezas|2,000 cherries
+Es lo que da un cafeto en todo un año. Con ellas sale menos de medio kilo de café tostado.|That’s what one coffee tree gives in a whole year. It makes less than half a kilo of roasted coffee.
+98,7 % agua|98.7% water
+Eso es una taza de filtro bien hecha. Todo el sabor cabe en el 1,3 % que queda.|That’s a well-made cup of filter. All the flavour fits in the remaining 1.3%.
+Papel secante|Blotting paper
+El primer filtro de café salió del cuaderno del hijo de Melitta Bentz. Lo registró en Alemania en 1908.|The first coffee filter came out of Melitta Bentz’s son’s notebook. She registered it in Germany in 1908.
+Oficina Alemana de Patentes|German Patent Office
+80 puntos|80 points
+Es la nota mínima, sobre 100, para que un café se considere de especialidad.|The minimum score, out of 100, for a coffee to count as specialty.
+124 especies|124 species
+De café hay muchas más que arábica y robusta. Y el 60 % de las silvestres está en peligro.|There’s far more to coffee than arabica and robusta. And 60% of wild species are threatened.
+Una gota de agua|A drop of water
+Humedecer un poco el grano antes de molerlo reduce la electricidad estática. En espresso puede sacar más sabor.|Dampening the beans slightly before grinding cuts static. In espresso it can bring out more flavour.
+Estudio en iScience, 2024|iScience study, 2024
+No tiene que ver con Japón. El nombre viene de Gesha, una zona de bosque del suroeste de Etiopía.|Nothing to do with Japan. The name comes from Gesha, a forest area in south-west Ethiopia.
+Al congelador|In the freezer
+El grano frío se rompe en trozos más pequeños e iguales. Por eso hay baristas que muelen café congelado.|Cold beans break into smaller, more even pieces. That’s why some baristas grind frozen coffee.
+Es una fruta|It’s a fruit
+El grano de café no es un grano, es la semilla de una cereza. Normalmente hay dos en cada una.|A coffee bean isn’t a bean, it’s the seed of a cherry. There are usually two in each.
+Hijo de robusta|Child of robusta
+El arábica nació hace más de 350.000 años, al cruzarse solos el robusta y otra especie, Coffea eugenioides.|Arabica was born over 350,000 years ago, when robusta and another species, Coffea eugenioides, crossed on their own.
+3 de mayo de 2015|3 May 2015
+Ese día se tomó el primer espresso en el espacio. Lo preparó la astronauta italiana Samantha Cristoforetti.|The day the first espresso was drunk in space. Italian astronaut Samantha Cristoforetti made it.
+La mitad|Half
+Es la cafeína que tiene, más o menos, el Laurina: una mutación natural del Bourbon de la isla de Reunión.|That’s roughly how much caffeine Laurina has: a natural Bourbon mutation from the island of Réunion.
+Caracolillo|Peaberry
+Cerca de un 5 % de las cerezas trae un solo grano, redondo, en lugar de dos.|About 5% of cherries hold a single round bean instead of two.
+18.004 $ el kilo|$18,004 a kilo
+Fue el café más caro de la subasta Best of Panama de 2026: un Geisha lavado de la familia Lamastus.|The most expensive coffee at the 2026 Best of Panama auction: a washed Geisha from the Lamastus family.
+De 200 a 1.000|From 200 to 1,000
+El grano verde tiene unos 200 compuestos aromáticos. Al tostarlo pasa de los 1.000.|Green coffee has around 200 aroma compounds. Roasting takes it past 1,000.
+Estudio en PubMed Central|Study in PubMed Central
+12 kilos|12 kilos
+Es más o menos el café que gasta cada finlandés al año. Es el país donde más se bebe por persona.|Roughly how much coffee each Finn gets through a year. No country drinks more per person.
+Yahoo, con datos de la ICO|Yahoo, with ICO data
+Un solo árbol|A single tree
+Todo el SL28, el famoso café de Kenia, viene de una única planta elegida en 1935.|All SL28, Kenya’s famous coffee, comes from a single plant selected in 1935.
+Es la mujer que dio nombre al café de especialidad. Usó la expresión por primera vez en 1974.|The woman who gave specialty coffee its name. She first used the term in 1974.
+3 años|3 years
+Es lo que tarda un cafeto en dar sus primeras cerezas. A pleno ritmo no llega hasta los cinco.|How long a coffee tree takes to give its first cherries. It doesn’t reach full speed until five.
+Universidad de California|University of California
+Dado por perdido|Given up for lost
+El café stenophylla reapareció en Sierra Leona en 2018. Sabe parecido al arábica y aguanta más calor.|Stenophylla coffee turned up again in Sierra Leone in 2018. It tastes like arabica and stands more heat.
+El nombre junta a sus padres: Pacas y Maragogype. Se creó en El Salvador y salió en 1958.|The name joins its parents: Pacas and Maragogype. It was created in El Salvador and released in 1958.
+1 de cada 3|1 in 3
+Cerca de un tercio de todo el café del mundo sale de Brasil.|About a third of all the world’s coffee comes from Brazil.
+Moca|Mocha
+Antes que una bebida con chocolate fue un puerto de Yemen, desde el que el café salió al mundo.|Before it was a chocolate drink it was a port in Yemen, from which coffee reached the world.
+De 18 a 22 %|18 to 22%
+Es la parte del café molido que conviene disolver. Por debajo suele quedar flojo; por encima, amargo.|The share of ground coffee you want to dissolve. Below that it’s usually weak; above it, bitter.
+En 2018 fue la primera mujer en ganar el Campeonato Mundial de Baristas. El primero fue en el año 2000.|In 2018 she became the first woman to win the World Barista Championship. The first one was held in 2000.
+Para no dormir|To stay awake
+En el siglo XV, los sufíes de Yemen ya bebían café para aguantar despiertos sus rezos de noche.|In the 15th century, Sufis in Yemen were already drinking coffee to stay awake for night prayers.
+Defensa propia|Self-defence
+La planta fabrica cafeína para protegerse de las plagas. Las variedades con poca sufren más.|The plant makes caffeine to protect itself from pests. Varieties with little of it suffer more.
+El gran mercado de seguros de Londres empezó siendo una cafetería, en el siglo XVII.|London’s great insurance market began as a coffee house in the 17th century.
+Bosque etíope|Ethiopian forest
+El arábica todavía crece silvestre en los bosques altos de Etiopía, su casa.|Arabica still grows wild in Ethiopia’s highland forests, its home.
+4 a 1|4 to 1
+Hacen falta unos cuatro kilos de cerezas para sacar uno de café en verde.|It takes about four kilos of cherries to get one of green coffee.
+44 cromosomas|44 chromosomes
+El arábica tiene el doble que el robusta, porque conserva los de sus dos padres.|Arabica has twice as many as robusta, because it keeps both parents’ sets.
+Es un Bourbon que se quedó bajito. Una mutación natural encontrada en Brasil.|A Bourbon that stayed short. A natural mutation found in Brazil.
+Ese año se presentó la AeroPress en una feria de Seattle. La inventó el ingeniero Alan Adler.|The year the AeroPress was launched at a Seattle trade show. Engineer Alan Adler invented it.
+La diseñó un químico alemán, Peter Schlumbohm, y la patentó en 1941.|A German chemist, Peter Schlumbohm, designed it and patented it in 1941.
+`;
+export const words = Object.fromEntries(T.trim().split('\n').map(l => l.split('|')));
+export const rules = [
+  [/^Hola, (.+), ¿qué te preparas hoy\?$/, 'Hi, $1, what are you brewing today?'], [/^Menos (.+)$/, 'Less $1'], [/^Más (.+)$/, 'More $1'],
+  [/^Sello (\d+): (.+)$/, 'Stamp $1: $2'], [/^Quitar (.+)$/, 'Remove $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^(.+): otro$/, '$1: other'],
+  [/^Versión (\d+)$/, 'Version $1'], [/^Versión (\d+): (.+)$/, 'Version $1: $2'], [/^Abrir versión (\d+)$/, 'Open version $1'], [/^(v\d+), la mejor$/, '$1, the best'],
+  [/^Versión (\d+) guardada\. La original sigue ahí\.$/, 'Version $1 saved. The original is still there.'], [/^Guardada como versión (\d+)$/, 'Saved as version $1'],
+  [/^1 café en 1 día\.$/, '1 coffee in 1 day.'], [/^(\d+) cafés en 1 día\.$/, '$1 coffees in 1 day.'], [/^(\d+) cafés en (\d+) días\.$/, '$1 coffees in $2 days.'], [/^1 café en (\d+) días\.$/, '1 coffee in $1 days.'],
+  [/^(\d+) (?:café|cafés)$/, '$1 coffees'], [/^1 café probado$/, '1 coffee tried'], [/^(\d+) cafés probados$/, '$1 coffees tried'], [/^(.+): nada apuntado$/, '$1: nothing logged'], [/^(.+): sin café$/, '$1: no coffee'], [/^(.+): (\d+) cafés?$/, '$1: $2 coffees'],
+  [/^1 elemento$/, '1 item'], [/^(\d+) elementos$/, '$1 items'], [/^1 colección$/, '1 collection'], [/^(\d+) colecciones$/, '$1 collections'], [/^1 cafetería$/, '1 café'], [/^(\d+) cafeterías$/, '$1 cafés'],
+  [/^(\d+) datos? de la etiqueta\. Revísalos\.$/, '$1 details from the label. Check them.'], [/^Filtros, (\d+) activos$/, 'Filters, $1 on'], [/^Fragancia: (.+)$/, 'Fragrance: $1'], [/^Predomina: (.+)$/, 'Mainly: $1'], [/^Paquete de (.+)$/, 'Bag of $1'],
+  [/^Se eliminará la ficha de (.+)\. Tus recetas y preparaciones se conservan\.$/, '$1 will be deleted. Your recipes and brews are kept.'], [/^Se eliminará (.+) de tu diario\.$/, '$1 will be deleted from your journal.'],
+  [/^¿Eliminar (\d+) recetas\?$/, 'Delete $1 recipes?'], [/^(\d+) recetas eliminadas$/, '$1 recipes deleted'], [/^ELIMINAR (\d+)$/, 'DELETE $1'], [/^Guardado en (.+)$/, 'Saved to $1'],
+  [/^(.+) \(copia\)$/, '$1 (copy)'], [/^(.+) para (cortado|flat white|cappuccino|latte|ristretto|lungo|americano)$/, '$1 for $2'], [/^(.+) \(copia\) (v\d+)$/, '$1 (copy) $2'],
+  [/^Cambio respecto a la versión anterior\. (.+?): de (.+) a (.+)\.$/, 'Changed from the previous version. $1: from $2 to $3.'], [/^Cambio respecto a la versión anterior\. (.+?): (.+)\.$/, 'Changed from the previous version. $1: $2.'],
+  [/^Agua vertida: (.+)$/, 'Water poured: $1'], [/^([\d.,]+) g en (\d\d:\d\d)$/, '$1 g at $2'], [/^El agua acumulada tiene que subir en cada vertido: revisa (.+)$/, 'Total water must go up with each pour: check $1'], [/^Los vertidos suman (.+) g y la receta pide (.+) g$/, 'The pours add up to $1 g and the recipe asks for $2 g'],
+  [/^(.+), de ([\d.,]+) a ([\d.,]+)$/, '$1, from $2 to $3'], [/^, de$/, ', from'], [/^([\d.,]+) a ([\d.,]+) ?(clics|vueltas)$/, '$1 to $2 $3'], [/^([\d.,]+) (?:clics|clic)$/, '$1 clicks'], [/^([\d.,]+) vueltas$/, '$1 turns'], [/^([\d.,]+(?: clics| vueltas)?) a ([\d.,]+(?: clics| vueltas)?)$/, '$1 to $2'],
+  [/^Molienda: (.+)$/, 'Grind: $1'], [/^Molienda (media|media-fina|media-gruesa|gruesa|fina)$/, 'Grind: $1'], [/^Yo cambiaría (.+)$/, 'I’d change $1'], [/^Tiempo ([\d:]+)$/, 'Time $1'], [/^de ([\d:]+)$/, 'of $1'], [/^en ([\d:]+)$/, 'in $1'],
+  [/^Vierte hasta (.+) g$/, 'Pour to $1 g'], [/^Corta en (.+) g$/, 'Stop at $1 g'], [/^Vertido (\d+)$/, 'Pour $1'], [/^Después: hasta (.+) g$/, 'Next: to $1 g'], [/^hasta (.+) g$/, 'to $1 g'], [/^Después$/, 'Next'], [/^Primero$/, 'First'], [/^(.+), ([\d.,]+ g)$/, '$1, $2'], [/^Segundos de (.+)$/, 'Seconds for $1'], [/^Gramos de (.+)$/, 'Grams for $1'], [/^corrección de (.+)$/, '$1 correction'],
+  [/^Valoraciones de (.+) a (.+) en tus últimas (\d+) preparaciones$/, 'Ratings from $1 to $2 in your last $3 brews'], [/^Ciudad de (.+)$/, 'City in $1'], [/^Todo (.+)$/, 'All of $1'], [/^Buscar «(.+)» en la ciudad$/, 'Search “$1” in the city'], [/^Paso (\d+)$/, 'Step $1'],
+  [/^Son estimaciones, según (.+)\. Dos molinos iguales pueden estar calibrados distinto\.$/, 'These are estimates, from $1. Two identical grinders can be calibrated differently.'], [/^Son estimaciones, según$/, 'These are estimates, from'], [/^\. Dos molinos iguales pueden estar calibrados distinto\.$/, '. Two identical grinders can be calibrated differently.'],
+  [/^Es el ajuste de tu mejor preparación de este café con este molino \((.+)\)\.$/, 'It’s the setting from your best brew of this coffee with this grinder ($1).'], [/^Es el ajuste de tu mejor (.+) con este molino \((.+)\)\.$/, 'It’s the setting from your best $1 with this grinder ($2).'],
+  [/^El (.+) no muele lo bastante fino para espresso\.$/, 'The $1 doesn’t grind fine enough for espresso.'], [/^No hay datos fiables del (.+) para (.+)\. Busca una molienda (.+), anota tu número y desde ahí la app ajustará en tu escala\.$/, 'There’s no reliable data for the $1 with $2. Aim for a $3 grind, note your number and the app will adjust from there on your scale.'],
+  [/^Estimación: el punto publicado es (.+?), según (.+)\. Tu molino puede estar calibrado distinto\.$/, 'Estimate: the published setting is $1, from $2. Your grinder may be calibrated differently.'], [/^Estimación: el margen publicado va de (.+?) a (.+?), según (.+)\. Tu molino puede estar calibrado distinto\.$/, 'Estimate: the published range is $1 to $2, from $3. Your grinder may be calibrated differently.'],
+  [/^En un (.+) bajo la temperatura para que la fermentación no tape el resto\.$/, 'With this process ($1) I lower the temperature so the fermentation doesn’t cover everything else.'], [/^A (\d+) m el grano es más denso\. Un grado más ayuda a sacar dulzor\.$/, 'At $1 m the bean is denser. One more degree helps bring out sweetness.'],
+  [/^Lleva (\d+) días tostado y aún tiene mucho gas\.$/, 'It was roasted $1 days ago and still holds a lot of gas.'], [/^Lleva (\d+) días tostado\.$/, 'It was roasted $1 days ago.'], [/^Me acerco a la media de tus (\d+) preparaciones con 4 o más estrellas\.$/, 'I’m moving closer to the average of your $1 brews with 4 stars or more.'], [/^Receta equilibrada para (.+)\.$/, 'A balanced recipe for $1.'],
+  [/^La versión anterior te gustó más, así que parto de ella \((v\d+)\)\.$/, 'You liked the previous version more, so I’m starting from it ($1).'],
+];

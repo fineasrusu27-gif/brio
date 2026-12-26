@@ -1,10 +1,12 @@
-import { html, useState, useEffect, useRef, Icon, route, go, takeDir } from './lib.js';
+import { html, useState, useEffect, useRef, Icon, route, go, takeDir, lang, applyLang } from './lib.js';
 import { render } from '../vendor/preact.js';
 import { state, subscribe, backend, prefs } from './store.js';
 import { introOn, rememberIntro } from './intro.js';
 import { Overlay, Wordmark, Empty } from './ui.js';
 import { Gate } from './views/auth.js';
+import { savedLang } from './i18n.js';
 import { Home } from './views/home.js';
+import { Play } from './views/play.js';
 import { Coffees, Coffee, CoffeeEdit } from './views/coffees.js';
 import { Brew, Build, Recipes, Recipe, RecipeEdit } from './views/brew.js';
 import { Timer } from './views/timer.js';
@@ -14,10 +16,11 @@ import { Explore } from './views/explore.js';
 import { Ask } from './views/ask.js';
 import { NewsPill } from './news.js';
 import { Profile, Grinder, GrinderNew, Methods, Equipment, Favorites, Collections, Collection, Account } from './views/profile.js';
-const V = { home: [Home, 'home'], ai: [Ask, 'home'], explore: [Explore, 'journal'], coffees: [Coffees, 'coffees'], coffee: [Coffee, 'coffees'], coffeeedit: [CoffeeEdit, 'coffees'], brew: [Brew, 'brew'], build: [Build, 'brew'], recipes: [Recipes, 'brew'], recipe: [Recipe, 'brew'], recipeedit: [RecipeEdit, 'brew'], timer: [Timer, null], cup: [Cup, 'journal'], optimize: [Optimize, 'journal'], journal: [Journal, 'journal'], tasting: [Tasting, 'journal'], tastingedit: [TastingEdit, 'journal'], place: [Place, 'journal'], placeedit: [PlaceEdit, 'journal'], profile: [Profile, 'profile'], grinder: [Grinder, 'profile'], grindernew: [GrinderNew, 'profile'], methods: [Methods, 'profile'], equipment: [Equipment, 'profile'], favorites: [Favorites, 'profile'], collections: [Collections, 'profile'], collection: [Collection, 'profile'], account: [Account, 'profile'] };
-const NAV = [['home', 'Home', 'home'], ['coffees', 'My coffees', 'bean'], ['brew', 'Brew', 'brew'], ['journal', 'Journal', 'journal'], ['profile', 'Profile', 'user']];
+const V = { home: [Home, 'home'], play: [Play, 'home'], ai: [Ask, 'home'], explore: [Explore, 'journal'], coffees: [Coffees, 'coffees'], coffee: [Coffee, 'coffees'], coffeeedit: [CoffeeEdit, 'coffees'], brew: [Brew, 'brew'], build: [Build, 'brew'], recipes: [Recipes, 'recipes'], recipe: [Recipe, 'recipes'], recipeedit: [RecipeEdit, 'recipes'], timer: [Timer, null], cup: [Cup, 'journal'], optimize: [Optimize, 'journal'], journal: [Journal, 'journal'], tasting: [Tasting, 'journal'], tastingedit: [TastingEdit, 'journal'], place: [Place, 'journal'], placeedit: [PlaceEdit, 'journal'], profile: [Profile, 'profile'], grinder: [Grinder, 'profile'], grindernew: [GrinderNew, 'profile'], methods: [Methods, 'profile'], equipment: [Equipment, 'profile'], favorites: [Favorites, 'profile'], collections: [Collections, 'profile'], collection: [Collection, 'profile'], account: [Account, 'profile'] };
+const NAV = [['home', 'Home', 'home'], ['coffees', 'My coffees', 'bean'], ['brew', 'Brew', 'brew'], ['recipes', 'Recipes', 'book'], ['journal', 'Journal', 'journal'], ['profile', 'Profile', 'user']];
+let repaint = () => {};
 function App() {
-  const [, r] = useState(0), [rt, setR] = useState(route);
+  const [, r] = useState(0); repaint = () => r(n => n + 1); const [rt, setR] = useState(route);
   useEffect(() => { const off = subscribe(() => r(n => n + 1)); r(n => n + 1); return off; }, []); // repinta por si el aviso llegó antes de suscribirse
   const now = useRef(rt); // la página nueva entra por el lado hacia el que se va
   useEffect(() => { const root = document.documentElement, h = () => {
@@ -33,4 +36,6 @@ function App() {
   return html`<div class="shell"><nav class="nav" aria-label="Secciones" style=${`--at:${NAV.findIndex(x => x[0] === tab)}`}><i class="blob" aria-hidden="true" /><${Wordmark} />${NAV.map(([v, t, i]) => html`<button aria-current=${tab === v ? 'page' : null} onClick=${() => { const a = NAV.findIndex(x => x[0] === tab), b = NAV.findIndex(x => x[0] === v); go(v, '', false, b < a ? 'left' : 'right'); }}><${Icon} n=${i} /><span>${t}</span></button>`)}<p class="tag">Understand your coffee.<br />Perfect your brew.</p></nav><main>${warn && html`<p class="off" role="status">${warn}</p>`}<div class=${'page' + (rt.v === 'journal' ? ' wide' : '')} key=${key}><${View} id=${rt.id} /></div></main></div>${rt.v === 'home' && html`<${NewsPill} />`}<${Overlay} />`;
 }
 subscribe(() => { const p = prefs().intro; if (state.user && p !== undefined && p !== introOn()) rememberIntro(p); }); // la preferencia viaja con la cuenta
+subscribe(() => { const l = prefs().lang; if (state.user && l && l !== lang) applyLang(l).then(repaint, () => {}); });
+if (savedLang() === 'en') await applyLang('en').catch(() => {});
 document.getElementById('app').replaceChildren(); render(html`<${App} />`, document.getElementById('app')); backend.start();
