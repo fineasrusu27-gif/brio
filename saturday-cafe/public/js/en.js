@@ -18,12 +18,6 @@ NO LO SÉ, SEGUIR|I DON’T KNOW, CONTINUE
 No he podido leer la etiqueta. Márcalo tú.|I couldn’t read the label. Pick it yourself.
 Guardar este café en mis cafés|Save this coffee to my coffees
 Mis cafés|My coffees
-Una foto de la bolsa o cuatro datos, y te digo cómo hacerlo. Sin guardar el café.|A photo of the bag or a few details, and I’ll tell you how to brew it. No need to save the coffee.
-El muro, más vivo|A livelier wall
-Comentarios, la foto del día y un buscador de amigos mejor.|Comments, a photo of the day and better friend search.
-Un juego cada día|A game every day
-Tus cafés|Your coffees
-Tu colección sigue igual. Ahora está en Profile.|Your collection is just the same. It’s now in Profile.
 Hay novedades|There’s something new
 ¿Qué receta?|Which recipe?
 Aún no tienes recetas|You don’t have any recipes yet
@@ -36,14 +30,10 @@ Nadie ha comentado todavía.|No comments yet.
 Tu comentario|Your comment
 Escribe un comentario|Write a comment
 Enviar comentario|Send comment
-Fotos de hoy|Today’s photos
-Tu foto de hoy|Your photo today
-Ver tu foto de hoy|See your photo today
 Tu foto|Your photo
 Avisos|Notifications
 Avisos, hay nuevos|Notifications, new ones
 Receta|Recipe
-¿Qué has preparado hoy?|What did you brew today?
 Busca a alguien o invita a los tuyos.|Search for someone or invite your people.
 Buscar amigos|Find friends
 Cuando alguien comente lo tuyo, saldrá aquí.|When someone comments on your posts, it’ll show up here.
@@ -164,26 +154,75 @@ Olvidé la contraseña|I forgot my password
 Hola, ¿qué te preparas hoy?|Hi, what are you brewing today?
 ¿Qué te preparas?|What are you brewing?
 Curiosidad del día|Coffee fact of the day
+Algo ha fallado aquí|Something broke here
+El resto de la app sigue funcionando.|The rest of the app still works.
+APUNTAR EL DE HOY|LOG TODAY’S
+Hoy ya cuenta|Today already counts
+Juego diario|Daily game
+Nueva receta|New recipe
+Compartir en el feed|Share to the feed
+Añadir receta|Add recipe
+Añadir nota|Add note
+Esta semana|This week
+Semana pasada|Last week
+¿Qué has preparado?|What have you made?
+De quién|Whose
+Cargando|Loading
+No se puede cargar el feed|Can’t load the feed
+Todavía no hay nada más|Nothing else yet
+Se quita del feed para todos.|It’s removed from the feed for everyone.
+publicación|post
+publicaciones|posts
+EDITAR MI PERFIL|EDIT MY PROFILE
+Verme como los demás|See it as others do
+Qué sale en Inicio|What shows on Home
+Mi racha|My streak
+Fondo|Background
+Liso|Plain
+Niebla|Mist
+Anillos|Rings
+Puntos|Dots
+Líneas|Lines
+Foto de perfil|Profile photo
+Cambiar foto de perfil|Change profile photo
+Elegir foto|Choose a photo
+Elegir otra foto|Choose another photo
+De tu galería o con la cámara|From your library or the camera
+Quitar la foto|Remove the photo
+Foto quitada|Photo removed
+Añadir mi latte art|Add my latte art
+Mi latte art|My latte art
+Mejor café|Best coffee
+Mejor receta|Best recipe
+Mi mejor café|My best coffee
+Mi mejor receta|My best recipe
+Aún no tienes cafés guardados|You haven’t saved any coffees yet
+Nota media|Average rating
+Añadir algo sobre ti|Add something about you
+He probado uno|I tried one
+Nombre, sitio y nota|Name, place and rating
+Un filtro en una cafetería, una cata, el espresso de un amigo. Aquí quedan todos.|A filter at a café, a cupping, a friend’s espresso. They all live here.
+Añadir más datos|Add more details
+Mi mes en café|My month in coffee
+Resumen de tu mes en café|Summary of your month in coffee
+Imagen guardada|Image saved
+El mejor|The best
+cafés|coffees
+Hazlo por mí|Do it for me
+Empezar otra|Start over
+Cambiar|Change
+Barista, en el centro|Barista, front and centre
+El botón blanco del menú. Está en todas partes.|The white button in the menu. It’s everywhere.
+Tu perfil|Your profile
+Toca tu cara, arriba a la derecha. Pon tu foto, un fondo y tus favoritos.|Tap your face, top right. Add your photo, a background and your favourites.
+Un feed más simple|A simpler feed
+Cuadraditos por semanas. Toca uno para verlo y comentar.|Little squares, week by week. Tap one to see it and comment.
+Tus recetas, por café|Your recipes, by coffee
+Primero el origen y el nombre. Debajo, cómo se hace.|Origin and name first. How it’s made, underneath.
+Apuntar una degustación|Log a tasting
+Ahora es lo primero del Journal.|It’s now the first thing in Journal.
+Una imagen con tu mes para compartir. En Journal, Preparaciones.|A picture of your month to share. In Journal, under Brews.
 Filtro|Filter
-Sellos|Stamps
-Un sello por cada pop-up a la que vengas.|One stamp for every pop-up you come to.
-Añadir mi sello|Add my stamp
-Tu sello|Your stamp
-Haz o elige una foto de la pop-up.|Take or choose a photo of the pop-up.
-¿Qué día fue?|What day was it?
-PONER MI SELLO|STAMP MY CARD
-Revisa la fecha|Check the date
-Ya tienes el sello de ese día|You already have that day’s stamp
-Sello puesto. See you on Saturday|Stamped. See you on Saturday
-Foto de la pop-up|Photo of the pop-up
-Quitar este sello|Remove this stamp
-Tienes una sorpresa|You’ve got a surprise
-Enséñanos esta tarjeta en la próxima pop-up.|Show us this card at the next pop-up.
-Ya me la han dado|I’ve already got it
-¿Ya tienes tu sorpresa?|Got your surprise?
-Se guarda esta tarjeta y empieza otra nueva.|This card is kept and a new one starts.
-Sí, empezar otra|Yes, start another
-El juego de hoy|Today’s game
 Mañana, otro distinto.|A different one tomorrow.
 Dibuja en tu café|Draw on your coffee
 Taza de café para dibujar|Coffee cup to draw on
@@ -227,9 +266,6 @@ Otra palabra|Another word
 Novedades|What’s new
 Cerrar novedades|Close what’s new
 Mira qué hay nuevo en la app|See what’s new in the app
-Tarjeta de sellos|Stamp card
-Un sello por cada pop-up. Lo consigues con una foto del evento.|One stamp per pop-up. You get it with a photo of the event.
-Abajo del todo, en Inicio. Sin puntos.|Right at the bottom of Home. No points.
 Tus recetas tienen su propio apartado en el menú.|Your recipes have their own place in the menu.
 La app también en inglés. Se cambia en Profile, en Ajustes.|The app is now in English too. Change it in Profile, under Settings.
 En casa|At home
@@ -613,7 +649,6 @@ Cafeterías|Cafés
 Cafetería|Café
 Estadísticas|Stats
 Añadir cafetería|Add café
-Registrar café probado|Log a coffee you tried
 Apartados|Sections
 Aquí queda todo lo que preparas|Everything you brew lives here
 Cada vez que termines el temporizador, la preparación se guarda sola con su receta, molienda y tiempo.|Every time you finish the timer, the brew saves itself with its recipe, grind and time.
@@ -622,8 +657,6 @@ Café, método o comentario|Coffee, method or comment
 Buscar preparaciones|Search brews
 Sin valorar|Not rated
 Nada coincide con la búsqueda.|Nothing matches your search.
-Los cafés que pruebas fuera|Coffees you try out
-Un filtro en una cafetería, una cata, el espresso de un amigo. Regístralo aunque no compres la bolsa.|A filter at a café, a cupping, a friend’s espresso. Log it even if you don’t buy the bag.
 Café, cafetería, tostador o nota|Coffee, café, roaster or note
 Buscar degustaciones|Search tastings
 Este registro ya no está|This entry is gone
@@ -1109,20 +1142,12 @@ El arábica tiene el doble que el robusta, porque conserva los de sus dos padres
 Es un Bourbon que se quedó bajito. Una mutación natural encontrada en Brasil.|A Bourbon that stayed short. A natural mutation found in Brazil.
 Ese año se presentó la AeroPress en una feria de Seattle. La inventó el ingeniero Alan Adler.|The year the AeroPress was launched at a Seattle trade show. Engineer Alan Adler invented it.
 La diseñó un químico alemán, Peter Schlumbohm, y la patentó en 1941.|A German chemist, Peter Schlumbohm, designed it and patented it in 1941.
-Muro y amigos|Wall and friends
-Comparte tus recetas, guarda las de otros y añade a tus amigos.|Share your recipes, save other people’s and add your friends.
 Tu racha|Your streak
-Los días seguidos que llevas con café, al abrir la app.|How many days in a row you’ve had coffee, when you open the app.
-Invita y gana|Invite and earn
-Con 5 amigos, un año de IA. Con 10, para siempre.|With 5 friends, a year of AI. With 10, forever.
 día de racha|day streak
 días de racha|day streak
 día seguido|day in a row
 días seguidos|days in a row
-Hoy ya cuenta. Hasta mañana.|Today counts. See you tomorrow.
-Apunta el café de hoy y empieza otra.|Log today’s coffee and start a new one.
 SEGUIR|CONTINUE
-YA ME LO HE TOMADO|I’VE HAD IT
 Todavía no|Not yet
 Usuario|Username
 Sobre ti|About you
@@ -1152,16 +1177,11 @@ COMPARTIR|SHARE
 Compartir|Share
 Compartido|Shared
 Compartir receta|Share recipe
-Compartir en el muro|Share on the wall
-Compartir algo|Share something
-COMPARTIR ALGO|SHARE SOMETHING
 Guardada en tus recetas|Saved to your recipes
 GUARDAR EN MIS RECETAS|SAVE TO MY RECIPES
 Guardar receta|Save recipe
-Ver los pasos|See the steps
 Publicación|Post
 Eliminar publicación|Delete post
-Se quita del muro para todos.|It’s removed from the wall for everyone.
 Está bien, dejarla|It’s fine, keep it
 Revisada|Reviewed
 Denunciar|Report
@@ -1172,14 +1192,9 @@ Bloqueado|Blocked
 Bloqueados|Blocked
 Desbloquear|Unblock
 solo amigos|friends only
-Muro|Wall
-Mira qué se preparan los demás|See what others are brewing
-Comparte tus recetas y guarda las suyas|Share your recipes and save theirs
-No se puede cargar el muro|The wall can’t load
 Revisa la conexión.|Check your connection.
 Tus amigos aún no han compartido nada|Your friends haven’t shared anything yet
 Todavía no hay nada|Nothing here yet
-Comparte una receta tuya o invita a alguien.|Share one of your recipes or invite someone.
 Ver mi perfil|See my profile
 Para compartir y que te encuentren|To share and be found
 Nombre o usuario|Name or username
@@ -1231,15 +1246,13 @@ Publicaciones que alguien ha señalado|Posts someone has flagged
 Se gana invitando|Earned by inviting
 Con 5 amigos la tienes un año. Con 10, para siempre.|With 5 friends you get it for a year. With 10, forever.
 Tu acceso a la IA ha terminado.|Your access to the AI has ended.
-Mi perfil público|My public profile
-Recetas y fotos de los demás|Other people’s recipes and photos
 Con 5 amigos, un año de IA|With 5 friends, a year of AI
 Receta compartida por otra persona.|Recipe shared by someone else.
 `;
 export const words = Object.fromEntries(T.trim().split('\n').map(l => l.split('|')));
 export const rules = [
   [/^Hola, (.+), ¿qué te preparas hoy\?$/, 'Hi, $1, what are you brewing today?'], [/^Menos (.+)$/, 'Less $1'], [/^Más (.+)$/, 'More $1'],
-  [/^Sello (\d+): (.+)$/, 'Stamp $1: $2'], [/^Quitar (.+)$/, 'Remove $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^(.+): otro$/, '$1: other'],
+  [/^Mejor café: (.+)$/, 'Best coffee: $1'], [/^Mejor receta: (.+)$/, 'Best recipe: $1'], [/^Quitar (.+)$/, 'Remove $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^(.+): otro$/, '$1: other'],
   [/^Versión (\d+)$/, 'Version $1'], [/^Versión (\d+): (.+)$/, 'Version $1: $2'], [/^Abrir versión (\d+)$/, 'Open version $1'], [/^(v\d+), la mejor$/, '$1, the best'],
   [/^Versión (\d+) guardada\. La original sigue ahí\.$/, 'Version $1 saved. The original is still there.'], [/^Guardada como versión (\d+)$/, 'Saved as version $1'],
   [/^1 café en 1 día\.$/, '1 coffee in 1 day.'], [/^(\d+) cafés en 1 día\.$/, '$1 coffees in 1 day.'], [/^(\d+) cafés en (\d+) días\.$/, '$1 coffees in $2 days.'], [/^1 café en (\d+) días\.$/, '1 coffee in $1 days.'],

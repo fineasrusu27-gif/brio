@@ -22,11 +22,11 @@ function Flavor({ b, set }) {
 }
 /* Una preparación: valoración, sensaciones y todos sus datos */
 export function Cup({ id }) {
-  const b = get('brew', id); if (!b) return html`<${Head} up=${['journal']} /><${Empty} title="Esta preparación ya no está" text="Puede que la hayas eliminado en otro dispositivo." />`;
+  const b = get('brew', id); if (!b) return html`<${Head} up=${['journal', 'brews']} /><${Empty} title="Esta preparación ya no está" text="Puede que la hayas eliminado en otro dispositivo." />`;
   const c = get('coffee', b.coffeeId), r = get('recipe', b.recipeId), m = method(b.method), g = grinder(b.grinderId), esp = b.type === 'espresso', set = p => patch('brew', id, p), fresh = !b.rating && !b.tags?.length;
   const tags = v => { const n = v.at(-1); set({ tags: n === 'perfect' ? ['perfect'] : v.filter(x => x !== 'perfect') }); };
-  const del = async () => { if (await ask('Eliminar preparación', 'Desaparece del Journal y de tus estadísticas.', 'Eliminar')) { remove('brew', id); back('journal'); } };
-  return html`<${Head} up=${['journal']} title=${fresh ? '¿Cómo ha quedado?' : b.coffeeName || m.name} sub=${join(fresh ? b.coffeeName : null, m.name, `${fdate(b.at, { day: 'numeric', month: 'long' })}, ${ftime(b.at)}`)}><${Fav} kind="brew" doc=${b} /><button class="ib" aria-label="Más opciones" onClick=${() => menu(b.coffeeName || m.name, [['Añadir a una colección', () => addToCollection('brew', id)], r && ['Ver la receta', () => go('recipe', r.id)], c && ['Ver el café', () => go('coffee', c.id)], ['Eliminar', del]])}><${Icon} n="more" /></button><//>
+  const del = async () => { if (await ask('Eliminar preparación', 'Desaparece del Journal y de tus estadísticas.', 'Eliminar')) { remove('brew', id); back('journal', 'brews'); } };
+  return html`<${Head} up=${['journal', 'brews']} title=${fresh ? '¿Cómo ha quedado?' : b.coffeeName || m.name} sub=${join(fresh ? b.coffeeName : null, m.name, `${fdate(b.at, { day: 'numeric', month: 'long' })}, ${ftime(b.at)}`)}><${Fav} kind="brew" doc=${b} /><button class="ib" aria-label="Más opciones" onClick=${() => menu(b.coffeeName || m.name, [['Añadir a una colección', () => addToCollection('brew', id)], r && ['Ver la receta', () => go('recipe', r.id)], c && ['Ver el café', () => go('coffee', c.id)], ['Eliminar', del]])}><${Icon} n="more" /></button><//>
     <div class="cols"><div>
     <${Section} title="Tu valoración"><${Rate} id="cup-rate" value=${b.rating} onChange=${rating => set({ rating })} /><//>
     <${Section} title="Qué has notado"><${Flavor} b=${b} set=${set} /><${Chips} items=${Object.entries(TAGS)} value=${b.tags || []} onChange=${tags} label="Sensaciones" /><div class="field" style="margin-top:22px"><label for="cup-c">Comentarios</label><textarea id="cup-c" rows="3" maxlength="2000" placeholder="Lo que quieras recordar de esta taza" value=${b.comment || ''} onInput=${e => set({ comment: e.target.value })} /></div><//>
@@ -45,7 +45,7 @@ export function Optimize({ id }) {
   const r = r0 && (b.grind != null && b.grind !== r0.grind ? { ...r0, grind: b.grind, grindText: b.grindText } : r0), m = r && method(r.method);
   const run = async () => { set(null); const x = await aiDiagnose({ recipe: r, brew: b, method: m }); if (alive.current) set(x); };
   useEffect(() => { if (r) run(); return () => { alive.current = false; }; }, []);
-  if (!r) return html`<${Head} up=${['journal']} title="Falta la receta" sub="Esta preparación ya no tiene receta, así que no hay nada que ajustar." />`;
+  if (!r) return html`<${Head} up=${['journal', 'brews']} title="Falta la receta" sub="Esta preparación ya no tiene receta, así que no hay nada que ajustar." />`;
   if (!d) return html`<${Thinking} text=${state.ai ? 'El barista está analizando tu taza…' : 'Analizando tu taza…'} />`;
   const base0 = get('recipe', d.baseId) || r0, base = base0.id === r.id ? r : base0, g = grinder(base.grinderId), F = family(r0.rootId || r0.id), next = d.change && applyChange(base, { ...d.change, why: d.why }, { method: m, grinder: g, version: Math.max(...F.map(v => v.version || 1)) + 1 });
   const accept = to => { const n = save('recipe', { ...next, why: [{ param: PARAMS[d.change.param], reason: d.why }], expect: d.expect, source: d.source }); patch('brew', id, { advice: d.summary }); toast(`Versión ${n.version} guardada. La original sigue ahí.`); go(to, n.id, true); };

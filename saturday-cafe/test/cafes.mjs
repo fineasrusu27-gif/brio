@@ -5,7 +5,7 @@ const osm = http.createServer((q, s) => { let b = ''; q.on('data', d => b += d);
   if (q.url === '/o') return caido ? send({}, 504) : send({ elements: [{ type: 'node', id: 1, lat: 44.43, lon: 26.1, tags: { name: 'Bistro', amenity: 'cafe' } }, { type: 'way', id: 2, center: { lat: 44.44, lon: 26.1 }, tags: { name: 'Origo', cuisine: 'coffee_shop', 'addr:street': 'Lipscani', 'addr:housenumber': '9' } }, { type: 'node', id: 3, lat: 1, lon: 1, tags: { name: 'Lejos' } }] });
   if (q.url.startsWith('/api/')) return send({ features: [{ properties: { osm_type: 'N', osm_id: 7, name: 'Reserva', osm_value: 'cafe' }, geometry: { coordinates: [10.0, 50.0] } }] }); send([], 404); }); });
 await new Promise(ok => osm.listen(8796, '127.0.0.1', ok));
-const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', '9341', '--persist-to', fs.mkdtempSync(path.join(os.tmpdir(), 'saturday-')), '--var', 'OVERPASS:http://127.0.0.1:8796/o', '--var', 'PHOTON:http://127.0.0.1:8796', '--var', 'GEOCODER:http://127.0.0.1:8796'], { stdio: 'ignore', detached: true });
+const w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', '9343', '--persist-to', fs.mkdtempSync(path.join(os.tmpdir(), 'saturday-')), '--var', 'OVERPASS:http://127.0.0.1:8796/o', '--var', 'PHOTON:http://127.0.0.1:8796', '--var', 'GEOCODER:http://127.0.0.1:8796'], { stdio: 'ignore', detached: true });
 const end = c => { try { process.kill(-w.pid); } catch {} process.exit(c); };
 try {
   for (let i = 0; i < 80; i++) { if (await fetch(URL + 'api/me').then(r => r.status === 401, () => 0)) break; await new Promise(r => setTimeout(r, 500)); }

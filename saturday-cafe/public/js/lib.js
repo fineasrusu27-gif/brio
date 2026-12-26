@@ -16,10 +16,18 @@ export const debounce = (f, ms) => { let t; const g = (...a) => { clearTimeout(t
 
 /* Rutas en el hash: #vista o #vista-id */
 export const route = () => { const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('-'); return i < 0 ? { v: h || 'home', id: '' } : { v: h.slice(0, i), id: h.slice(i + 1) }; };
-let depth = 0, dir = '';
-export const takeDir = () => { const d = dir; dir = ''; return d; }; // hacia dónde se mueve la página: fwd, back, left, right
-export const go = (v, id, replace, d = 'fwd') => { const h = '#' + v + (id ? '-' + id : ''); dir = d; if (replace) { history.replaceState(null, '', h); dispatchEvent(new HashChangeEvent('hashchange')); } else { depth++; location.hash = h; } };
-export const back = (fallback = 'home', id) => { dir = 'back'; if (depth > 0) { depth--; history.back(); } else go(fallback, id, true, 'back'); };
+const here = () => location.hash || '#home', stack = [here()]; let dir = '', since = 0;
+/* Hacia dónde se mueve la página: fwd, back, left, right. Si nadie lo ha dicho, es el gesto o el botón del móvil */
+export const takeDir = () => {
+  const d = dir, h = here(); dir = ''; if (d) return d;
+  const i = stack.length > 1 ? stack.lastIndexOf(h, stack.length - 2) : -1; if (i >= 0) { stack.length = i + 1; return 'back'; } stack.push(h); return 'fwd';
+};
+export const go = (v, id, replace, d = 'fwd') => { const h = '#' + v + (id ? '-' + id : ''); if (h === here()) return scrollTo({ top: 0, behavior: 'smooth' }); dir = d || 'none'; if (replace) { stack[stack.length - 1] = h; history.replaceState(null, '', h); dispatchEvent(new HashChangeEvent('hashchange')); } else { stack.push(h); location.hash = h; } };
+/* Vuelve a la página anterior distinta de esta; un segundo toque mientras tanto no hace nada */
+export const back = (fallback = 'home', id) => {
+  if (dir === 'back' && Date.now() - since < 600) return; since = Date.now(); let k = 1; while (k < stack.length && stack[stack.length - 1 - k] === here()) k++;
+  if (k < stack.length) { dir = 'back'; stack.length -= k; history.go(-k); } else go(fallback, id, true, 'back');
+};
 
 const I = {
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', bean: 'M6 6c4-4 10-3 12 1s0 9-4 11-9 1-10-3 0-7 2-9zM17 6c-2 4-9 5-11 12', brew: 'M5 5h14l-5 10h-4zM8 19h8M12 15v4', journal: 'M6 4h12v16H6zM9 9h6M9 13h4', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM5 20c1-4 4-5 7-5s6 1 7 5',

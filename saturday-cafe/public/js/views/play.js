@@ -1,5 +1,5 @@
 // El juego del día: uno distinto cada día, sin puntos ni marcas
-import { html, useState, useEffect, useRef, go, toast } from '../lib.js';
+import { html, useState, useEffect, useRef, go, toast, Icon } from '../lib.js';
 import { Head, Art, Cups } from '../ui.js';
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /* Lienzo nítido que avisa de cada trazo en unidades de 0 a 400 */
@@ -70,5 +70,5 @@ function Tower() {
 }
 const GAMES = [['Apila las tazas', Tower], ['Ordena las letras', Word], ['Moja todo el café', Bloom], ['Encuentra la pareja', Pairs], ['Dibuja en tu café', Latte]];
 export const gameOf = (d = new Date()) => { const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), w = day - 20813; return (w % GAMES.length + GAMES.length) % GAMES.length; };
-export const PlayCard = () => html`<button class="playc" onClick=${() => go('play')}><span class="grow"><small>El juego de hoy</small><b>${GAMES[gameOf()][0]}</b></span></button>`;
+export const PlayCard = () => html`<button class="slim" onClick=${() => go('play')}><${Icon} n="play" /><b>Juego diario</b><small>${GAMES[gameOf()][0]}</small><${Icon} n="next" s=${16} /></button>`;
 export function Play({ id }) { const [t, G] = GAMES[/^[0-4]$/.test(id) ? +id : gameOf()]; return html`<${Head} title=${t} sub="Mañana, otro distinto." /><div class="game"><${G} /></div>`; }

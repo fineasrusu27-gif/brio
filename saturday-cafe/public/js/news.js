@@ -1,14 +1,13 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-26e', NEWS = [
-  ['Empezar', 'Una foto de la bolsa o cuatro datos, y te digo cómo hacerlo. Sin guardar el café.'],
-  ['El muro, más vivo', 'Comentarios, la foto del día y un buscador de amigos mejor.'],
-  ['Tu racha', 'Los días seguidos que llevas con café, al abrir la app.'],
-  ['Invita y gana', 'Con 5 amigos, un año de IA. Con 10, para siempre.'],
-  ['Tarjeta de sellos', 'Un sello por cada pop-up. Lo consigues con una foto del evento.'],
-  ['Un juego cada día', 'Abajo del todo, en Inicio. Sin puntos.'],
-  ['Tus cafés', 'Tu colección sigue igual. Ahora está en Profile.'],
+const V = '2026-12-27a', NEWS = [
+  ['Barista, en el centro', 'El botón blanco del menú. Está en todas partes.'],
+  ['Tu perfil', 'Toca tu cara, arriba a la derecha. Pon tu foto, un fondo y tus favoritos.'],
+  ['Un feed más simple', 'Cuadraditos por semanas. Toca uno para verlo y comentar.'],
+  ['Tus recetas, por café', 'Primero el origen y el nombre. Debajo, cómo se hace.'],
+  ['Apuntar una degustación', 'Ahora es lo primero del Journal.'],
+  ['Mi mes en café', 'Una imagen con tu mes para compartir. En Journal, Preparaciones.'],
 ];
 const seen = () => prefs().news === V || ls.get('sc.news') === V, mark = () => { ls.set('sc.news', V); if (prefs().news !== V) setPrefs({ news: V }); };
 export const openNews = () => sheet('Novedades', () => html`<ul class="news">${NEWS.map(([t, x]) => html`<li><b>${t}</b><span>${x}</span></li>`)}</ul>`);

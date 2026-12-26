@@ -49,13 +49,18 @@ Los márgenes de `js/data.js` son estimaciones publicadas, cada una con su fuent
 
 Preact y htm, Inter (OFL), Natural Earth (dominio público), cafeterías de OpenStreetMap (ODbL) con Overpass, y Photon o Nominatim de reserva. Son servidores públicos para poco uso: cada ciudad se guarda 14 días, y con mucho tráfico conviene cambiar `OVERPASS`, `PHOTON` y `GEOCODER`.
 
-## Amigos, muro e invitaciones
+## Amigos, feed e invitaciones
 
 - `src/social.js`: usuarios, amigos, publicaciones, me gusta, bloqueos y denuncias. Nadie aparece ante los demás hasta que elige un `@usuario`; el correo no se enseña nunca. Una publicación con 3 denuncias deja de verse.
 - Una invitación cuenta cuando la persona invitada crea su cuenta desde el enlace y apunta su primer café. Con 5, un año de IA; con 10, para siempre.
 - Código de quien lleva la app: da la IA sin invitar y permite revisar denuncias. Vale para 3 cuentas. En el repositorio solo está su huella, `OWNER_HASH` en `wrangler.jsonc`. Para cambiarlo: elige un código largo y al azar, quita los guiones, ponlo en mayúsculas y guarda su SHA-256.
-- El muro tiene comentarios (los borra quien los escribe, quien publicó o quien lleva la app), avisos y una fila con las fotos de tus amigos de las últimas 24 horas. El buscador de personas ignora tildes y mayúsculas y acepta un enlace de invitación.
+- El feed agrupa por semanas y por persona, en cuadraditos. Tocar uno abre la publicación, con comentarios (los borra quien los escribe, quien publicó o quien lleva la app). El buscador de personas ignora tildes y mayúsculas y acepta un enlace de invitación.
+- Perfil: foto, fondo, latte art, mejor café y mejor receta. Tabla `profiles`; la pantalla es `js/views/card.js`. Esas dos fotos las ve cualquiera que pueda ver el perfil.
 - Prueba: `node test/social.mjs`.
+
+## Navegación
+
+`js/lib.js` lleva su propia lista de pantallas visitadas para saber si se va hacia delante o hacia atrás. Cada pantalla va dentro de `Safe` (`js/ui.js`): si una falla, el menú y el resto siguen funcionando.
 
 ## Empezar
 

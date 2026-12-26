@@ -1,7 +1,7 @@
 import { html, useState, go, norm, join, fdate, dec, Icon, toast, ask, back, sheet, closeSheet, plural, num } from '../lib.js';
 import { state, get, list, save, patch, remove, brews, setPrefs, prefs, grinders, grinder, ratingOf, currentCoffee, backend } from '../store.js';
 import { Head, Section, Row, Empty, Facts, Fav, Stars, Tabs, Fields, useForm, Photo, Chips, Art } from '../ui.js';
-import { DocRow, coffeeLine, recipeName, recipeLine, addToCollection, menu, allMethods, method } from '../shared.js';
+import { DocRow, coffeeLine, way, recipeLine, addToCollection, menu, allMethods, method } from '../shared.js';
 import { PROCESSES, ORIGINS, VARIETIES, NOTES, PROFILES, ROASTS } from '../data.js';
 import { daysSince } from '../engine.js';
 import { scanBag, aiError } from '../ai.js';
@@ -40,7 +40,7 @@ export function Coffee({ id }) {
     <${Section} title="La bolsa"><${Facts} items=${[['Tostado', fdate(c.roastDate)], ['Comprado', fdate(c.buyDate)], ['Abierto', fdate(c.openDate)], ['Peso', c.weight && `${dec(c.weight)} g`], ['Precio', c.price && `${dec(c.price, 2)} €`], ['Molino', grinder(c.grinderId) && `${grinder(c.grinderId).brand} ${grinder(c.grinderId).model}`], ['Método', c.methodId && method(c.methodId).name], ['Máquina', c.machine], ['Agua', c.water], ['Filtros y accesorios', c.gear]]} />${c.comment && html`<p class="note">${c.comment}</p>`}<//>
     </div><div>
     ${top && html`<${Section} title="Tu mejor taza"><div class="rows"><${DocRow} k="brew" d=${top} /></div><//>`}
-    <${Section} title="Recetas">${latest.length ? html`<div class="rows">${latest.map(r => html`<${Row} title=${recipeName(r) + (r.version > 1 ? ` v${r.version}` : '')} sub=${recipeLine(r)} right=${html`<${Stars} v=${ratingOf('recipeId', r.id)} />`} onClick=${() => go('recipe', r.id)} />`)}</div>` : html`<p class="dim">Pulsa Preparar para crear la primera.</p>`}<//>
+    <${Section} title="Recetas">${latest.length ? html`<div class="rows">${latest.map(r => html`<${Row} title=${(r.title || way(r)) + (r.version > 1 ? ` v${r.version}` : '')} sub=${recipeLine(r)} right=${html`<${Stars} v=${ratingOf('recipeId', r.id)} />`} onClick=${() => go('recipe', r.id)} />`)}</div>` : html`<p class="dim">Pulsa Preparar para crear la primera.</p>`}<//>
     ${B.length > 0 && html`<${Section} title="Preparaciones"><div class="rows">${B.slice(0, 6).map(b => html`<${Row} title=${method(b.method).name} sub=${join(fdate(b.at, { day: 'numeric', month: 'long' }), b.comment)} right=${html`<${Stars} v=${b.rating} />`} onClick=${() => go('cup', b.id)} />`)}</div><//>`}
     </div></div>`;
 }

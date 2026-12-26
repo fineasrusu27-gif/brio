@@ -4,6 +4,7 @@ import { get, list, save, brews, prefs, setPrefs } from './store.js';
 import { Row, Pick, Stars } from './ui.js';
 import { method, titleOf, homeSip } from './shared.js';
 import { SIPS } from './data.js';
+import { openRecap } from './recap.js';
 const day = date => get('day', date.replaceAll('-', '')), put = (date, p) => save('day', { date, cups: [], none: false, ...day(date), ...p, id: date.replaceAll('-', '') });
 export const addCup = (date, d, w) => put(date, { none: false, cups: [...(day(date)?.cups || []), { d, w, at: Date.now() }] });
 export const restDay = (date, none = true) => put(date, { none });
@@ -32,5 +33,5 @@ export function Month() {
   const cups = Object.values(D).reduce((a, d) => a + d.n, 0), days = Object.values(D).filter(d => d.n).length, name = first.toLocaleDateString(loc, { month: 'long', ...(y !== +T.slice(0, 4) && { year: 'numeric' }) });
   return html`<section class="sec month"><div class="sech"><h2>${name.replace(/^./, c => c.toUpperCase())}</h2><div class="mv"><button class="ib" aria-label="Mes anterior" onClick=${() => move(-1)}><${Icon} n="back" s=${18} /></button><button class="ib flip" aria-label="Mes siguiente" disabled=${ym >= T.slice(0, 7)} onClick=${() => move(1)}><${Icon} n="back" s=${18} /></button></div></div>
     <div class="cal" key=${ym}>${(lang === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'X', 'J', 'V', 'S', 'D']).map(x => html`<i aria-hidden="true">${x}</i>`)}${Array.from({ length: blank }, () => html`<span />`)}${Array.from({ length: len }, (_, i) => { const date = `${ym}-${String(i + 1).padStart(2, '0')}`, d = D[date] || { n: 0 }; return html`<button class=${(d.n ? 'on' : d.none ? 'no' : '') + (d.n > 1 ? ' two' : '')} style=${`--i:${i}`} aria-current=${date === T ? 'date' : null} disabled=${date > T} aria-label=${`${fdate(date, { day: 'numeric', month: 'long' })}: ${d.n ? plural(d.n, 'café') : d.none ? 'sin café' : 'nada apuntado'}`} onClick=${() => openDay(date)}><span>${i + 1}</span></button>`; })}</div>
-    <p class="dim">${cups ? `${plural(cups, 'café')} en ${plural(days, 'día')}.` : 'Toca un día para apuntarlo.'}</p></section>`;
+    <p class="dim">${cups ? `${plural(cups, 'café')} en ${plural(days, 'día')}.` : 'Toca un día para apuntarlo.'}</p>${cups > 0 && html`<button class="slim" onClick=${() => openRecap(ym)}><${Icon} n="share" /><b>Mi mes en café</b><small>Compartir</small><${Icon} n="next" s=${16} /></button>`}</section>`;
 }

@@ -1,7 +1,7 @@
 // Empezar: una foto de la bolsa o cuatro datos, cómo lo haces, y sale la primera receta. No hace falta guardar el café.
 import { html, useState, go, sheet, closeSheet, toast, plural, shrink, Icon } from '../lib.js';
 import { state, list, get, prefs } from '../store.js';
-import { Head, AiPill, Chips, Field } from '../ui.js';
+import { Head, Chips, Field } from '../ui.js';
 import { allMethods, aboutName, hasAbout } from '../shared.js';
 import { ORIGINS, PROCESSES, ROASTS, VARIETIES } from '../data.js';
 import { scanBag, aiError } from '../ai.js';
@@ -29,5 +29,5 @@ export function Start({ id }) {
   if (busy) return html`<${Thinking} text=${state.ai ? 'El barista está preparando tu receta…' : 'Calculando…'} />`;
   const make = p => { setB(true); scrollTo(0, 0); cook({ ...p, ...S }).catch(() => { setB(false); toast('No ha salido bien. Vuelve a intentarlo.'); }); };
   if (id === 'how') return html`<${Head} up=${['start']} title="¿Cómo lo haces?" sub=${get('coffee', v.coffeeId)?.name || aboutName(v.about)} /><div class="sqs many"><${Tile} m="espresso" title="Espresso" onClick=${() => make({ type: 'espresso' })} />${(few ? kit : allMethods()).map(m => html`<${Tile} key=${m.id} m=${m} title=${m.name} onClick=${() => make({ type: 'filter', method: m.id })} />`)}${few && html`<${Tile} icon="more" title="Ver todos" onClick=${() => setE(true)} />`}</div>`;
-  return html`<div class="lab2 about"><${Head} up=${['brew']} title="¿Qué café tienes?" sub="Marca lo que sepas." /><${About} value=${v} onChange=${set} /><div class="bulk"><button class="btn" onClick=${() => go('start', 'how')}>${known ? 'SIGUIENTE' : 'NO LO SÉ, SEGUIR'}</button></div></div>`;
+  return html`<div class="lab2 about"><${Head} up=${['home']} title="¿Qué café tienes?" sub="Marca lo que sepas." /><${About} value=${v} onChange=${set} /><div class="bulk"><button class="btn" onClick=${() => go('start', 'how')}>${known ? 'SIGUIENTE' : 'NO LO SÉ, SEGUIR'}</button></div></div>`;
 }
