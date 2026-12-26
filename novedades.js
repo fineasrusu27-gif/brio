@@ -1,5 +1,8 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:13,dia:'2026-12-26',
+ es:[['yo','Tu personaje, mejorado','El maniquí estrena cara y todos los personajes tienen manos nuevas que agarran de verdad.']],
+ en:[['yo','A better character','The mannequin has a new face, and every character has new hands that really grip.']]},
 {v:12,dia:'2026-12-26',
  es:[['dots','Dominadas bien hechas','Tu personaje ya no atraviesa la barra al subir.']],
  en:[['dots','Better pull-ups','Your character no longer goes through the bar on the way up.']]},
