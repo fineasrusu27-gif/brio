@@ -219,6 +219,27 @@ Códigos, regalos, mensajes y cómo va|Codes, gifts, messages and how it’s goi
 Mis fotos|My photos
 Así ven tu perfil los demás|How others see your profile
 Avisos, tu semana, juego y curiosidad|Notifications, your week, game and coffee fact
+Segundo material|Second material
+Cordón|Rope
+Perlas|Beads
+Brillantes|Pavé
+Moneda|Coin
+Laurel|Laurel
+Mejorarlo|Improve it
+CAMBIAR ESTE DISEÑO|CHANGE THIS DESIGN
+Se cambia también a quien ya lo tiene.|It also changes for everyone who has it.
+Guardar como nuevo|Save as new
+Cambiado para quien lo tiene|Changed for everyone who has it
+Tu etiqueta|Your label
+Lo que pone junto a tu nombre|What it says next to your name
+Qué pone|What it says
+Estilo|Style
+Dorada|Gold
+Blanca|White
+Borde|Outline
+Solo texto|Text only
+Oculta|Hidden
+Etiqueta cambiada|Label changed
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
 Los hace el fundador y te llegan con un código.|The founder makes them and you get them with a code.

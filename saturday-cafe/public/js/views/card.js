@@ -3,7 +3,7 @@ import { html, useState, sheet, closeSheet, toast, asis, dec, join, go, shrink, 
 import { api, backend, photoUrl, prefs, setPrefs, get, list, grinders, ratingOf } from '../store.js';
 import { Art, Stain, Row, Facts, Stars, choose } from '../ui.js';
 import { circle, refresh, social } from '../social.js';
-import { Face, mine } from '../face.js';
+import { Badge, Face, mine } from '../face.js';
 import { menu, method, coffeeTitle, coffeeLine, recipeName, recipeSub } from '../shared.js';
 import { CoverTile, ThingPick, openCode } from './gifts.js';
 import { CoverThing } from '../frames.js';
@@ -55,5 +55,5 @@ export function Card({ p, own, nums, children }) {
   const T = themeOf(p.frame);
   return html`<section class=${'pcard' + (baseOf(p.cover) === 'light' ? ' lit' : '')}><${Cover} k=${p.cover} seed=${p.pid || ''} />
     ${own ? html`<button class="facein" aria-label="Cambiar foto de perfil" onClick=${face}><${Face} p=${p} big /><i><${Icon} n="camera" s=${14} /></i></button><button class="ib sty" aria-label="Personalizar" onClick=${social() ? openCode : style}><${Icon} n="edit" s=${19} /></button>` : html`<${Face} p=${p} big />`}
-    <div class="pinfo"><h1>${asis(p.name || '')}</h1>${p.boss ? html`<p class="tagf">Fundador</p>` : T && T.id !== 'classic' && html`<p class=${'tagf t-' + T.id}>${T.name}</p>`}${p.handle && html`<p class="sub">${asis('@' + p.handle)}</p>`}${nums}${p.bio && html`<p class="bio">${asis(p.bio)}</p>`}${own && social() && html`<button class="txt" onClick=${() => editMe()}>${!p.handle ? 'Elige tu usuario' : p.bio ? 'Editar' : 'Añadir algo sobre ti'}</button>`}</div>${children && html`<div class="pact">${children}</div>`}</section><${Pins} p=${p} own=${own} />`;
+    <div class="pinfo"><h1>${asis(p.name || '')}</h1>${p.boss ? html`<${Badge} p=${p} cls="tagf" />` : T && T.id !== 'classic' && html`<p class=${'tagf t-' + T.id}>${T.name}</p>`}${p.handle && html`<p class="sub">${asis('@' + p.handle)}</p>`}${nums}${p.bio && html`<p class="bio">${asis(p.bio)}</p>`}${own && social() && html`<button class="txt" onClick=${() => editMe()}>${!p.handle ? 'Elige tu usuario' : p.bio ? 'Editar' : 'Añadir algo sobre ti'}</button>`}</div>${children && html`<div class="pact">${children}</div>`}</section><${Pins} p=${p} own=${own} />`;
 }

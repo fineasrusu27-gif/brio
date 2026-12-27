@@ -5,7 +5,7 @@ import { Head, Section, Switch } from '../ui.js';
 import { state, subscribe } from '../store.js';
 import { circle, refresh, say, WHY, social, gift, giftDone, giftLink } from '../social.js';
 import { Thing } from '../frames.js';
-import { Face, mine } from '../face.js';
+import { Badge, Face, mine } from '../face.js';
 import { THEMES, MADE, METALS, CUTS, FINISH, THINGS, RARE_THINGS, kindOf, tuneOf, tuned, made, isFrame, baseOf, thingOf, withThing } from '../themes.js';
 import { COVERS, Cover, wear } from './card.js';
 export const pretty = c => c.replace(/^(SAT)(\w{4})(\w{4})$/, '$1-$2-$3');
@@ -31,7 +31,7 @@ export function ThingPick({ c, onPick, all }) {
     ${o && html`<div class="seg mini two" role="group" aria-label="Cuántos">${['Uno', 'Tres'].map((t, i) => html`<button type="button" aria-pressed=${o.n === i + 1} onClick=${() => onPick(withThing(c, { ...o, n: i + 1 }))}>${t}</button>`)}</div>`}`;
 }
 /* Así se ve puesto */
-export const Look = ({ frame, cover, tag }) => html`<section class="pcard mid"><${Cover} k=${cover} seed=${circle.me?.pid || ''} /><${Face} p=${{ ...mine(), frame }} big /><h1>${asis(mine().name || '')}</h1>${tag && html`<p class=${'tagf l-' + tag.id}>${tag.name}</p>`}</section>`;
+export const Look = ({ frame, cover, tag }) => html`<section class="pcard mid"><${Cover} k=${cover} seed=${circle.me?.pid || ''} /><${Face} p=${{ ...mine(), frame }} big /><h1>${asis(mine().name || '')}</h1>${tag && (tag.id === 'founder' && mine().boss ? html`<${Badge} p=${mine()} cls="tagf" />` : html`<p class=${'tagf l-' + tag.id}>${tag.name}</p>`)}</section>`;
 /* Lo que trae el regalo, ya puesto. En la prueba de quien lleva la app no se guarda nada */
 export function Won({ got, trial }) {
   const L = sets(got.items), F = L.flatMap(t => t.frames)[0], C = L.flatMap(t => t.covers)[0], t = L[0], [busy, setB] = useState(false);

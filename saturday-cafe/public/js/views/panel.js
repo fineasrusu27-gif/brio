@@ -4,12 +4,13 @@ import { api } from '../store.js';
 import { Head, Section, Row, Empty, Chips, Switch } from '../ui.js';
 import { circle, refresh, say, WHY } from '../social.js';
 import { openManage } from './manage.js';
+import { openTag } from './tag.js';
 import { Face, Nm, mine } from '../face.js';
-import { THEMES, itemsOf, isFrame, made, baseOf } from '../themes.js';
+import { THEMES, itemsOf, isFrame, made, baseOf, golden } from '../themes.js';
 import { Cover } from './card.js';
 import { names, pretty, send, copy, pieceName, GiftBox } from './gifts.js';
 /* Lo diseñado en el taller. El oro no sale: es solo de quien lleva la app */
-const Mine = () => (circle.me?.items || []).filter(k => made(baseOf(k)) && made(baseOf(k)).metal !== 'gold');
+const Mine = () => (circle.me?.items || []).filter(k => made(baseOf(k)) && !golden(made(baseOf(k))));
 export const Piece = ({ k, on, onClick, name }) => html`<button type="button" class=${isFrame(k) ? 'frt' : ''} aria-pressed=${on} onClick=${onClick}>${isFrame(k) ? html`<${Face} p=${{ ...mine(), frame: k }} big />` : html`<${Cover} k=${k} seed="x" />`}<span>${name || asis(pieceName(k))}</span></button>`;
 /* Los tres pasos que ve quien lo recibe, sin gastar ningún código */
 export const tryGift = items => sheet('Así le llega', () => html`<ol class="how"><li><b>Le mandas el enlace</b><p class="bub">Tienes un regalo en Saturday Cafe. Ábrelo aquí:<u>${asis(location.host + '/?g=MESA2027')}</u></p></li><li><b>Lo toca y entra</b><small>Si no tiene cuenta, la crea y el regalo le espera.</small></li><li><b>Abre la caja y se lo pone</b><small>No puede cambiarlo: solo llevarlo o quitárselo.</small></li></ol><div class="stack gap"><button class="btn" onClick=${() => sheet('Tienes un regalo', () => html`<${GiftBox} trial=${items} />`)}>PROBARLO</button></div>`);
@@ -46,6 +47,6 @@ export function Gifts() {
   if (circle.me && !circle.me.owner) return html`<${Head} up=${['codes']} title="Panel de fundador" /><${Empty} title="Solo para quien lleva la app" text="Si tienes un código, úsalo desde tu perfil." />`;
   return html`<${Head} up=${['profile']} title="Panel de fundador" />
     <div class="pnl" aria-label="Cómo va">${[[d?.people, 'personas'], [d?.fresh, 'nuevas esta semana'], [d?.photos, 'fotos esta semana'], [d?.rates, 'notas esta semana'], [d?.premium, 'Premium']].map(([n, t]) => html`<div><b>${n ?? '–'}</b><small>${t}</small></div>`)}<button onClick=${() => go('reports')}><b>${d?.reports ?? '–'}</b><small>denuncias</small></button></div>
-    <div class="folds"><${Row} title="Taller de marcos" sub="Diseña aros y fondos que nadie más tiene" right=${next} onClick=${() => go('studio')} /><${Row} title="Crear un código" sub="Para regalar marcos o Premium" right=${next} onClick=${() => sheet('Crear un código', () => html`<${NewCode} done=${load} />`)} /><${Row} title="Regalar a una persona" sub="Sin código. Le llega un aviso" right=${next} onClick=${() => sheet('¿A quién?', () => html`<${FindOne} />`)} /><${Row} title="Gestionar personas" sub="Su perfil, sus marcos y sus permisos" right=${next} onClick=${() => sheet('¿A quién?', () => html`<${FindOne} then=${openManage} />`)} /><${Row} title="Mensaje para todos" sub=${d?.word ? asis(d.word.text) : 'Sale arriba en Inicio'} right=${next} onClick=${() => sheet('Mensaje para todos', () => html`<${Word} was=${d?.word?.text} done=${load} />`)} /></div>
+    <div class="folds"><${Row} title="Taller de marcos" sub="Diseña aros y fondos que nadie más tiene" right=${next} onClick=${() => go('studio')} /><${Row} title="Tu etiqueta" sub="Lo que pone junto a tu nombre" right=${next} onClick=${openTag} /><${Row} title="Crear un código" sub="Para regalar marcos o Premium" right=${next} onClick=${() => sheet('Crear un código', () => html`<${NewCode} done=${load} />`)} /><${Row} title="Regalar a una persona" sub="Sin código. Le llega un aviso" right=${next} onClick=${() => sheet('¿A quién?', () => html`<${FindOne} />`)} /><${Row} title="Gestionar personas" sub="Su perfil, sus marcos y sus permisos" right=${next} onClick=${() => sheet('¿A quién?', () => html`<${FindOne} then=${openManage} />`)} /><${Row} title="Mensaje para todos" sub=${d?.word ? asis(d.word.text) : 'Sale arriba en Inicio'} right=${next} onClick=${() => sheet('Mensaje para todos', () => html`<${Word} was=${d?.word?.text} done=${load} />`)} /></div>
     ${L?.length > 0 && html`<${Section} title="Tus códigos"><div class="rows">${L.map(g => html`<${Row} key=${g.code} title=${asis(pretty(g.code))} sub=${asis(names(g.items))} right=${g.uses ? `${g.used} de ${g.uses}` : plural(g.used, 'uso')} onClick=${() => see(g)} />`)}</div><//>`}`;
 }
