@@ -32,6 +32,6 @@ function All() {
   return html`<div class="notes">${circle.asks.map(p => html`<${Ask} key=${p.pid} p=${p} />`)}${O.map(x => lineOwn(x, closeSheet))}${L.map(n => lineOf(n, closeSheet, null, true))}</div>${d && (L.length || circle.asks.length || O.length ? html`<p class="hint">Se borran una hora después de verlos.</p>` : html`<p class="dim">No tienes avisos nuevos. Aquí salen tus solicitudes, notas y comentarios.</p>`)}`;
 }
 /* Lo que quien lleva la app quiere decir a todos */
-export const Word = () => { const w = circle.word, k = 'dice:' + w?.id; return w && !seen().includes(k) && html`<section class="word1" aria-label="Mensaje del fundador"><p>${asis(w.text)}</p><button class="ib" aria-label="Quitar mensaje" onClick=${() => hide(k)}><${Icon} n="close" s=${16} /></button></section>`; };
+export const Word = () => { const w = circle.word, k = 'dice:' + w?.id; return w && !seen().includes(k) && html`<section class="word1" aria-label="Mensaje del CEO"><p>${asis(w.text)}</p><button class="ib" aria-label="Quitar mensaje" onClick=${() => hide(k)}><${Icon} n="close" s=${16} /></button></section>`; };
 export const openNotices = () => sheet('Avisos', () => html`<${All} />`);
 export const Bell = () => { const on = unread() || circle.asks.length > 0; return social() && html`<button class="ib ppl" aria-label=${on ? 'Avisos, hay nuevos' : 'Avisos'} onClick=${openNotices}><${Icon} n="bell" />${on && html`<i class="dot" />`}</button>`; };

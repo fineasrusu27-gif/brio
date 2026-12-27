@@ -208,11 +208,11 @@ comentario|comment
 comentarios|comments
 Te ha hecho un regalo|Sent you a gift
 Aquí salen tus solicitudes, notas y comentarios.|Your requests, ratings and comments show up here.
-Mensaje del fundador|Message from the founder
+Mensaje del CEO|Message from the CEO
 Quitar mensaje|Remove message
 No puedes puntuar tu foto.|You can’t rate your own photo.
 Elige qué regalas.|Choose what to give.
-Panel de fundador|Founder panel
+Panel de CEO|CEO panel
 Códigos, regalos, mensajes y cómo va|Codes, gifts, messages and how it’s going
 Mis fotos|My photos
 Así ven tu perfil los demás|How others see your profile
@@ -331,9 +331,14 @@ Ahora en Inicio:|On Home now:
 Entró el|Joined on
 Avisos con fecha|Notifications that clear
 Se borran solos una hora después de verlos.|They clear themselves an hour after you see them.
+Hoy|Today
+Ayer|Yesterday
+Hoy aún no hay fotos. Sube la primera.|No photos today yet. Upload the first one.
+Fotos por días|Photos by day
+Arriba, las de hoy. Abajo, las de cada día.|Today’s at the top. Each day’s below.
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
-Los hace el fundador y te llegan con un código.|The founder makes them and you get them with a code.
+Los hace el CEO y te llegan con un código.|The CEO makes them and you get them with a code.
 Luz|Light
 Arco|Arc
 Fundido|Fade
@@ -347,7 +352,6 @@ Rayo|Bolt
 Diamante|Diamond
 DISEÑAR UNO NUEVO|DESIGN A NEW ONE
 Marco de oro|Gold frame
-FUNDADOR|FOUNDER
 Marcas|Ticks
 Luz de oro|Gold light
 Arco de oro|Gold arc
@@ -469,7 +473,7 @@ No se ha podido escuchar el audio.|The audio couldn’t be heard.
 No se ha oído nada.|Nothing was heard.
 Prueba otra vez.|Try again.
 Da permiso al micrófono en los ajustes de tu móvil.|Allow the microphone in your phone settings.
-El fundador te ha quitado este permiso.|The founder has removed this permission.
+El CEO te ha quitado este permiso.|The CEO has removed this permission.
 Tu cuenta está suspendida.|Your account is suspended.
 Tienes un regalo.|You have a gift.
 Entra o crea tu cuenta y se abre solo.|Sign in or create your account and it opens by itself.
@@ -648,7 +652,7 @@ Aquí salen tus solicitudes, me gusta y comentarios.|Your requests, likes and co
 Personalizar|Customise
 Marco|Frame
 Sin marco|No frame
-Fundador|Founder
+CEO|CEO
 Oro|Gold
 Plata|Silver
 Granos|Beans

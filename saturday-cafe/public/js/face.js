@@ -16,7 +16,7 @@ export function Face({ p, big }) {
 export const mine = () => ({ pid: circle.me?.pid, name: myName() || circle.me?.name, face: myFace(), frame: myFrame(), boss: !!circle.me?.owner, tag: circle.me?.tag });
 /* La etiqueta de quien lleva la app: su texto y su estilo los elige en el panel */
 export const TAGS = [['gold', 'Dorada'], ['white', 'Blanca'], ['line', 'Borde'], ['text', 'Solo texto'], ['none', 'Oculta']];
-export const Badge = ({ p, cls }) => p.boss && p.tag?.s !== 'none' && html`<i class=${`${cls} tg-${p.tag?.s || 'gold'}`}>${p.tag?.t ? asis(p.tag.t) : 'Fundador'}</i>`;
+export const Badge = ({ p, cls }) => p.boss && p.tag?.s !== 'none' && html`<i class=${`${cls} tg-${p.tag?.s || 'gold'}`}>${p.tag?.t ? asis(p.tag.t) : 'CEO'}</i>`;
 /* El nombre, con su etiqueta al lado si lleva la app */
 export const Nm = ({ p }) => html`<b>${asis(p.name || '')}<${Badge} p=${p} cls="fnd" /></b>`;
 export const Me = () => html`<button class="meb" aria-label="Mi perfil" onClick=${() => go('profile')}><${Face} p=${mine()} /></button>`;

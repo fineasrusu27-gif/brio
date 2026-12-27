@@ -1,4 +1,4 @@
-import { html, useState, useEffect, useRef, asis, tr, go, back, dec, mmss, fshort, join, plural, sheet, closeSheet, toast, ask, Icon, debounce, lang, clamp } from '../lib.js';
+import { html, useState, useEffect, useRef, asis, tr, go, back, dec, mmss, fshort, join, plural, sheet, closeSheet, toast, ask, Icon, debounce, lang, loc, today, clamp } from '../lib.js';
 import { api, save, prefs, grinder, backend, photoUrl, list, touch } from '../store.js';
 import { Head, Section, Row, Empty, Art, Switch } from '../ui.js';
 import { circle, refresh, say, shareLink, social, link, unread, WHY } from '../social.js';
@@ -98,9 +98,9 @@ export function Post({ p, onGone, review, open }) {
     <footer><button class="gl" aria-pressed=${l[0]} aria-label=${`Me gusta, ${l[1]}`} onClick=${like}><${Icon} n="heart" s=${20} fill=${l[0]} />${l[1] || ''}</button>${chat}${r && !p.mine && html`<button class="gl wide" onClick=${() => keep(p)}><${Icon} n="book" s=${18} />Guardar receta</button>`}</footer>${last}${open && html`<${Talk} p=${p} />`}</article>`;
 }
 /* Un cuadradito: la foto con su nota, la receta o las primeras palabras */
-export function Cell({ p, i = 0, pos }) {
+export function Cell({ p, i = 0, pos, who }) {
   const r = p.recipe, n = r && nameOf(r), what = n ? n[0] : p.text || 'foto';
-  return html`<button class=${'cell' + (p.photo ? ' pic' : r ? '' : ' say1')} style=${`--i:${Math.min(i, 8)}`} aria-label=${`${p.by.name}: ${what}`} onClick=${() => go('post', p.id)}>${p.photo ? html`<img src=${photoUrl(p.photo)} alt="" loading="lazy" />` : r ? html`<${Art} m=${{ id: r.type === 'espresso' ? 'espresso' : r.method, kind: r.kind }} s=${64} /><b>${asis(n[0])}</b>` : html`<b>${asis(p.text)}</b>`}${pos && html`<span class="pos">${pos}</span>`}${p.photo && p.votes > 0 && html`<u><${Icon} n="star" s=${12} fill />${dec(p.avg)}</u>`}</button>`;
+  return html`<button class=${'cell' + (p.photo ? ' pic' : r ? '' : ' say1')} style=${`--i:${Math.min(i, 8)}`} aria-label=${`${p.by.name}: ${what}`} onClick=${() => go('post', p.id)}>${p.photo ? html`<img src=${photoUrl(p.photo)} alt="" loading="lazy" />` : r ? html`<${Art} m=${{ id: r.type === 'espresso' ? 'espresso' : r.method, kind: r.kind }} s=${64} /><b>${asis(n[0])}</b>` : html`<b>${asis(p.text)}</b>`}${pos && html`<span class="pos">${pos}</span>`}${who && html`<${Face} p=${p.by} />`}${p.photo && p.votes > 0 && html`<u><${Icon} n="star" s=${12} fill />${dec(p.avg)}</u>`}</button>`;
 }
 const Demo = () => demoOn() && html`<div class="demo"><span>Amigos de ejemplo. Solo los ves tú.</span><button class="txt" onClick=${() => setDemo(false)}>Quitar</button></div>`;
 const C = {}; let SEE = 'friends'; // lo último que se vio de cada lista: al volver aparece al momento
@@ -112,17 +112,23 @@ function Faces({ posts }) {
 }
 /* En Todos se va a descubrir gente: dos fotos por fila, cada una con su autor */
 const Tile = ({ p, i }) => html`<button class="tile" style=${`--i:${Math.min(i, 8)}`} aria-label=${`Ver la foto de ${p.by.name}`} onClick=${() => go('post', p.id)}><img src=${photoUrl(p.photo)} alt="" loading="lazy" /><span><${Face} p=${p.by} /><b>${asis(p.by.name)}</b>${p.votes > 0 && html`<u><${Icon} n="star" s=${13} fill />${dec(p.avg)}</u>`}</span></button>`;
-/* Primero, las fotos de quienes sigues, en grande. En Todos, las de cualquier cuenta pública */
+/* Las de días anteriores: una línea de cuadraditos por día, que se desliza */
+const dayName = d => { const x = new Date(d + 'T12:00'), y = new Date(); y.setDate(y.getDate() - 1); if (d === today(y)) return 'Ayer'; const t = x.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', ...(x.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }); return asis(t[0].toUpperCase() + t.slice(1)); };
+function Days({ posts }) {
+  const by = new Map(); for (const p of posts) { const d = today(new Date(p.at)); by.has(d) ? by.get(d).push(p) : by.set(d, [p]); }
+  return html`<div class="days">${[...by].map(([d, L]) => html`<section key=${d}><h3>${dayName(d)}</h3><div class="strip">${L.map((p, i) => html`<${Cell} key=${p.id} p=${p} i=${i} who />`)}</div></section>`)}</div>`;
+}
+/* Primero, las fotos de hoy de quienes sigues, en grande. En Todos, las de cualquier cuenta pública */
 export function Feed() {
   const [t, setT] = useState(SEE), [, r] = useState(0), [err, setE] = useState(false), [busy, setB] = useState(false), n = useRef(0), v = fresh, k = `${circle.me?.pid || ''}:${t}`, d = C[k];
   const load = async () => { const m = ++n.current; setE(false); try { const x = await api('wall/' + t), old = C[k]; if (m !== n.current) return; const last = x.posts.at(-1)?.at || 0, tail = old && old.v === v && x.more ? old.posts.filter(p => p.at < last) : []; C[k] = { v, posts: [...x.posts, ...tail], more: tail.length ? old.more : x.more }; r(i => i + 1); } catch { if (m === n.current) setE(true); } };
   useEffect(() => { load(); return () => { n.current++; }; }, [k, v]);
   useEffect(() => { refresh().catch(() => {}); let at = Date.now(); const f = () => { if (document.visibilityState === 'visible' && Date.now() - at > 6e4) { at = Date.now(); stale(); } }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
   const older = async () => { if (busy || !d?.posts.length) return; setB(true); try { const x = await api(`wall/${t}?before=${d.posts.at(-1).at}`), o = C[k], has = new Set(o.posts.map(p => p.id)); C[k] = { ...o, posts: [...o.posts, ...x.posts.filter(p => !has.has(p.id))], more: x.more }; } catch (e) { say(e); } setB(false); };
-  const drop = id => { for (const x of Object.values(C)) x.posts = x.posts.filter(y => y.id !== id); r(i => i + 1); }, alone = circle.me && !circle.friends.length && !circle.following.length, see = x => { SEE = x; setT(x); };
+  const drop = id => { for (const x of Object.values(C)) x.posts = x.posts.filter(y => y.id !== id); r(i => i + 1); }, alone = circle.me && !circle.friends.length && !circle.following.length, see = x => { SEE = x; setT(x); }, L = d?.posts || [], isNew = p => today(new Date(p.at)) >= today(), now = L.filter(isNew), past = L.filter(p => !isNew(p));
   return html`<${Demo} />${alone && html`<${Meet} />`}<div class="ftabs top" role="group" aria-label="De quién">${[['friends', 'Siguiendo'], ['all', 'Todos']].map(([x, y]) => html`<button aria-pressed=${t === x} onClick=${() => see(x)}>${y}</button>`)}</div>
-    ${t === 'all' && html`<p class="fhint"><span>Aquí ves a todo el mundo que tiene la cuenta pública.</span> <button onClick=${openPrivacy}>${circle.me?.closed ? 'La tuya es privada' : 'La tuya es pública'}</button></p>`}<${Faces} posts=${(d?.posts || []).filter(p => p.by)} />
-    <div class="feed" key=${t}>${t === 'all' ? d?.posts.length > 0 && html`<div class="tiles">${d.posts.map((p, i) => html`<${Tile} key=${p.id} p=${p} i=${i} />`)}</div>` : (d?.posts || []).map(p => html`<${Post} key=${p.id} p=${p} onGone=${drop} />`)}
+    ${t === 'all' && html`<p class="fhint"><span>Aquí ves a todo el mundo que tiene la cuenta pública.</span> <button onClick=${openPrivacy}>${circle.me?.closed ? 'La tuya es privada' : 'La tuya es pública'}</button></p>`}<${Faces} posts=${now.filter(p => p.by)} />
+    <div class="feed" key=${t}>${past.length > 0 && html`<h3 class="dayh">Hoy</h3>${!now.length && html`<p class="dim">Hoy aún no hay fotos. Sube la primera.</p>`}`}${t === 'all' ? now.length > 0 && html`<div class="tiles">${now.map((p, i) => html`<${Tile} key=${p.id} p=${p} i=${i} />`)}</div>` : now.map(p => html`<${Post} key=${p.id} p=${p} onGone=${drop} />`)}${past.length > 0 && html`<${Days} posts=${past} />`}
     ${!d && (err ? html`<${Empty} title="No se pueden cargar las fotos" text="Revisa la conexión." action="Reintentar" onAction=${load} />` : html`<div class="ghost" role="status" aria-label="Cargando" />`)}${d && !d.posts.some(p => !p.mine) && html`<${Empty} title=${t === 'friends' ? 'Quienes sigues aún no han subido fotos' : 'Aquí saldrán las fotos de los demás'} text=${t === 'friends' ? 'Mándales tu enlace o mira las de todos.' : 'Sube la tuya e invita a los tuyos.'} action=${t === 'friends' ? 'Ver las de todos' : demoOn() ? '' : 'Ver un ejemplo con amigos'} onAction=${() => t === 'friends' ? see('all') : setDemo(true)} />`}${d?.more && html`<button class="btn line" disabled=${busy} onClick=${older}>${busy ? 'Un momento…' : 'Ver más'}</button>`}</div>`;
 }
 /* Sin seguir a nadie todavía: por quién empezar. Quien lleva la app sale primero */

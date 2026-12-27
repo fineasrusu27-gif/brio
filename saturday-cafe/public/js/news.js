@@ -1,7 +1,8 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-31c', NEWS = [
+const V = '2026-12-31d', NEWS = [
+  ['Fotos por días', 'Arriba, las de hoy. Abajo, las de cada día.'],
   ['Avisos con fecha', 'Se borran solos una hora después de verlos.'],
   ['Seguidores', 'Sigue a quien quieras. Si te sigue también, ya sois amigos.'],
   ['Medias estrellas', 'Desliza el dedo por las estrellas: 4,5 también vale.'],

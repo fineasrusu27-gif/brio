@@ -1,6 +1,6 @@
 // Colecciones de marcos y fondos. Marco y fondo se eligen por separado. Las leen la app y el servidor: aquí se añade una nueva
 export const THEMES = [
-  { id: 'founder', name: 'Fundador', own: true, frames: [['boss', 'Marco de oro']], covers: [['bossbg', 'Fundador'], ['aurum', 'Oro'], ['ingot', 'Luz de oro'], ['ember', 'Luz cálida'], ['marble', 'Arco de oro'], ['dust', 'Línea de oro']] }, // solo de quien lleva la app
+  { id: 'founder', name: 'CEO', own: true, frames: [['boss', 'Marco de oro']], covers: [['bossbg', 'CEO'], ['aurum', 'Oro'], ['ingot', 'Luz de oro'], ['ember', 'Luz cálida'], ['marble', 'Arco de oro'], ['dust', 'Línea de oro']] }, // solo de quien lleva la app
   { id: 'love', name: 'Pareja', frames: [], covers: [['blush', 'Rubor'], ['velvet', 'Vino'], ['petal', 'Ondas rosas'], ['spark', 'Destellos']] },
   { id: 'family', name: 'Familia', premium: true, frames: [], covers: [['glow', 'Hogar'], ['dawn', 'Amanecer'], ['nest', 'Círculos']] },
   { id: 'barista', name: 'Barista', frames: [], covers: [['latte', 'Café'], ['steam', 'Vapor'], ['crema', 'Ondas de café']] },
