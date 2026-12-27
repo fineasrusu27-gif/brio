@@ -1,5 +1,8 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:14,dia:'2026-12-27',
+ es:[['star','Premium de regalo','Si te regalan 2 semanas de Premium, abre el enlace y se activa solo. Verás hasta qué día lo tienes.']],
+ en:[['star','Premium as a gift','If someone gives you 2 weeks of Premium, open the link and it turns on by itself. You will see how long it lasts.']]},
 {v:13,dia:'2026-12-26',
  es:[['yo','Tu personaje, mejorado','El maniquí estrena cara y todos los personajes tienen manos nuevas que agarran de verdad.']],
  en:[['yo','A better character','The mannequin has a new face, and every character has new hands that really grip.']]},
