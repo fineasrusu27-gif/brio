@@ -1,5 +1,8 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:15,dia:'2026-12-27',
+ es:[['lock','Por si olvidas la contraseña','Crea tu código de recuperación en Tu perfil, Tu cuenta. Guárdalo y podrás poner otra contraseña.']],
+ en:[['lock','In case you forget your password','Create your recovery code in Your profile, Your account. Keep it safe and you can set a new password.']]},
 {v:14,dia:'2026-12-27',
  es:[['star','Premium de regalo','Si te regalan 2 semanas de Premium, abre el enlace y se activa solo. Verás hasta qué día lo tienes.']],
  en:[['star','Premium as a gift','If someone gives you 2 weeks of Premium, open the link and it turns on by itself. You will see how long it lasts.']]},
