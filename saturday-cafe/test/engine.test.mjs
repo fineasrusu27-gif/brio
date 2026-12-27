@@ -63,3 +63,9 @@ test('la temperatura es siempre el último cambio que propone', () => {
 test('presión y preinfusión se pueden apagar', () => {
   const r = makeRecipe({ method: methodOf('espresso'), off: { pressure: true, preinf: true } }); assert.equal(r.pressure, null); assert.equal(r.preinf, null); assert.equal(r.dose, 18); assert.ok(!r.steps.some(s => /Preinf/.test(s.label)));
 });
+
+test('marcos retirados: pasan a anillos y el oro no se escapa', async () => {
+  const { fit, gifted, ringOf } = await import('../public/js/themes.js');
+  assert.equal(fit('silver'), ringOf('steel')); assert.equal(fit('fx_ruby.steel_rope_star_4_111_EVA'), ringOf('ruby')); assert.equal(fit('halo-210', true), ringOf('gold')); assert.equal(fit('halo'), ringOf('steel')); assert.equal(fit('fx_gold_plain_none_1_111_'), ''); assert.equal(fit('boss'), ''); assert.equal(fit('boss-201', true), 'boss-201'); assert.equal(fit('mist+heart1'), 'mist+heart1');
+  assert.deepEqual(gifted(['duo', 'hearts', 'velvet', 'premium']), [ringOf('rose'), 'velvet', 'premium']);
+});
