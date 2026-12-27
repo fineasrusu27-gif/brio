@@ -248,6 +248,22 @@ Diseña fondos que nadie más tiene|Design backgrounds nobody else has
 Para regalar marcos, fondos o Premium|To gift frames, backgrounds or Premium
 Clásico|Classic
 Marco clásico|Classic frame
+Color del fondo|Background colour
+Ondas rosas|Rose waves
+Destellos|Sparkles
+Amanecer|Sunrise
+Círculos|Circles
+Vapor|Steam
+Ondas de café|Coffee waves
+Cielo de plata|Silver sky
+Eclipse|Eclipse
+Haz|Beam
+Ondas|Waves
+Cielo|Sky
+Rayos|Rays
+Rayas|Stripes
+Cuadrícula|Grid
+Sin color|No colour
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
 Los hace el fundador y te llegan con un código.|The founder makes them and you get them with a code.
@@ -264,7 +280,7 @@ Rayo|Bolt
 Diamante|Diamond
 Un objeto en el fondo|An object in the background
 DISEÑAR UNO NUEVO|DESIGN A NEW ONE
-Anillo fundador|Founder ring
+Marco de oro|Gold frame
 FUNDADOR|FOUNDER
 Fondo fundador|Founder background
 Marcas|Ticks

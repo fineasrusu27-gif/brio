@@ -1,7 +1,6 @@
 // La cara de cada persona: su foto o, si no tiene, su inicial
 import { html, useState, useEffect, go, asis } from './lib.js';
 import { state, prefs, photoUrl } from './store.js';
-import { FrameArt } from './frames.js';
 import { circle } from './social.js';
 import { fit, lookOf } from './themes.js';
 const HUE = ['a', 'b', 'c', 'd', 'e'];
@@ -12,7 +11,7 @@ export const myFrame = () => { const f = fit(prefs().card?.frame ?? circle.me?.f
 export function Face({ p, big }) {
   const me = p.pid && p.pid === circle.me?.pid, id = me ? myFace() : p.face, fr = p.frame ?? (me ? myFrame() : ''), [bad, set] = useState(false), x = lookOf(fr); useEffect(() => set(false), [id]);
   const inner = id && !bad ? html`<img src=${photoUrl(id)} alt="" onError=${() => set(true)} />` : asis((p.name || '?').trim()[0].toUpperCase());
-  return html`<i class=${`face f-${tint(p.pid || 'yo')}` + (big ? ' big' : '') + (x?.frame ? ` framed k-${x.text ? 'boss' : 'ring'} mt-${x.metal} w${x.w} m${x.m} g${x.g}` : '')} aria-hidden="true">${x?.frame ? html`<em>${inner}</em><${FrameArt} d=${x} big=${big} />` : inner}</i>`;
+  return html`<i class=${`face f-${tint(p.pid || 'yo')}` + (big ? ' big' : '') + (x?.frame ? ` framed k-${x.boss ? 'boss' : 'ring'} mt-${x.metal} w${x.w} m${x.m} g${x.g}` : '')} aria-hidden="true">${x?.frame ? html`<em>${inner}</em>` : inner}</i>`;
 }
 export const mine = () => ({ pid: circle.me?.pid, name: myName() || circle.me?.name, face: myFace(), frame: myFrame(), boss: !!circle.me?.owner, tag: circle.me?.tag });
 /* La etiqueta de quien lleva la app: su texto y su estilo los elige en el panel */

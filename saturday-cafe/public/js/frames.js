@@ -1,5 +1,5 @@
-// El dibujo de cada marco, sobre un aro de metal. Todo en un cuadro de 100 × 100 con la cara en medio
-import { html, useState } from './lib.js';
+// Los objetos que se pueden poner en un fondo. Los marcos son solo CSS
+import { html } from './lib.js';
 import { thingOf } from './themes.js';
 /* Los objetos, en un cuadro de 24. El segundo trazo es el detalle de dentro */
 const THING = {
@@ -9,13 +9,5 @@ const THING = {
   moon: ['M15.500 2.500a10 10 0 106 13.500 8.500 8.500 0 01-6-13.500z'], bolt: ['M14 1L4 14h6.500L9 23l11-14h-6.500z'], crown: ['M3 20h18l1.500-13-5.800 4.500L12 3 7.300 11.500 1.500 7z'], gem: ['M6.500 3.500h11L22.500 10 12 22 1.500 10z', 'M1.500 10h21M8.500 10L12 22l3.500-12L12 3.500z'],
 };
 export const Thing = ({ k, s = 26 }) => html`<svg class="thing" width=${s} height=${s} viewBox="-1 -1 26 26" aria-hidden="true"><path d=${THING[k][0]} />${THING[k][1] && html`<path class="in" d=${THING[k][1]} />`}</svg>`;
-const pos = (r, a) => [50 + r * Math.sin(a * Math.PI / 180), 50 - r * Math.cos(a * Math.PI / 180)].map(v => Math.round(v * 100) / 100);
-/* El metal y la luz que gira son del CSS. Aquí, solo lo del anillo fundador: el filo de dentro y el grabado. El clásico no lleva nada */
-let seq = 0;
-export function FrameArt({ d, big }) {
-  const [id] = useState(() => 'gr' + ++seq), inn = [44, 41.5, 37.5][d.w], mid = (50 + inn) / 2, span = Math.min(168, (d.text || '').length * 9.5 + 14), A = a => pos(mid, a).join(' '), way = `M${A(180 + span / 2)}A${mid} ${mid} 0 0 0 ${A(180 - span / 2)}`;
-  return d.text && html`<svg class="fart made" viewBox="0 0 100 100"><circle class="ln" cx="50" cy="50" r=${inn + .5} /><circle class="ln" cx="50" cy="50" r="49.700" /><g class=${'mt-' + d.two}><circle class="rim" cx="50" cy="50" r=${inn - .4} />
-    ${big && html`<path class="p1" d=${way} /><path class="p2" d=${way} /><path id=${id} fill="none" d=${`M${50 - mid - 2.7} 50A${mid + 2.7} ${mid + 2.7} 0 0 0 ${50 + mid + 2.7} 50`} /><text translate="no"><textPath href=${'#' + id} startOffset="50%" text-anchor="middle">${d.text}</textPath></text>`}</g></svg>`;
-}
 /* El objeto del fondo, solo a línea: uno grande o tres pequeños en fila */
 export const CoverThing = ({ c }) => { const o = thingOf(c); return o && html`<div class=${o.n === 2 ? 'cobj row3' : 'cobj'}>${Array.from({ length: o.n === 2 ? 3 : 1 }, () => html`<${Thing} k=${o.k} s=${o.n === 2 ? 26 : 120} />`)}</div>`; };

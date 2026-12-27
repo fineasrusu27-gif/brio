@@ -10,7 +10,7 @@ import { CoverThing } from '../frames.js';
 import { FREE, lookOf, themeOf, made, baseOf, thingOf, withThing } from '../themes.js';
 import { premium, openPremium } from '../premium.js';
 import { pack, full, nameOf, editMe, stale } from './wall.js';
-export const COVERS = [['', 'Liso'], ['mist', 'Luz'], ['rings', 'Arco'], ['dots', 'Fundido'], ['lines', 'Línea'], ['light', 'Claro']];
+export const COVERS = [['', 'Liso'], ['mist', 'Luz'], ['rings', 'Arco'], ['dots', 'Fundido'], ['lines', 'Línea'], ['halos', 'Círculos'], ['wave', 'Ondas'], ['sky', 'Cielo'], ['horizon', 'Amanecer'], ['rays', 'Rayos'], ['grid', 'Cuadrícula'], ['light', 'Claro']];
 export const Cover = ({ k: c }) => { const k = baseOf(c), x = lookOf(k); return html`<div class=${'cov ' + (x ? `bx k-${made(k) ? 'made' : k} mt-${x.metal} bf-${x.fin}` : k || 'none')} aria-hidden="true">${thingOf(c) && html`<${CoverThing} c=${c} />`}</div>`; };
 /* Lo mío vive en las preferencias; con cuentas, además, se sube una copia para que la vean los demás */
 export const myCard = () => { const c = prefs().card || {}, k = get('coffee', c.coffeeId), r = get('recipe', c.recipeId); return { ...mine(), handle: circle.me?.handle, bio: circle.me?.bio, cover: !circle.me || circle.me.owner || FREE.includes(baseOf(c.cover)) || circle.me.items?.some(i => baseOf(i) === baseOf(c.cover)) ? c.cover || '' : '', art: c.art || '', coffee: k && { ...k, rating: ratingOf('coffeeId', k.id) }, recipe: r && pack(r), more: { art2: c.art2, place: get('place', c.placeId), gear: c.gear } }; };
