@@ -1,5 +1,5 @@
 // Avisos: lo que ha pasado desde la última vez, arriba en Inicio y en la campana
-import { html, useState, useEffect, asis, go, sheet, closeSheet, today, toDate, loc, Icon } from './lib.js';
+import { html, useState, useEffect, asis, dec, go, sheet, closeSheet, today, toDate, loc, Icon } from './lib.js';
 import { api, prefs, setPrefs, brews, list, get } from './store.js';
 import { circle, say, social, unread } from './social.js';
 import { Face } from './face.js';
@@ -8,7 +8,7 @@ import { act, ago } from './views/wall.js';
 import { openRecap, monthOf } from './recap.js';
 const seen = () => prefs().seen || [], hide = k => setPrefs({ seen: [...seen().filter(x => x !== k), k].slice(-60) }), keyOf = n => [n.kind, n.post, n.by.pid, n.at].join(':');
 export const hearAll = (t = 0) => { const m = Math.max(circle.heard || 0, t); if (m > (prefs().heard || 0)) setPrefs({ heard: m }); };
-const noteText = n => n.kind === 'comment' ? asis(n.text) : { like: 'Le gusta lo que has compartido', friend: 'Ha aceptado tu solicitud', joined: 'Ha entrado con tu enlace', gift: 'Te ha hecho un regalo', rate: `Le da un ${n.text} a tu foto` }[n.kind], open = n => n.kind === 'gift' ? go('codes') : n.post ? go('post', n.post) : go('person', n.by.pid);
+const noteText = n => n.kind === 'comment' ? asis(n.text) : { like: 'Le gusta lo que has compartido', friend: 'Ha aceptado tu solicitud', joined: 'Ha entrado con tu enlace', gift: 'Te ha hecho un regalo', rate: `Le da un ${dec(+n.text || 0)} a tu foto` }[n.kind], open = n => n.kind === 'gift' ? go('codes') : n.post ? go('post', n.post) : go('person', n.by.pid);
 const Ask = ({ p }) => html`<div class="note1"><button class="grow by" onClick=${() => { closeSheet(); go('person', p.pid); }}><${Face} p=${p} /><span><b>${asis(p.name)}</b><small>Quiere añadirte</small></span></button><button class="pillb" aria-label=${`Aceptar a ${p.name}`} onClick=${() => act(p, 'accept', 'Ya sois amigos')}>Aceptar</button><button class="ib" aria-label=${`Rechazar a ${p.name}`} onClick=${() => act(p, 'remove')}><${Icon} n="close" s=${16} /></button></div>`;
 /* Lo que la app sabe sin preguntar a nadie: una taza sin nota, un café en su punto, el mes que se cierra */
 function own() {

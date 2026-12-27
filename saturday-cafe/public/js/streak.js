@@ -5,7 +5,7 @@ import { byDay } from './days.js';
 const K = 'sc.racha', shift = (d, n) => today(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
 /* Cada día que se abre queda una ficha con su fecha: así cuenta igual en todos los dispositivos y no se pisa nada */
 const visit = () => { if (!state.ready || !state.user || document.visibilityState !== 'visible') return; const date = today(), id = 'v' + date.replaceAll('-', ''); if (!get('visit', id)) save('visit', { id, date }); };
-subscribe(visit); document.addEventListener('visibilitychange', visit);
+subscribe(visit); document.addEventListener('visibilitychange', visit); setInterval(visit, 6e4);
 /* Hasta el 26 de diciembre de 2026 la racha eran los días con café: esos se respetan */
 const OLD = '2026-12-27', opened = () => { const D = {}; for (const [d, x] of Object.entries(byDay())) if (d < OLD && x.n) D[d] = { n: 1 }; for (const v of list('visit')) D[v.date] = { n: 1 }; return D; };
 export function streak(D = opened(), T = today()) {
@@ -19,7 +19,7 @@ export function StreakPop() {
   const [on, set] = useState(false), box = useRef(), close = () => { ls.set(K, today()); set(false); };
   useEffect(() => {
     show = () => set(true); let w;
-    const look = () => { clearInterval(w); if (document.visibilityState !== 'visible' || ls.get(K) === today()) return; w = setInterval(() => { if (document.querySelector('.intro') || overlay.sheet) return; clearInterval(w); if (prefs().hStreak !== false && streak().n > 1) set(true); }, 250); };
+    const look = () => { clearInterval(w); if (document.visibilityState !== 'visible' || ls.get(K) === today()) return; w = setInterval(() => { if (document.querySelector('.intro') || overlay.sheet) return; clearInterval(w); if (!ls.get('sc.gift') && prefs().hStreak !== false && streak().n > 1) set(true); }, 250); };
     look(); document.addEventListener('visibilitychange', look); return () => { clearInterval(w); document.removeEventListener('visibilitychange', look); };
   }, []);
   useEffect(() => { if (!on) return; const prev = document.activeElement, k = e => { if (e.key === 'Escape') close(); if (e.key === 'Tab') { const f = [...box.current.querySelectorAll('button')], a = document.activeElement; if (e.shiftKey ? a === f[0] || a === box.current : a === f.at(-1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0).focus(); } } }; box.current.focus(); addEventListener('keydown', k); return () => { removeEventListener('keydown', k); prev?.focus?.({ preventScroll: true }); }; }, [on]);

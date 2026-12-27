@@ -1,5 +1,5 @@
 // Personas, amigos, muro, comentarios e invitaciones. Nadie aparece ante los demás hasta que elige un @usuario.
-import { FRAMES, RARE, OWN, GIFTS, fit, gifted, kindOf } from '../public/js/themes.js';
+import { OWN, GIFTS, FREE, RARE_THINGS, fit, gifted, made, isFrame, isCover, baseOf, thingOf } from '../public/js/themes.js';
 import { weekOf } from '../public/js/reto.js';
 export const SOCIAL_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS members (user_id TEXT PRIMARY KEY, pid TEXT UNIQUE NOT NULL, code TEXT UNIQUE NOT NULL, handle TEXT UNIQUE, name TEXT NOT NULL, bio TEXT NOT NULL DEFAULT '', owner INTEGER NOT NULL DEFAULT 0, year INTEGER NOT NULL DEFAULT 0, ai_until INTEGER NOT NULL DEFAULT 0)`,
@@ -28,16 +28,23 @@ export const SOCIAL_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS entries (post_id TEXT PRIMARY KEY, week INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS entries_week ON entries (week)`,
   `CREATE TABLE IF NOT EXISTS bulletin (id TEXT PRIMARY KEY, text TEXT NOT NULL, created INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS limits (user_id TEXT PRIMARY KEY, data TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS closed (user_id TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS gift_uses (code TEXT NOT NULL, user_id TEXT NOT NULL, PRIMARY KEY (code, user_id)) WITHOUT ROWID`,
 ];
 export const FOREVER = 9e15, YEAR_AT = 5, LIFE_AT = 10;
 const DAY = 864e5, HIDE_AT = 3, OWNERS = 3, PAGE = 40;
 const AB = 'abcdefghjkmnpqrstuvwxyz23456789', short = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => AB[b % AB.length]).join('');
-const COVERS = ['', 'mist', 'rings', 'dots', 'lines', 'light'], FACE = u => `(SELECT x.photo FROM profiles x WHERE x.user_id = ${u}) face, (SELECT x.frame FROM looks x WHERE x.user_id = ${u}) frame, (SELECT x.owner FROM members x WHERE x.user_id = ${u}) boss`;
+const FACE = u => `(SELECT x.photo FROM profiles x WHERE x.user_id = ${u}) face, (SELECT x.frame FROM looks x WHERE x.user_id = ${u}) frame, (SELECT x.owner FROM members x WHERE x.user_id = ${u}) boss`;
 /* Cómo se ve a cada persona. El oro y «Fundador» son solo de quien lleva la app */
 const seen = r => ({ pid: r.pid, handle: r.handle, name: r.name, face: r.face, frame: fit(r.frame, r.boss), ...(r.boss && { boss: true }) });
 /* Marcos y fondos premium: solo con código. Los de fundador son de quien lleva la app y no se regalan */
-const owned = async (db, m) => m.owner ? [...OWN, ...GIFTS] : gifted((await db.prepare(`SELECT item FROM prizes WHERE user_id = ?`).bind(m.user_id).all()).results.map(x => x.item));
+const owned = async (db, m) => { const L = (await db.prepare(`SELECT item FROM prizes WHERE user_id = ? ORDER BY item`).bind(m.user_id).all()).results.map(x => x.item); return m.owner ? [...L.filter(k => made(baseOf(k)) && fit(k, true) === k), ...OWN, ...GIFTS] : gifted(L); };
+/* Qué se puede regalar: las colecciones, lo diseñado en el taller (menos el oro) y Premium */
+const pick = L => Array.isArray(L) ? [...new Set(L)].filter(i => typeof i === 'string' && (i === 'premium' || GIFTS.includes(i) || (made(baseOf(i)) && fit(i) === i))).slice(0, 60) : [];
+/* Un marco se lleva tal como se regaló: retocarlo es solo de quien lleva la app. El objeto del fondo es libre, salvo los del taller */
+const mayFrame = (f, m, L) => m.owner ? isFrame(f) && fit(f, true) === f : L.some(i => i === f && isFrame(i));
+const mayCover = (c, m, L) => { if (FREE.includes(c)) return true; if (fit(c, m.owner) !== c || isFrame(c)) return false; if (m.owner || L.includes(c)) return true; return (FREE.includes(baseOf(c)) || L.some(i => isCover(i) && baseOf(i) === baseOf(c))) && !RARE_THINGS.includes(thingOf(c)?.k); };
 const RESERVED = /saturday|admin|soporte|support|oficial|official/;
 const str = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n) : '';
 const no = (v, max = 1e5) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max ? v : undefined;
@@ -48,7 +55,11 @@ export async function member(db, u) {
 }
 /* Una invitación cuenta cuando la persona invitada ya ha apuntado algún café */
 const REAL = `EXISTS (SELECT 1 FROM docs d WHERE d.user_id = invites.user_id AND d.data IS NOT NULL AND (d.kind IN ('coffee', 'brew', 'tasting') OR (d.kind = 'day' AND d.data LIKE '%"cups":[{%')))`;
-export async function perks(db, u) {
+/* Permisos que quien lleva la app le ha quitado a una persona: post, talk, rate, ai, hide (no sale en Todos) y out (no puede entrar) */
+export const LIMITS = ['post', 'talk', 'rate', 'ai', 'hide', 'out'];
+export const limitsOf = async (db, id) => JSON.parse(await db.prepare(`SELECT data FROM limits WHERE user_id = ?`).bind(id).first('data') || '{}');
+export async function perks(db, u) { const r = await perks0(db, u); return r.ai && !r.m.owner && (await limitsOf(db, u.id)).ai ? { ...r, ai: false } : r; }
+async function perks0(db, u) {
   const m = await member(db, u), now = Date.now();
   await db.prepare(`UPDATE invites SET ok = 1 WHERE by_id = ? AND ok = 0 AND ${REAL}`).bind(u.id).run();
   const c = await db.prepare(`SELECT COALESCE(SUM(ok), 0) n, COUNT(*) t FROM invites WHERE by_id = ?`).bind(u.id).first();
@@ -65,12 +76,12 @@ export async function invited(db, u, code) { // al crear la cuenta desde un enla
 const event = (db, to, by, kind, ref = '') => db.prepare(`INSERT OR IGNORE INTO events SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?1 != ?2`).bind(to, by, kind, ref, Date.now());
 export const forget = (db, id) => [
   db.prepare(`DELETE FROM reports WHERE post_id IN (SELECT id FROM comments WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1))`).bind(id), db.prepare(`DELETE FROM comments WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id),
-  db.prepare(`DELETE FROM rates WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id), db.prepare(`DELETE FROM entries WHERE post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id),
+  ...['closed', 'limits'].map(t => db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(id)), db.prepare(`DELETE FROM rates WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id), db.prepare(`DELETE FROM entries WHERE post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id),
   db.prepare(`DELETE FROM likes WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id), db.prepare(`DELETE FROM reports WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id),
   db.prepare(`DELETE FROM posts WHERE user_id = ?`).bind(id), db.prepare(`DELETE FROM friends WHERE a = ?1 OR b = ?1`).bind(id), db.prepare(`DELETE FROM invites WHERE user_id = ?1 OR by_id = ?1`).bind(id), ...['profiles', 'looks', 'prizes', 'gift_uses', 'pins'].map(t => db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(id)), db.prepare(`DELETE FROM events WHERE user_id = ?1 OR by_id = ?1 OR ref IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id), db.prepare(`DELETE FROM members WHERE user_id = ?`).bind(id)];
 
 const FRIEND = `EXISTS (SELECT 1 FROM friends f WHERE f.a = ?1 AND f.b = p.user_id AND f.state = 'ok')`;
-const SEEN = `(p.user_id = ?1 OR ((p.scope = 'all' OR ${FRIEND}) AND NOT EXISTS (SELECT 1 FROM friends f WHERE f.state = 'block' AND ((f.a = ?1 AND f.b = p.user_id) OR (f.b = ?1 AND f.a = p.user_id))) AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.post_id = p.id AND r.user_id = ?1) AND (SELECT COUNT(*) FROM reports r WHERE r.post_id = p.id) < ${HIDE_AT}))`;
+const SEEN = `(p.user_id = ?1 OR (((p.scope = 'all' AND NOT EXISTS (SELECT 1 FROM closed z WHERE z.user_id = p.user_id) AND NOT EXISTS (SELECT 1 FROM limits z WHERE z.user_id = p.user_id AND json_extract(z.data, '$.hide') = 1)) OR ${FRIEND}) AND NOT EXISTS (SELECT 1 FROM friends f WHERE f.state = 'block' AND ((f.a = ?1 AND f.b = p.user_id) OR (f.b = ?1 AND f.a = p.user_id))) AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.post_id = p.id AND r.user_id = ?1) AND (SELECT COUNT(*) FROM reports r WHERE r.post_id = p.id) < ${HIDE_AT}))`;
 /* Un comentario se ve si no hay bloqueo entre las dos personas ni demasiadas denuncias */
 const HEARD = `(c.user_id = ?1 OR (NOT EXISTS (SELECT 1 FROM friends f WHERE f.state = 'block' AND ((f.a = ?1 AND f.b = c.user_id) OR (f.b = ?1 AND f.a = c.user_id))) AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.post_id = c.id AND r.user_id = ?1) AND (SELECT COUNT(*) FROM reports r WHERE r.post_id = c.id) < ${HIDE_AT}))`;
 const COLS = `(SELECT COUNT(*) FROM rates r WHERE r.post_id = p.id) votes, (SELECT AVG(r.n) FROM rates r WHERE r.post_id = p.id) avg, (SELECT r.n FROM rates r WHERE r.post_id = p.id AND r.user_id = ?1) gave, (SELECT e.week FROM entries e WHERE e.post_id = p.id) week, (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND ${HEARD}) talk, (SELECT json_object('name', w.name, 'text', c.text) FROM comments c JOIN members w ON w.user_id = c.user_id WHERE c.post_id = p.id AND ${HEARD} ORDER BY c.created DESC LIMIT 1) last, p.id, p.text, p.recipe, p.photo, p.scope, p.created, m.pid, m.handle, m.name, ${FACE('p.user_id')}, (p.user_id = ?1) mine, (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) likes, EXISTS (SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.user_id = ?1) liked`;
@@ -83,8 +94,8 @@ const notes = async (db, uid, n) => (await db.prepare(NOTES).bind(uid, n).all())
 const bare = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), PLAIN = `LOWER(${[...'áàâãäéèêíïóôõöúüñçÁÀÂÃÄÉÈÊÍÏÓÔÕÖÚÜÑÇ'].reduce((a, x) => `REPLACE(${a}, '${x}', '${bare(x)}')`, 'm.name')})`;
 const MUTUAL = `(SELECT COUNT(*) FROM friends x JOIN friends y ON y.a = x.b AND y.b = m.user_id AND y.state = 'ok' WHERE x.a = ?1 AND x.state = 'ok') mutual`;
 /* Una foto se ve si está en una publicación visible o en el perfil de alguien que puedes ver */
-export const seesPhoto = (db, uid, id) => db.prepare(`SELECT 1 x FROM posts p WHERE p.photo = ?2 AND ${SEEN} UNION ALL SELECT 1 FROM profiles x JOIN members m ON m.user_id = x.user_id WHERE (x.photo = ?2 OR x.art = ?2 OR EXISTS (SELECT 1 FROM pins i WHERE i.user_id = x.user_id AND json_extract(i.data, '$.art2') = ?2)) AND (m.handle IS NOT NULL OR EXISTS (SELECT 1 FROM friends f WHERE f.a = ?1 AND f.b = x.user_id AND f.state = 'ok')) AND NOT EXISTS (SELECT 1 FROM friends f WHERE f.state = 'block' AND f.b = ?1 AND f.a = x.user_id) LIMIT 1`).bind(uid, id).first();
-const card = (x, owner) => ({ face: x?.photo || null, art: x?.art || null, cover: COVERS.includes(x?.cover || '') ? x?.cover || '' : fit(x.cover, owner), coffee: x?.coffee ? JSON.parse(x.coffee) : null, recipe: x?.recipe ? JSON.parse(x.recipe) : null });
+export const seesPhoto = (db, uid, id) => db.prepare(`SELECT 1 x FROM posts p WHERE p.photo = ?2 AND ${SEEN} UNION ALL SELECT 1 FROM profiles x JOIN members m ON m.user_id = x.user_id WHERE (x.photo = ?2 OR x.art = ?2 OR EXISTS (SELECT 1 FROM pins i WHERE i.user_id = x.user_id AND json_extract(i.data, '$.art2') = ?2)) AND ((m.handle IS NOT NULL AND (x.photo = ?2 OR m.user_id = ?1 OR NOT EXISTS (SELECT 1 FROM closed z WHERE z.user_id = m.user_id))) OR EXISTS (SELECT 1 FROM friends f WHERE f.a = ?1 AND f.b = x.user_id AND f.state = 'ok')) AND NOT EXISTS (SELECT 1 FROM friends f WHERE f.state = 'block' AND f.b = ?1 AND f.a = x.user_id) LIMIT 1`).bind(uid, id).first();
+const card = (x, owner) => ({ face: x?.photo || null, art: x?.art || null, cover: fit(x?.cover, owner), coffee: x?.coffee ? JSON.parse(x.coffee) : null, recipe: x?.recipe ? JSON.parse(x.recipe) : null });
 
 /* De la receta solo se guarda lo que hace falta para repetirla */
 function recipe(r) {
@@ -103,6 +114,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
   const link = (db, a, b) => db.prepare(`SELECT (SELECT state FROM friends WHERE a = ?1 AND b = ?2) mine, (SELECT state FROM friends WHERE a = ?2 AND b = ?1) theirs`).bind(a, b).first();
   const relation = l => l.mine === 'block' ? 'blocked' : l.mine === 'ok' ? 'friend' : l.mine === 'ask' ? 'sent' : l.theirs === 'ask' ? 'asks' : '';
   const boss = async (req, db) => { const u = await auth(req, db); if (!(await member(db, u)).owner) throw new Fail(403, 'permiso'); return u; };
+  const can = async (db, u, k) => { if ((await limitsOf(db, u.id))[k]) throw new Fail(403, 'quitado'); };
   const isOwner = (env, hash) => !!env.OWNER_HASH && same(hash, env.OWNER_HASH);
   const crown = async (db, u) => { if (!(await db.prepare(`UPDATE members SET owner = 1 WHERE user_id = ?1 AND (owner = 1 OR (SELECT COUNT(*) FROM members WHERE owner = 1) < ${OWNERS})`).bind(u.id).run()).meta.changes) throw new Fail(409, 'usado'); };
   return {
@@ -110,7 +122,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const u = await auth(req, db), { m, count: n, waiting, ai } = await perks(db, u);
       const { results } = await db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('m.user_id')}, f.state, (f.a = ?1) mine FROM friends f JOIN members m ON m.user_id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE (f.a = ?1 AND f.state != 'ask') OR (f.b = ?1 AND f.state = 'ask') OR (f.a = ?1 AND f.state = 'ask') ORDER BY m.name COLLATE NOCASE LIMIT 1000`).bind(u.id).all(), of = f => results.filter(f).map(seen);
       const shots = (await db.prepare(`SELECT id, photo, created FROM posts WHERE user_id = ? AND photo IS NOT NULL ORDER BY created DESC LIMIT 400`).bind(u.id).all()).results, word = await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first();
-      const news = await notes(db, u.id, 8); return json({ me: { pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: (await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(u.id).first('photo')) || null, frame: fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(u.id).first('frame'), m.owner), items: await owned(db, m), code: m.code, owner: !!m.owner, count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok'), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
+      const news = await notes(db, u.id, 8); return json({ me: { pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: (await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(u.id).first('photo')) || null, frame: fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(u.id).first('frame'), m.owner), items: await owned(db, m), closed: !!await db.prepare(`SELECT 1 x FROM closed WHERE user_id = ?`).bind(u.id).first(), code: m.code, owner: !!m.owner, count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok'), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
     },
     async 'POST member'(req, env, db) {
       const u = await auth(req, db), d = await body(req), m = await member(db, u), handle = str(d.handle, 30).toLowerCase().replace(/^@/, ''), name = str(d.name, 40);
@@ -119,12 +131,14 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       try { await db.prepare(`UPDATE members SET handle = ?, name = ?, bio = ? WHERE user_id = ?`).bind(handle, name, str(d.bio, 160), u.id).run(); } catch (e) { if (/UNIQUE/i.test(String(e))) throw new Fail(409, 'ocupado'); throw e; }
       return json({ ok: true });
     },
+    /* Cuenta privada: las fotos y lo destacado, solo para amigos */
+    async 'POST privacy'(req, env, db) { const u = await auth(req, db), { closed } = await body(req); await db.prepare(closed ? `INSERT OR IGNORE INTO closed VALUES (?)` : `DELETE FROM closed WHERE user_id = ?`).bind(u.id).run(); return json({ closed: !!closed }); },
     /* Foto, fondo y destacados: solo cambia lo que llega */
     async 'POST card'(req, env, db) {
       const u = await auth(req, db), d = await body(req, 6e4), old = await db.prepare(`SELECT * FROM profiles WHERE user_id = ?`).bind(u.id).first() || {}, x = { photo: old.photo || null, art: old.art || null, cover: old.cover || '', coffee: old.coffee || null, recipe: old.recipe || null }, m = await member(db, u), mineAll = 'frame' in d || 'cover' in d ? await owned(db, m) : []; await count(db, 'card:' + u.id, 200, DAY);
       for (const [k, to] of [['face', 'photo'], ['art', 'art']]) if (k in d) { const id = /^[a-f0-9]{32}$/.test(d[k] || '') ? d[k] : null; if (d[k] && (!id || !await db.prepare(`SELECT 1 x FROM photos WHERE id = ? AND user_id = ?`).bind(id, u.id).first())) throw new Fail(400, 'foto'); x[to] = id; }
-      if ((RARE.includes(d.cover) && !mineAll.includes(d.cover)) || (d.frame && !(FRAMES.includes(kindOf(d.frame)) && mineAll.includes(kindOf(d.frame)) && fit(d.frame, m.owner) === d.frame))) throw new Fail(403, 'premio');
-      if ('cover' in d) x.cover = COVERS.includes(d.cover) || RARE.includes(d.cover) ? d.cover : '';
+      if ((d.cover && !mayCover(String(d.cover), m, mineAll)) || (d.frame && !mayFrame(String(d.frame), m, mineAll))) throw new Fail(403, 'premio');
+      if ('cover' in d) x.cover = str(d.cover, 60);
       if ('coffee' in d) x.coffee = str(d.coffee?.name, 80) ? JSON.stringify({ name: str(d.coffee.name, 80), roaster: str(d.coffee.roaster, 80), country: str(d.coffee.country, 60), process: str(d.coffee.process, 40), rating: no(d.coffee.rating, 5), notes: (Array.isArray(d.coffee.notes) ? d.coffee.notes : []).slice(0, 6).map(n => str(n, 40)).filter(Boolean) }) : null;
       if ('recipe' in d) { const r = d.recipe ? recipe(d.recipe) : null; if (d.recipe && !r) throw new Fail(400, 'receta'); x.recipe = r && JSON.stringify(r); }
       /* Los huecos de más son de Premium; quitarlos se puede siempre */
@@ -153,7 +167,8 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const l = await link(db, u.id, p.user_id), self = p.user_id === u.id; if (!self && (l.theirs === 'block' || (!p.handle && l.mine !== 'ok'))) throw new Fail(404, 'persona');
       const { results } = l.mine === 'block' ? { results: [] } : await db.prepare(`SELECT ${COLS} FROM posts p JOIN members m ON m.user_id = p.user_id WHERE p.user_id = ?2 AND ${SEEN} ORDER BY p.created DESC LIMIT 60`).bind(u.id, p.user_id).all();
       const friends = await db.prepare(`SELECT COUNT(*) n FROM friends WHERE a = ? AND state = 'ok'`).bind(p.user_id).first('n');
-      return json({ person: { pid: p.pid, handle: p.handle, name: p.name, bio: p.bio, friends, more: l.mine === 'block' ? {} : JSON.parse(await db.prepare(`SELECT data FROM pins WHERE user_id = ?`).bind(p.user_id).first('data') || '{}'), frame: l.mine === 'block' ? '' : fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(p.user_id).first('frame'), p.owner), ...(p.owner && { boss: true }), ...card(l.mine === 'block' ? null : await db.prepare(`SELECT * FROM profiles WHERE user_id = ?`).bind(p.user_id).first(), p.owner) }, relation: self ? 'me' : relation(l), posts: results.map(out) });
+      const closed = !!await db.prepare(`SELECT 1 x FROM closed WHERE user_id = ?`).bind(p.user_id).first(), out0 = closed && !self && l.mine !== 'ok', pr = l.mine === 'block' ? null : await db.prepare(`SELECT * FROM profiles WHERE user_id = ?`).bind(p.user_id).first();
+      return json({ person: { closed, pid: p.pid, handle: p.handle, name: p.name, bio: p.bio, friends, more: l.mine === 'block' || out0 ? {} : JSON.parse(await db.prepare(`SELECT data FROM pins WHERE user_id = ?`).bind(p.user_id).first('data') || '{}'), frame: l.mine === 'block' ? '' : fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(p.user_id).first('frame'), p.owner), ...(p.owner && { boss: true }), ...card(out0 && pr ? { photo: pr.photo, cover: pr.cover } : pr, p.owner) }, relation: self ? 'me' : relation(l), posts: results.map(out) });
     },
     async 'POST friend'(req, env, db) {
       const u = await auth(req, db), d = await body(req), p = await other(db, u.id, d), a = u.id, b = p.user_id, now = Date.now(), l = await link(db, a, b);
@@ -177,9 +192,9 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
     async 'GET week'(req, env, db) {
       const u = await auth(req, db), { results } = await db.prepare(`SELECT * FROM (SELECT ${COLS} FROM entries e JOIN posts p ON p.id = e.post_id JOIN members m ON m.user_id = p.user_id WHERE e.week = ?2 AND p.photo IS NOT NULL AND ${SEEN}) ORDER BY (COALESCE(avg, 0) * votes + 6) / (votes + 2) DESC, votes DESC, created LIMIT 12`).bind(u.id, weekOf()).all(); return json({ week: weekOf(), posts: results.map(out) });
     },
-    async 'POST rate'(req, env, db) { // de 1 a 5; 0 quita la nota
-      const u = await auth(req, db), d = await body(req), id = str(d.id, 20), n = d.n, p = await db.prepare(`SELECT p.user_id FROM posts p WHERE p.id = ?2 AND p.photo IS NOT NULL AND ${SEEN}`).bind(u.id, id).first(); if (![0, 1, 2, 3, 4, 5].includes(n)) throw new Fail(400, 'datos'); if (!p) throw new Fail(404, 'post'); if (p.user_id === u.id) throw new Fail(403, 'propia');
-      await count(db, 'rate:' + u.id, 1000, DAY);
+    async 'POST rate'(req, env, db) { // de 0,5 a 5, de media en media; 0 quita la nota
+      const u = await auth(req, db), d = await body(req), id = str(d.id, 20), n = d.n, p = await db.prepare(`SELECT p.user_id FROM posts p WHERE p.id = ?2 AND p.photo IS NOT NULL AND ${SEEN}`).bind(u.id, id).first(); if (typeof n !== 'number' || !Number.isInteger(n * 2) || n < 0 || n > 5) throw new Fail(400, 'datos'); if (!p) throw new Fail(404, 'post'); if (p.user_id === u.id) throw new Fail(403, 'propia');
+      await can(db, u, 'rate'); await count(db, 'rate:' + u.id, 1000, DAY);
       await db.batch(n ? [db.prepare(`INSERT INTO rates VALUES (?1, ?2, ?3, ?4) ON CONFLICT (post_id, user_id) DO UPDATE SET n = ?3`).bind(id, u.id, n, Date.now()), event(db, p.user_id, u.id, 'rate', id)] : [db.prepare(`DELETE FROM rates WHERE post_id = ? AND user_id = ?`).bind(id, u.id), db.prepare(`DELETE FROM events WHERE by_id = ? AND kind = 'rate' AND ref = ?`).bind(u.id, id)]);
       const x = await db.prepare(`SELECT COUNT(*) votes, AVG(n) avg FROM rates WHERE post_id = ?`).bind(id).first(); return json({ votes: x.votes, avg: x.avg ? Math.round(x.avg * 10) / 10 : 0, gave: n });
     },
@@ -192,7 +207,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const { results } = await db.prepare(`SELECT * FROM (SELECT c.*, m.pid, m.handle, m.name, ${FACE('c.user_id')}, (c.user_id = ?1) mine FROM comments c JOIN members m ON m.user_id = c.user_id WHERE c.post_id = ?2 AND ${HEARD} ORDER BY c.created DESC LIMIT 200) ORDER BY created`).bind(u.id, id).all(); return json({ comments: results.map(say), host: p.user_id === u.id });
     },
     async 'POST comment'(req, env, db) {
-      const u = await auth(req, db), d = await body(req), post = str(d.post, 20), text = str(d.text, 400); await named(db, u); if (!text) throw new Fail(400, 'vacio');
+      const u = await auth(req, db), d = await body(req), post = str(d.post, 20), text = str(d.text, 400); await named(db, u); await can(db, u, 'talk'); if (!text) throw new Fail(400, 'vacio');
       if (!await db.prepare(`SELECT 1 x FROM posts p WHERE p.id = ?2 AND ${SEEN}`).bind(u.id, post).first()) throw new Fail(404, 'post');
       await count(db, 'talk:' + u.id, 200, DAY); const id = short(16); await db.prepare(`INSERT INTO comments VALUES (?, ?, ?, ?, ?)`).bind(id, post, u.id, text, Date.now()).run(); return json({ id });
     },
@@ -202,7 +217,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
     },
     async 'GET activity'(req, env, db) { const u = await auth(req, db), { results } = await db.prepare(`SELECT c.*, m.pid, m.handle, m.name, ${FACE('c.user_id')}, 0 mine FROM comments c JOIN posts p ON p.id = c.post_id JOIN members m ON m.user_id = c.user_id WHERE p.user_id = ?1 AND c.user_id != ?1 AND ${HEARD} ORDER BY c.created DESC LIMIT 40`).bind(u.id).all(); return json({ comments: results.map(say), notes: await notes(db, u.id, 40) }); },
     async 'POST post'(req, env, db) {
-      const u = await auth(req, db), d = await body(req, 6e4); await named(db, u);
+      const u = await auth(req, db), d = await body(req, 6e4); await named(db, u); await can(db, u, 'post');
       const text = str(d.text, 600), r = d.recipe ? recipe(d.recipe) : null, photo = /^[a-f0-9]{32}$/.test(d.photo || '') ? d.photo : null;
       if (d.recipe && !r) throw new Fail(400, 'receta'); if (!text && !r && !photo) throw new Fail(400, 'vacio');
       if (photo && !await db.prepare(`SELECT 1 x FROM photos WHERE id = ? AND user_id = ?`).bind(photo, u.id).first()) throw new Fail(400, 'foto');
@@ -239,6 +254,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const u = await auth(req, db), code = normCode(str((await body(req)).code, 60)); await count(db, 'owner:' + u.id, 10, DAY); const m = await member(db, u);
       if (isOwner(env, await sha(code))) { await crown(db, u); return json({ owner: true, items: [...OWN, ...GIFTS], premium: true }); }
       const g = await db.prepare(`SELECT * FROM gifts WHERE code = ?`).bind(code).first(); if (!g) throw new Fail(401, 'codigo');
+      if (m.owner) return json({ items: gifted(JSON.parse(g.items)).filter(i => i !== 'premium'), premium: false }); // probar un código propio no lo gasta
       /* El tope se mira al apuntar el uso, en la misma orden, para que dos personas a la vez no lo pasen */
       await db.prepare(`INSERT OR IGNORE INTO gift_uses SELECT ?1, ?2 WHERE ?3 = 0 OR (SELECT COUNT(*) FROM gift_uses WHERE code = ?1) < ?3`).bind(code, u.id, g.uses).run();
       if (!await db.prepare(`SELECT 1 x FROM gift_uses WHERE code = ? AND user_id = ?`).bind(code, u.id).first()) throw new Fail(409, 'agotado');
@@ -247,9 +263,27 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
     },
     async 'GET gifts'(req, env, db) { await boss(req, db); const { results } = await db.prepare(`SELECT g.*, (SELECT COUNT(*) FROM gift_uses x WHERE x.code = g.code) used, (SELECT json_group_array(name) FROM (SELECT m.name FROM gift_uses x JOIN members m ON m.user_id = x.user_id WHERE x.code = g.code LIMIT 40)) who FROM gifts g ORDER BY g.created DESC LIMIT 200`).all(); return json({ gifts: results.map(g => ({ code: g.code, items: gifted(JSON.parse(g.items)), uses: g.uses, used: g.used, who: JSON.parse(g.who) })) }); },
     async 'POST gift'(req, env, db) {
-      const u = await boss(req, db), d = await body(req), items = [...GIFTS, 'premium'].filter(i => Array.isArray(d.items) && d.items.includes(i)), uses = Math.floor(no(d.uses, 1e5) ?? 1), mineCode = normCode(str(d.code, 40)); if (!items.length) throw new Fail(400, 'regalo');
+      const u = await boss(req, db), d = await body(req), items = pick(d.items), uses = Math.floor(no(d.uses, 1e5) ?? 1), mineCode = normCode(str(d.code, 40)); if (!items.length) throw new Fail(400, 'regalo');
       if (str(d.code, 40) && !/^[A-Z0-9]{5,20}$/.test(mineCode)) throw new Fail(400, 'codigo-mal'); await count(db, 'gift:' + u.id, 100, DAY); const code = mineCode || 'SAT' + short(8).toUpperCase();
       if (isOwner(env, await sha(code)) || !(await db.prepare(`INSERT OR IGNORE INTO gifts VALUES (?, ?, ?, ?)`).bind(code, JSON.stringify(items), uses, Date.now()).run()).meta.changes) throw new Fail(409, 'repetido'); return json({ code });
+    },
+    /* Gestionar a una persona: lo que lleva, sus permisos y su perfil público. Nunca su correo, su contraseña ni sus cafés */
+    async 'GET manage'(req, env, db, id) {
+      const u = await boss(req, db), p = await other(db, u.id, { pid: id }), l = await limitsOf(db, p.user_id), { ai } = await perks0(db, { id: p.user_id, name: p.name }); return json({ pid: p.pid, name: p.name, handle: p.handle, bio: p.bio, owner: !!p.owner, premium: ai && !l.ai, items: p.owner ? [] : await owned(db, p), limits: l, face: !!await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(p.user_id).first('photo'), posts: await db.prepare(`SELECT COUNT(*) n FROM posts WHERE user_id = ?`).bind(p.user_id).first('n') });
+    },
+    async 'POST manage'(req, env, db) {
+      const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), id = p.user_id, Q = (q, ...v) => db.prepare(q).bind(...v), run = []; if (p.owner) throw new Fail(403, 'permiso'); await count(db, 'manage:' + u.id, 500, DAY);
+      if ('name' in d) { const name = str(d.name, 40), handle = str(d.handle, 30).toLowerCase().replace(/^@/, ''); if (!name) throw new Fail(400, 'nombre'); if (!/^[a-z0-9_.]{3,20}$/.test(handle)) throw new Fail(400, 'usuario-mal'); try { await Q(`UPDATE members SET name = ?, handle = ?, bio = ? WHERE user_id = ?`, name, handle, str(d.bio, 160), id).run(); } catch (e) { if (/UNIQUE/i.test(String(e))) throw new Fail(409, 'ocupado'); throw e; } }
+      if (d.limits && typeof d.limits === 'object') { const l = await limitsOf(db, id); for (const k of LIMITS) if (typeof d.limits[k] === 'boolean') { if (d.limits[k]) l[k] = 1; else delete l[k]; } run.push(Q(`INSERT INTO limits VALUES (?1, ?2) ON CONFLICT (user_id) DO UPDATE SET data = ?2`, id, JSON.stringify(l))); if (l.out) run.push(Q(`DELETE FROM sessions WHERE user_id = ?`, id)); if (d.limits.ai === false) run.push(Q(`UPDATE members SET ai_until = ${FOREVER} WHERE user_id = ?`, id)); }
+      if (typeof d.take === 'string') { const L = (await db.prepare(`SELECT item FROM prizes WHERE user_id = ?`).bind(id).all()).results.map(x => x.item).filter(i => fit(i) === d.take); for (const i of L) run.push(Q(`DELETE FROM prizes WHERE user_id = ? AND item = ?`, id, i)); if (isFrame(d.take)) { const f = await Q(`SELECT frame FROM looks WHERE user_id = ?`, id).first('frame'); if (f && (f === d.take || fit(f).split('-')[0] === d.take)) run.push(Q(`DELETE FROM looks WHERE user_id = ?`, id)); } else if (baseOf(fit((await Q(`SELECT cover FROM profiles WHERE user_id = ?`, id).first('cover')) || '')) === baseOf(d.take)) run.push(Q(`UPDATE profiles SET cover = '' WHERE user_id = ?`, id)); }
+      if (d.wipe === 'face') { const f = await Q(`SELECT photo FROM profiles WHERE user_id = ?`, id).first('photo'); run.push(Q(`UPDATE profiles SET photo = NULL WHERE user_id = ?`, id)); if (f) run.push(Q(`DELETE FROM photos WHERE id = ? AND user_id = ?`, f, id)); }
+      if (d.wipe === 'posts') { const P = `(SELECT id FROM posts WHERE user_id = ?1)`; run.push(Q(`DELETE FROM reports WHERE post_id IN ${P} OR post_id IN (SELECT id FROM comments WHERE post_id IN ${P})`, id), ...['likes', 'rates', 'entries', 'comments'].map(t => Q(`DELETE FROM ${t} WHERE post_id IN ${P}`, id)), Q(`DELETE FROM events WHERE ref IN ${P}`, id), Q(`DELETE FROM photos WHERE user_id = ?1 AND id IN (SELECT photo FROM posts WHERE user_id = ?1)`, id), Q(`DELETE FROM posts WHERE user_id = ?1`, id)); }
+      if (run.length) await db.batch(run); return json({ ok: true });
+    },
+    /* El taller: guarda o quita un diseño. Quien ya lo tenga de regalo se lo queda */
+    async 'POST design'(req, env, db) {
+      const u = await boss(req, db), d = await body(req), i = str(d.item, 80); if (!made(baseOf(i)) || fit(i, true) !== i) throw new Fail(400, 'regalo'); await count(db, 'gift:' + u.id, 100, DAY);
+      if (d.del) await db.prepare(`DELETE FROM prizes WHERE user_id = ? AND item = ?`).bind(u.id, i).run(); else await db.prepare(`INSERT OR IGNORE INTO prizes VALUES (?, ?)`).bind(u.id, i).run(); return json({ ok: true });
     },
     /* El panel de quien lleva la app */
     async 'GET panel'(req, env, db) {
@@ -257,7 +291,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const x = await db.prepare(`SELECT (SELECT COUNT(*) FROM users) people, (SELECT COUNT(*) FROM users WHERE created > ?1) fresh, (SELECT COUNT(*) FROM posts WHERE photo IS NOT NULL AND created > ?1) photos, (SELECT COUNT(*) FROM rates WHERE created > ?1) rates, (SELECT COUNT(*) FROM members WHERE owner = 1 OR ai_until > ?2) premium, (SELECT COUNT(DISTINCT r.post_id) FROM reports r) reports`).bind(wk, now).first(); return json({ ...x, word: await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first() });
     },
     async 'POST give'(req, env, db) { // regalar sin código, a una persona concreta
-      const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), items = [...GIFTS, 'premium'].filter(i => Array.isArray(d.items) && d.items.includes(i)); if (!items.length) throw new Fail(400, 'regalo'); await count(db, 'gift:' + u.id, 100, DAY);
+      const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), items = pick(d.items); if (!items.length) throw new Fail(400, 'regalo'); await count(db, 'gift:' + u.id, 100, DAY);
       await db.batch([...items.filter(i => i !== 'premium').map(i => db.prepare(`INSERT OR IGNORE INTO prizes VALUES (?, ?)`).bind(p.user_id, i)), ...(items.includes('premium') ? [db.prepare(`UPDATE members SET ai_until = ${FOREVER} WHERE user_id = ?`).bind(p.user_id)] : []), db.prepare(`DELETE FROM events WHERE user_id = ? AND by_id = ? AND kind = 'gift'`).bind(p.user_id, u.id), event(db, p.user_id, u.id, 'gift')]); return json({ ok: true, name: p.name });
     },
     async 'POST word'(req, env, db) { // un mensaje para todos en Inicio; vacío lo quita

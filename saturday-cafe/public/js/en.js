@@ -219,6 +219,161 @@ Códigos, regalos, mensajes y cómo va|Codes, gifts, messages and how it’s goi
 Mis fotos|My photos
 Así ven tu perfil los demás|How others see your profile
 Avisos, tu semana, juego y curiosidad|Notifications, your week, game and coffee fact
+Los marcos solo se regalan|Frames are only ever gifts
+No se compran ni se eligen.|You can’t buy or pick them.
+Los hace el fundador y te llegan con un código.|The founder makes them and you get them with a code.
+Luz|Light
+Arco|Arc
+Fundido|Fade
+Línea|Line
+Estrella|Star
+Grano|Bean
+Taza|Cup
+Flor|Flower
+Luna|Moon
+Rayo|Bolt
+Diamante|Diamond
+Un objeto en el fondo|An object in the background
+DISEÑAR UNO NUEVO|DESIGN A NEW ONE
+Anillo fundador|Founder ring
+FUNDADOR|FOUNDER
+Fondo fundador|Founder background
+Marcas|Ticks
+Luz de oro|Gold light
+Arco de oro|Gold arc
+Línea de oro|Gold line
+Vino|Wine
+Hogar|Home glow
+Plata fundida|Silver fade
+Línea de plata|Silver line
+Dibujo|Style
+Objeto|Object
+Grabado en el aro|Engraving on the ring
+Un nombre, una fecha|A name, a date
+Qué diseñas|What you’re designing
+GUARDAR DISEÑO|SAVE DESIGN
+Taller|Workshop
+Platino|Platinum
+Cobre|Copper
+Perla|Pearl
+Rubí|Ruby
+Esmeralda|Emerald
+Zafiro|Sapphire
+Material|Material
+Doble|Double
+Acabado|Finish
+Ver las de todos|See everyone’s
+Tus diseños|Your designs
+Tu diseño|Your design
+CREAR CÓDIGO PARA REGALARLO|CREATE A CODE TO GIFT IT
+Ver cómo lo recibe|See how they get it
+Ponérmelo yo|Wear it myself
+Edición Saturday|Saturday Edition
+Premium|Premium
+Taller de marcos|Frame workshop
+Diseña aros y fondos que nadie más tiene|Design rings and backgrounds nobody else has
+Gestionar personas|Manage people
+Su perfil, sus marcos y sus permisos|Their profile, frames and permissions
+Gestionar su perfil|Manage their profile
+Tienes un regalo|You have a gift
+Abrir el regalo|Open the gift
+Solo se consigue así: no está en ningún otro sitio de la app.|This is the only way to get it: it’s nowhere else in the app.
+ABRIR|OPEN
+Quién ve tu cuenta|Who can see your account
+Pública: cualquiera|Public: anyone
+Privada: solo tus amigos|Private: friends only
+Uno|One
+Tres|Three
+Cuántos|How many
+Sin nota|No rating
+Aquí ves a todo el mundo que tiene la cuenta pública.|Here you see everyone with a public account.
+La tuya es pública|Yours is public
+La tuya es privada|Yours is private
+Pública|Public
+Privada|Private
+Cualquiera ve tus fotos y sales en Todos.|Anyone can see your photos and you appear in All.
+Solo tus amigos ven tus fotos.|Only your friends see your photos.
+No sales en Todos.|You don’t appear in All.
+Tu cuenta es privada|Your account is private
+Tu cuenta es pública|Your account is public
+Cuenta privada|Private account
+Solo sus amigos ven sus fotos.|Only their friends see their photos.
+Elegir mi usuario|Choose my username
+Subir fotos|Upload photos
+Comentar|Comment
+Salir en Todos|Appear in All
+Premium y Barista IA|Premium and AI Barista
+Toca uno para quitárselo.|Tap one to take it away.
+Suspender la cuenta|Suspend the account
+Lo que puede hacer|What they can do
+Lo que tiene|What they have
+REGALARLE ALGO|GIVE THEM SOMETHING
+Cambiar nombre, usuario o texto|Change name, username or bio
+Ver su perfil|See their profile
+Quitar su foto de perfil|Remove their profile photo
+Perfil cambiado|Profile changed
+Cambiar su perfil|Change their profile
+¿Quitárselo?|Take it away?
+Deja de tenerlo y de llevarlo puesto.|They lose it and stop wearing it.
+Quitado|Taken away
+¿Quitar su foto de perfil?|Remove their profile photo?
+Podrá poner otra.|They can add another one.
+¿Borrar todo lo que ha subido?|Delete everything they’ve uploaded?
+Se borran sus fotos y recetas compartidas, con sus notas y comentarios.|Their shared photos and recipes go, with their ratings and comments.
+Borrar todo|Delete all
+Todo borrado|All deleted
+Ya puede volver a entrar|They can sign in again
+¿Suspender esta cuenta?|Suspend this account?
+Se cierra su sesión y no podrá entrar hasta que tú quieras.|They’re signed out and can’t get in until you say so.
+No se borra nada.|Nothing is deleted.
+Suspender|Suspend
+Cuenta suspendida|Account suspended
+Sobre esta persona|About this person
+También lleva la app: no se puede gestionar.|They run the app too: you can’t manage them.
+Aún no le has regalado nada.|You haven’t given them anything yet.
+Dejarle entrar otra vez|Let them back in
+Buscar a una persona|Find a person
+¿Eliminar este diseño?|Delete this design?
+Quien ya lo tiene se lo queda.|Anyone who has it keeps it.
+Diseño eliminado|Design deleted
+El oro es solo tuyo: no se puede regalar.|Gold is yours alone: it can’t be gifted.
+El oro es solo tuyo: te lo puedes poner, pero no regalar.|Gold is yours alone: you can wear it, but not gift it.
+Así le llega|How it reaches them
+Le mandas el enlace|You send the link
+Tienes un regalo en Saturday Cafe.|You have a gift in Saturday Cafe.
+Ábrelo aquí:|Open it here:
+O pon este código en tu perfil:|Or enter this code in your profile:
+Regalo copiado|Gift copied
+Lo toca y entra|They tap it and go in
+Si no tiene cuenta, la crea y el regalo le espera.|If they have no account, they create one and the gift waits.
+Abre la caja y se lo pone|They open the box and wear it
+No puede cambiarlo: solo llevarlo o quitárselo.|They can’t change it: only wear it or take it off.
+PROBARLO|TRY IT
+Escuchando tu audio…|Listening to your audio…
+Escribe o cuéntamelo|Type or just tell me
+Los audios se pasan a texto en Cloudflare y no se guardan.|Audio is turned into text on Cloudflare and isn’t stored.
+Cancelar el audio|Cancel the audio
+Enviar el audio|Send the audio
+Mandar un audio|Send an audio message
+La voz no está disponible ahora.|Voice isn’t available right now.
+Escríbelo.|Please type it.
+No se ha podido escuchar el audio.|The audio couldn’t be heard.
+No se ha oído nada.|Nothing was heard.
+Prueba otra vez.|Try again.
+Da permiso al micrófono en los ajustes de tu móvil.|Allow the microphone in your phone settings.
+El fundador te ha quitado este permiso.|The founder has removed this permission.
+Tu cuenta está suspendida.|Your account is suspended.
+Tienes un regalo.|You have a gift.
+Entra o crea tu cuenta y se abre solo.|Sign in or create your account and it opens by itself.
+Medias estrellas|Half stars
+Desliza el dedo por las estrellas: 4,5 también vale.|Slide your finger across the stars: 4.5 counts too.
+Cuéntaselo al Barista|Tell the Barista
+Toca el micrófono y manda un audio.|Tap the microphone and send an audio message.
+Pública o privada|Public or private
+Elige en tu perfil quién ve tu cuenta.|Choose who sees your account in your profile.
+Un objeto en tu fondo|An object in your background
+En tu perfil, Marcos y códigos.|In your profile, Frames and codes.
+Los marcos solo llegan de regalo.|Frames only come as gifts.
 Quién ha subido foto|Who has uploaded a photo
 Avisos, racha, juego y curiosidad|Notifications, streak, game and fact
 Qué se ve en la app|What the app shows
@@ -1549,5 +1704,5 @@ export const rules = [
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
   [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 amigo en común$/, '1 friend in common'], [/^(\d+) amigos en común$/, '$1 friends in common'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
-  [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Puntuar la foto de (.+)$/, 'Rate $1’s photo'], [/^Ver la foto de (.+)$/, 'See $1’s photo'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un (\d) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
+  [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Hoy es (.+)$/, 'Today is $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^Borrar lo que ha subido \((\d+)\)$/, 'Delete what they’ve uploaded ($1)'], [/^Puntuar la foto de (.+)$/, 'Rate $1’s photo'], [/^Ver la foto de (.+)$/, 'See $1’s photo'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un ([\d.,]+) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
 ];

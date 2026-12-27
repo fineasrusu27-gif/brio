@@ -1,7 +1,7 @@
 // API de Saturday Cafe: cuentas, sincronización, fotos, IA y búsqueda de cafeterías.
 import Anthropic from '@anthropic-ai/sdk';
 import { prompt, KINDS } from '../public/js/prompts.js';
-import { SOCIAL_SCHEMA, socialRoutes, perks, invited, forget, seesPhoto } from './social.js';
+import { SOCIAL_SCHEMA, socialRoutes, perks, invited, forget, seesPhoto, limitsOf } from './social.js';
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, salt TEXT NOT NULL, pass TEXT NOT NULL, recovery TEXT NOT NULL, created INTEGER NOT NULL)`,
@@ -46,6 +46,7 @@ async function auth(req, db) {
   if (!u) throw new Fail(401, 'sesion'); return u;
 }
 async function open(req, db, user, extra = {}) {
+  if ((await limitsOf(db, user.id)).out) throw new Fail(403, 'suspendida');
   const t = rand(32), now = Date.now();
   await db.batch([db.prepare(`DELETE FROM sessions WHERE expires < ?`).bind(now), db.prepare(`INSERT INTO sessions VALUES (?, ?, ?)`).bind(await sha(t), user.id, now + SESSION)]);
   return json({ user: { id: user.id, email: user.email, name: user.name }, ...extra }, 200, { 'Set-Cookie': cookie(req, t, SESSION / 1000) });
@@ -79,7 +80,7 @@ const routes = {
     const d = await body(req), { email, key } = creds(d);
     await count(db, `reset:${email}`, 8, DAY);
     const u = await db.prepare(`SELECT * FROM users WHERE email = ?`).bind(email).first();
-    if (!same(await sha((u?.salt || 'x') + normCode(d.code)), u?.recovery || '0'.repeat(64))) throw new Fail(401, 'codigo');
+    if (!same(await sha((u?.salt || 'x') + normCode(d.code)), u?.recovery || '0'.repeat(64))) throw new Fail(401, 'codigo'); if ((await limitsOf(db, u.id)).out) throw new Fail(403, 'suspendida');
     const salt = rand(), code = recoveryCode();
     await db.batch([db.prepare(`UPDATE users SET salt = ?, pass = ?, recovery = ? WHERE id = ?`).bind(salt, await sha(salt + key), await sha(salt + normCode(code)), u.id), db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(u.id)]);
     return open(req, db, u, { recovery: code });
@@ -134,6 +135,14 @@ const routes = {
     const day = new Date().toISOString().slice(0, 10);
     await count(db, `ai:${u.id}:${day}`, +env.AI_DAILY_USER || 40, DAY); await count(db, `ai:${day}`, +env.AI_DAILY_TOTAL || 300, DAY);
     return json({ result: await claude(env, d) });
+  },
+  /* Un audio al Barista: aquí se pasa a texto y no se guarda */
+  async 'POST voice'(req, env, db) {
+    const u = await auth(req, db); if (!env.AI && !env.VOICE_URL) throw new Fail(503, 'sin-voz'); if (!(await perks(db, u)).ai) throw new Fail(403, 'sin-acceso');
+    const { audio, lang } = await body(req, 3e6); if (typeof audio !== 'string' || !/^[A-Za-z0-9+/]{400,2900000}={0,2}$/.test(audio)) throw new Fail(400, 'audio');
+    const day = new Date().toISOString().slice(0, 10); await count(db, `voz:${u.id}:${day}`, 60, DAY); await count(db, `voz:${day}`, 400, DAY);
+    const d = { audio, language: lang === 'en' ? 'en' : 'es' }; let r; try { r = env.VOICE_URL ? await fetch(env.VOICE_URL, { method: 'POST', body: JSON.stringify(d) }).then(x => x.json()) : await env.AI.run('@cf/openai/whisper-large-v3-turbo', d); } catch (e) { console.error('voz', e.message); throw new Fail(502, 'voz'); }
+    return json({ text: String(r?.text ?? r?.segments?.map(x => x.text).join(' ') ?? '').trim().slice(0, 600) });
   },
   /* Cafeterías de una ciudad, de OpenStreetMap. Solo salen las coordenadas de la ciudad y, si lo hay, el nombre buscado. */
   async 'POST cafes'(req, env, db) {

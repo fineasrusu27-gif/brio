@@ -7,7 +7,7 @@ export const social = () => state.mode === 'server';
 export const unread = () => (circle.heard || 0) > (prefs().heard || 0), news = () => circle.asks.length > 0;
 let wait;
 export const refresh = () => wait ||= api('circle').then(d => { Object.assign(circle, d, { at: Date.now() }); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
-export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', agotado: 'Ese código ya no tiene usos.', repetido: 'Ya tienes un código igual.', 'codigo-mal': 'Entre 5 y 20 letras o números.', premium: 'Eso es de Premium.', premio: 'Eso solo se consigue con un código.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', propia: 'No puedes puntuar tu foto.', regalo: 'Elige qué regalas.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
+export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', agotado: 'Ese código ya no tiene usos.', repetido: 'Ya tienes un código igual.', 'codigo-mal': 'Entre 5 y 20 letras o números.', premium: 'Eso es de Premium.', quitado: 'El fundador te ha quitado este permiso.', premio: 'Eso solo se consigue con un código.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', propia: 'No puedes puntuar tu foto.', regalo: 'Elige qué regalas.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
 export const say = e => toast(WHY[e.code] || 'No ha salido bien. Vuelve a intentarlo.');
 export const link = () => `${location.origin}/?i=${circle.me?.code || ''}`;
 export async function shareLink() {
@@ -20,6 +20,10 @@ const K = 'sc.invite', q = new URLSearchParams(location.search).get('i');
 if (q && /^[a-z0-9]{8}$/.test(q)) { ls.set(K, q); history.replaceState(null, '', location.pathname + location.hash); }
 export const invite = () => ls.get(K);
 export const inviteDone = () => ls.set(K, null);
+/* Enlace de regalo: igual, espera a que haya cuenta y se abre solo */
+const KG = 'sc.gift', qg = new URLSearchParams(location.search).get('g');
+if (qg && /^[A-Za-z0-9]{5,20}$/.test(qg)) { ls.set(KG, qg.toUpperCase()); history.replaceState(null, '', location.pathname + location.hash); }
+export const gift = () => ls.get(KG), giftDone = () => ls.set(KG, null), giftLink = code => `${location.origin}/?g=${code}`;
 let who = '';
 subscribe(() => {
   const id = state.user?.id || ''; if (!state.ready || !social() || id === who) return; who = id;

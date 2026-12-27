@@ -1,13 +1,14 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-30a', NEWS = [
+const V = '2026-12-31a', NEWS = [
+  ['Medias estrellas', 'Desliza el dedo por las estrellas: 4,5 también vale.'],
+  ['Cuéntaselo al Barista', 'Toca el micrófono y manda un audio.'],
+  ['Pública o privada', 'Elige en tu perfil quién ve tu cuenta.'],
+  ['Un objeto en tu fondo', 'En tu perfil, Marcos y códigos. Los marcos solo llegan de regalo.'],
   ['Inicio más limpio', 'Las fotos, en grande. Las caras de arriba son las que te falta puntuar.'],
   ['Racha por entrar', 'Cada día que abres la app suma uno. La tienes en tu perfil.'],
   ['Reto de la semana', 'Cada lunes, otro dibujo. En Friends.'],
-  ['El barista responde más corto', 'Y busca en tus cafés, recetas y tazas.'],
-  ['Cafés y cafeterías juntos', 'En Journal, Degustaciones.'],
-  ['Marcos a tu gusto', 'Cambia grosor, giro y brillo. Y el fondo, aparte.'],
 ];
 const seen = () => prefs().news === V || ls.get('sc.news') === V, mark = () => { ls.set('sc.news', V); if (prefs().news !== V) setPrefs({ news: V }); };
 export const openNews = () => sheet('Novedades', () => html`<ul class="news">${NEWS.map(([t, x]) => html`<li><b>${t}</b><span>${x}</span></li>`)}</ul>`);
