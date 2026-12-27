@@ -20,7 +20,7 @@ const Line = ({ lead, t, s, run, off }) => html`<div class="note1"><button class
 export function Notices() {
   if (prefs().hNotes === false) return null; const S = seen(), heard = prefs().heard || 0, fresh = social() ? (circle.notes || []).filter(n => n.at > heard && !S.includes(keyOf(n))) : [], ow = own().filter(x => !S.includes(x.k)), asks = social() ? circle.asks : [];
   const all = [...asks.map(p => html`<${Ask} key=${p.pid} p=${p} />`), ...fresh.map(n => html`<${Line} key=${keyOf(n)} lead=${html`<${Face} p=${n.by} />`} t=${asis(n.by.name)} s=${noteText(n)} run=${() => { hide(keyOf(n)); open(n); }} off=${() => hide(keyOf(n))} />`), ...ow.map(x => html`<${Line} key=${x.k} lead=${html`<i class="face"><${Icon} n=${x.ic} s=${18} /></i>`} t=${x.t} s=${x.s} run=${() => { hide(x.k); x.run(); }} off=${() => hide(x.k)} />`)];
-  return all.length > 0 && html`<section class="notes" aria-label="Avisos">${all.slice(0, 2)}${all.length > 2 && html`<button class="txt" onClick=${openNotices}>${`Ver todos (${all.length})`}</button>`}</section>`;
+  return all.length > 0 && html`<section class="notes" aria-label="Avisos">${all.slice(0, social() ? 1 : 2)}${!social() && all.length > 2 && html`<button class="txt" onClick=${openNotices}>${`Ver todos (${all.length})`}</button>`}</section>`;
 }
 function All() {
   const [d, set] = useState(circle.notes || null); useEffect(() => { api('activity').then(x => { set(x.notes); hearAll(x.notes[0]?.at); }, e => { say(e); closeSheet(); }); }, []); const O = own();

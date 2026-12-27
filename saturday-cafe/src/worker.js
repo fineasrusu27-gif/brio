@@ -15,7 +15,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS cafes (k TEXT PRIMARY KEY, data TEXT NOT NULL, until INTEGER NOT NULL)`,
   ...SOCIAL_SCHEMA,
 ];
-const KIND = new Set(['coffee', 'recipe', 'brew', 'tasting', 'place', 'grinder', 'method', 'collection', 'prefs', 'day', 'stamp']);
+const KIND = new Set(['coffee', 'recipe', 'brew', 'tasting', 'place', 'grinder', 'method', 'collection', 'prefs', 'day', 'stamp', 'visit']);
 const DAY = 864e5, SESSION = 180 * DAY, MAX_DOCS = 20000, MAX_PHOTOS = 1500;
 let ready;
 class Fail extends Error { constructor(status, code) { super(code); this.status = status; } }

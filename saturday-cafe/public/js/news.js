@@ -1,9 +1,9 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-29a', NEWS = [
-  ['Inicio es de las fotos', 'Sube tu café, mira los de los demás y puntúalos.'],
-  ['Racha de fotos', 'Una al día. Puedes saltarte dos días al mes.'],
+const V = '2026-12-30a', NEWS = [
+  ['Inicio más limpio', 'Las fotos, en grande. Las caras de arriba son las que te falta puntuar.'],
+  ['Racha por entrar', 'Cada día que abres la app suma uno. La tienes en tu perfil.'],
   ['Reto de la semana', 'Cada lunes, otro dibujo. En Friends.'],
   ['El barista responde más corto', 'Y busca en tus cafés, recetas y tazas.'],
   ['Cafés y cafeterías juntos', 'En Journal, Degustaciones.'],

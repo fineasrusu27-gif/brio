@@ -156,10 +156,7 @@ Hola, ¿qué te preparas hoy?|Hi, what are you brewing today?
 Curiosidad del día|Coffee fact of the day
 Subir foto|Upload photo
 Hacer café|Make coffee
-Tu semana|Your week
 Una foto al día|One photo a day
-1 día de racha|1-day streak
-Te queda 1 comodín|1 skip left
 Subir la foto de hoy|Upload today’s photo
 Añade a alguien|Add someone
 Puntuar|Rate
@@ -222,7 +219,8 @@ Códigos, regalos, mensajes y cómo va|Codes, gifts, messages and how it’s goi
 Mis fotos|My photos
 Así ven tu perfil los demás|How others see your profile
 Avisos, tu semana, juego y curiosidad|Notifications, your week, game and coffee fact
-Tu semana de fotos|Your week of photos
+Quién ha subido foto|Who has uploaded a photo
+Avisos, racha, juego y curiosidad|Notifications, streak, game and fact
 Qué se ve en la app|What the app shows
 Es de Premium|It’s a Premium feature
 Pregúntale por tus cafés y recetas|Ask about your coffees and recipes
@@ -268,9 +266,12 @@ Sin código. Le llega un aviso|No code. They get a notification
 ¿A quién?|To whom?
 Mensaje para todos|Message to everyone
 Sale arriba en Inicio|Shows at the top of Home
-Inicio es de las fotos|Home is for photos
-Sube tu café, mira los de los demás y puntúalos.|Upload your coffee, see everyone else’s and rate them.
-Racha de fotos|Photo streak
+Inicio más limpio|A cleaner Home
+Las fotos, en grande.|Photos, nice and big.
+Las caras de arriba son las que te falta puntuar.|The faces up top are the ones you haven’t rated yet.
+Racha por entrar|A streak for showing up
+Cada día que abres la app suma uno.|Every day you open the app adds one.
+La tienes en tu perfil.|It’s on your profile.
 Una al día. Puedes saltarte dos días al mes.|One a day. You can skip two days a month.
 Cada lunes, otro dibujo. En Friends.|A new design every Monday. In Friends.
 El barista responde más corto|The barista gives shorter answers
@@ -1548,5 +1549,5 @@ export const rules = [
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
   [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 amigo en común$/, '1 friend in common'], [/^(\d+) amigos en común$/, '$1 friends in common'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
-  [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Te quedan (\d+) comodines$/, '$1 skips left'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Compartida\. (\d+) días de racha$/, 'Shared. $1-day streak'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un (\d) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
+  [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Puntuar la foto de (.+)$/, 'Rate $1’s photo'], [/^Ver la foto de (.+)$/, 'See $1’s photo'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un (\d) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
 ];
