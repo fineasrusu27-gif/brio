@@ -477,9 +477,7 @@ El CEO te ha quitado este permiso.|The CEO has removed this permission.
 Tu cuenta está suspendida.|Your account is suspended.
 Tienes un regalo.|You have a gift.
 Entra o crea tu cuenta y se abre solo.|Sign in or create your account and it opens by itself.
-Medias estrellas|Half stars
 Desliza el dedo por las estrellas: 4,5 también vale.|Slide your finger across the stars: 4.5 counts too.
-Cuéntaselo al Barista|Tell the Barista
 Toca el micrófono y manda un audio.|Tap the microphone and send an audio message.
 Pública o privada|Public or private
 Elige en tu perfil quién ve tu cuenta.|Choose who sees your account in your profile.
@@ -532,10 +530,8 @@ Sin código. Le llega un aviso|No code. They get a notification
 ¿A quién?|To whom?
 Mensaje para todos|Message to everyone
 Sale arriba en Inicio|Shows at the top of Home
-Inicio más limpio|A cleaner Home
 Las fotos, en grande.|Photos, nice and big.
 Las caras de arriba son las que te falta puntuar.|The faces up top are the ones you haven’t rated yet.
-Racha por entrar|A streak for showing up
 Cada día que abres la app suma uno.|Every day you open the app adds one.
 La tienes en tu perfil.|It’s on your profile.
 Una al día. Puedes saltarte dos días al mes.|One a day. You can skip two days a month.
