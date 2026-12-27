@@ -282,7 +282,6 @@ Un objeto en el fondo|An object in the background
 DISEÑAR UNO NUEVO|DESIGN A NEW ONE
 Marco de oro|Gold frame
 FUNDADOR|FOUNDER
-Fondo fundador|Founder background
 Marcas|Ticks
 Luz de oro|Gold light
 Arco de oro|Gold arc
