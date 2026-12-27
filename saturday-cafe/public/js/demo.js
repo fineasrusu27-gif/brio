@@ -10,7 +10,7 @@ const heart = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d
 const PIC = { 'demo-hoja': crema(leaf + heart(200, 142, .72)), 'demo-corazon': crema(heart(200, 205, 2), '#6a3d1d', '#2a2a2a', '#8d8983'), 'demo-tulipan': crema(heart(200, 168, 1) + heart(200, 208, 1.35).replace('200 208', '200 216') + heart(200, 258, 1.05), '#80502b', '#dcd6cc', '#33302c') };
 const R = (title, type, o, coffee) => ({ type, method: type === 'espresso' ? 'espresso' : 'v60', methodName: type === 'espresso' ? 'Espresso' : 'V60', kind: type === 'espresso' ? 'espresso' : 'pour', title, dose: 18, temp: 93, time: 28, grindText: '', grinder: '', steps: [], coffee, ...o });
 const V60 = R('', 'filter', { dose: 15, water: 250, temp: 94, time: 170, grinder: 'Comandante C40', grindText: '24 clics', steps: [{ t: 0, to: 45, label: 'Bloom', note: '' }, { t: 45, to: 150, label: 'Segundo vertido', note: '' }, { t: 90, to: 250, label: 'Último vertido', note: '' }, { t: 170, label: 'Final', end: true }] }, { name: 'Guji', country: 'Etiopía', roaster: 'Nomad', process: 'Natural' }), ESP = R('', 'espresso', { yield: 40, steps: [{ t: 0, to: 40, label: 'Extracción', note: '' }] }, { name: 'El Panal', country: 'Guatemala', roaster: 'Saturday', process: 'Lavado' });
-const who = (id, name, handle, frame, cover, bio, more = {}) => ({ pid: 'demo-' + id, name, handle, frame: ringOf(frame), cover, face: null, bio, friends: 12, ...more });
+const who = (id, name, handle, frame, cover, bio, more = {}) => ({ pid: 'demo-' + id, name, handle, frame: ringOf(frame), cover, face: null, bio, fans: 120, avg: 4.2, ...more });
 let P, X, T, rel;
 function reset() {
   const now = Date.now(), at = h => now - h * H; rel = { 'demo-marta': 'friend', 'demo-leo': 'friend', 'demo-nora': 'friend', 'demo-ivan': 'asks', 'demo-paula': '' };
@@ -25,9 +25,9 @@ const say = t => ({ ...t, by: by(t.who), mine: t.who === 'demo-yo' }), notes = (
 let N;
 async function api(path, data, opt, real) {
   const [k, raw = ''] = path.split('/'), id = decodeURIComponent(raw), mine = id.startsWith('demo-'), del = opt?.method === 'DELETE';
-  if (k === 'circle') { const d = await real(); return { ...d, friends: [...of('friend'), ...d.friends], asks: [...of('asks'), ...d.asks], sent: [...of('sent'), ...d.sent], blocked: [...of('blocked'), ...d.blocked], notes: [...N, ...(d.notes || [])], heard: Math.max(d.heard || 0, N[0].at), shots: [...X.filter(x => x.who === 'demo-yo'), ...(d.shots || [])].sort((a, b) => b.at - a.at) }; }
+  if (k === 'circle') { const d = await real(); return { ...d, friends: [...of('friend'), ...d.friends], following: [...of('follow'), ...d.following], fans: [...of('fan'), ...d.fans], asks: [...of('asks'), ...d.asks], sent: [...of('sent'), ...d.sent], blocked: [...of('blocked'), ...d.blocked], notes: [...N, ...(d.notes || [])], heard: Math.max(d.heard || 0, N[0].at), shots: [...X.filter(x => x.who === 'demo-yo'), ...(d.shots || [])].sort((a, b) => b.at - a.at) }; }
   if (k === 'activity') { const d = await real(); return { ...d, notes: [...N, ...(d.notes || [])] }; }
-  if (k === 'wall') { const d = await real(); return raw.includes('before') ? d : { ...d, posts: [...d.posts, ...X.filter(x => x.photo && (x.who === 'demo-yo' || rel[x.who] === 'friend' || (id === 'all' && rel[x.who] !== 'blocked'))).map(out)].sort((a, b) => b.at - a.at) }; }
+  if (k === 'wall') { const d = await real(); return raw.includes('before') ? d : { ...d, posts: [...d.posts, ...X.filter(x => x.photo && (x.who === 'demo-yo' || ['friend', 'follow'].includes(rel[x.who]) || (id === 'all' && rel[x.who] !== 'blocked'))).map(out)].sort((a, b) => b.at - a.at) }; }
   if (k === 'week') { const d = await real(); return { ...d, posts: [...d.posts, ...X.filter(x => x.week === weekOf() && rel[x.who] !== 'blocked').map(out)].sort((a, b) => b.avg - a.avg) }; }
   if (k === 'rate' && data?.id?.startsWith('demo-')) { const x = X.find(x => x.id === data.id), sum = x.avg * x.votes - x.gave; x.votes += (data.n ? 1 : 0) - (x.gave ? 1 : 0); x.avg = x.votes ? Math.round((sum + data.n) / x.votes * 10) / 10 : 0; x.gave = data.n; return { votes: x.votes, avg: x.avg, gave: x.gave }; }
   if (k === 'find') { const d = await real(), q = flat(id).replace(/^@/, ''); return { people: [...P.filter(p => flat(p.name + ' ' + p.handle).includes(q)).map(slim), ...d.people] }; }
@@ -39,7 +39,7 @@ async function api(path, data, opt, real) {
   if (k === 'comment' && data?.post?.startsWith('demo-')) { T.push({ id: 'demo-c' + Date.now(), post: data.post, who: 'demo-yo', at: Date.now(), text: data.text.trim() }); return { id: 'x' }; }
   if (k === 'like' && data?.id?.startsWith('demo-')) { const x = X.find(x => x.id === data.id); if (x && x.liked !== data.on) { x.liked = data.on; x.likes += data.on ? 1 : -1; } return { ok: true }; }
   if (k === 'report' && data?.id?.startsWith('demo-')) { X = X.filter(x => x.id !== data.id); T = T.filter(t => t.id !== data.id); return { ok: true }; }
-  if (k === 'friend' && data?.pid?.startsWith('demo-')) { rel[data.pid] = { accept: 'friend', add: 'sent', block: 'blocked' }[data.act] || ''; return { relation: rel[data.pid], name: by(data.pid).name }; }
+  if (k === 'friend' && data?.pid?.startsWith('demo-')) { const was = rel[data.pid]; rel[data.pid] = { accept: 'fan', add: was === 'fan' ? 'friend' : 'follow', block: 'blocked', remove: was === 'friend' ? 'fan' : '', drop: was === 'friend' ? 'follow' : '' }[data.act] || ''; return { relation: rel[data.pid], name: by(data.pid).name }; }
   return real();
 }
 const wire = () => { const on = demoOn(); if (on) { reset(); N = notes(); } hook.api = on ? api : null; hook.photo = on ? id => PIC[id] : null; };

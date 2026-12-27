@@ -66,6 +66,6 @@ test('presión y preinfusión se pueden apagar', () => {
 
 test('marcos retirados: pasan al clásico y el oro no se escapa', async () => {
   const { fit, gifted, ringOf } = await import('../public/js/themes.js');
-  assert.equal(fit('silver'), ringOf('steel')); assert.equal(fit('fx_ruby.steel_rope_star_4_111_EVA'), ringOf('ruby')); assert.equal(fit('halo-210', true), 'boss'); assert.equal(fit('halo'), ringOf('steel')); assert.equal(fit(ringOf('gold')), ''); assert.equal(fit('boss'), ''); assert.equal(fit('boss-201', true), 'boss-201'); assert.equal(fit('mist+heart1'), 'mist+heart1');
+  assert.equal(fit('silver'), ringOf('steel')); assert.equal(fit('fx_ruby.steel_rope_star_4_111_EVA'), ringOf('ruby')); assert.equal(fit('halo-210', true), 'boss'); assert.equal(fit('halo'), ringOf('steel')); assert.equal(fit(ringOf('gold')), ''); assert.equal(fit('boss'), ''); assert.equal(fit('boss-201', true), 'boss-201'); assert.equal(fit('mist+heart1'), 'mist');
   assert.deepEqual(gifted(['duo', 'hearts', 'velvet', 'premium']), [ringOf('rose'), 'velvet', 'premium']);
 });

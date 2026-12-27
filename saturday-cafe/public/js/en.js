@@ -158,7 +158,6 @@ Subir foto|Upload photo
 Hacer café|Make coffee
 Una foto al día|One photo a day
 Subir la foto de hoy|Upload today’s photo
-Añade a alguien|Add someone
 Puntuar|Rate
 Sin notas|No ratings yet
 1 nota|1 rating
@@ -179,7 +178,6 @@ Dibujo libre|Anything you like
 Café con leche|Latte
 Se quita para todos.|It’s removed for everyone.
 No se pueden cargar las fotos|The photos can’t be loaded
-Tus amigos aún no han subido fotos|Your friends haven’t uploaded photos yet
 Aquí saldrán las fotos de los demás|Everyone else’s photos will show up here
 Mándales tu enlace o mira las de todos.|Send them your link or see everyone’s.
 Sube la tuya e invita a los tuyos.|Upload yours and invite your people.
@@ -264,6 +262,41 @@ Rayos|Rays
 Rayas|Stripes
 Cuadrícula|Grid
 Sin color|No colour
+Siguiendo|Following
+SIGUIENDO|FOLLOWING
+AMIGOS|FRIENDS
+Seguir|Follow
+Seguir también|Follow back
+Dejar de seguir|Unfollow
+Has dejado de seguir|Unfollowed
+Quitar de mis seguidores|Remove follower
+Ya no te sigue|No longer follows you
+Ya te sigue|They follow you now
+Te siguen|Your followers
+Sigues a|You follow
+Quieren seguirte|They want to follow you
+Quiere seguirte|Wants to follow you
+Ha empezado a seguirte|Started following you
+También te sigue: ya sois amigos|Follows you back: you’re friends now
+seguidor|follower
+seguidores|followers
+Seguidores|Followers
+Sigue a alguien|Follow someone
+Busca a alguien|Find someone
+Así te encuentran los demás. Tu correo no se enseña nunca.|This is how people find you. Your email is never shown.
+Cualquiera ve tus fotos y puede seguirte.|Anyone can see your photos and follow you.
+Te sigue y ve tus fotos solo quien aceptes.|Only people you accept can follow you and see your photos.
+Privada: solo quien aceptes|Private: only people you accept
+Quienes sigues aún no han subido fotos|The people you follow haven’t uploaded photos yet
+Cuando dos personas se siguen, son amigos. Busca a los tuyos arriba o mándales tu enlace.|When two people follow each other, they’re friends. Find yours above or send them your link.
+Solo sus seguidores ven sus fotos.|Only their followers see their photos.
+Sigue a quien quieras. Si te sigue también, ya sois amigos.|Follow anyone you like. If they follow you back, you’re friends.
+Tu nota y seguidores|Your rating and followers
+Los números de tu perfil|The numbers on your profile
+Tu nota, de 5|Your rating, out of 5
+Si dejas uno vacío, sale el de verdad.|Leave one empty to show the real one.
+La nota va de 0 a 5. Por ejemplo, 4,7.|The rating goes from 0 to 5. For example, 4.7.
+Escribe los seguidores así: 950, 10K o 1,5M.|Write followers like this: 950, 10K or 1.5M.
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
 Los hace el fundador y te llegan con un código.|The founder makes them and you get them with a code.
@@ -278,7 +311,6 @@ Flor|Flower
 Luna|Moon
 Rayo|Bolt
 Diamante|Diamond
-Un objeto en el fondo|An object in the background
 DISEÑAR UNO NUEVO|DESIGN A NEW ONE
 Marco de oro|Gold frame
 FUNDADOR|FOUNDER
@@ -325,7 +357,6 @@ Solo se consigue así: no está en ningún otro sitio de la app.|This is the onl
 ABRIR|OPEN
 Quién ve tu cuenta|Who can see your account
 Pública: cualquiera|Public: anyone
-Privada: solo tus amigos|Private: friends only
 Uno|One
 Tres|Three
 Cuántos|How many
@@ -341,7 +372,6 @@ No sales en Todos.|You don’t appear in All.
 Tu cuenta es privada|Your account is private
 Tu cuenta es pública|Your account is public
 Cuenta privada|Private account
-Solo sus amigos ven sus fotos.|Only their friends see their photos.
 Elegir mi usuario|Choose my username
 Subir fotos|Upload photos
 Comentar|Comment
@@ -415,7 +445,6 @@ Cuéntaselo al Barista|Tell the Barista
 Toca el micrófono y manda un audio.|Tap the microphone and send an audio message.
 Pública o privada|Public or private
 Elige en tu perfil quién ve tu cuenta.|Choose who sees your account in your profile.
-Un objeto en tu fondo|An object in your background
 En tu perfil, Marcos y códigos.|In your profile, Frames and codes.
 Los marcos solo llegan de regalo.|Frames only come as gifts.
 Quién ha subido foto|Who has uploaded a photo
@@ -575,7 +604,6 @@ Invitar por WhatsApp|Invite on WhatsApp
 Invitar y ganar Premium|Invite and earn Premium
 Añadir al feed|Add to the feed
 Quitar aviso|Dismiss
-Quiere añadirte|Wants to add you
 Le gusta lo que has compartido|Likes what you shared
 Ha aceptado tu solicitud|Accepted your request
 Ha entrado con tu enlace|Joined with your link
@@ -1671,10 +1699,7 @@ Enviada|Sent
 Aceptar|Accept
 ACEPTAR|ACCEPT
 Nadie con ese nombre.|Nobody by that name.
-Quieren ser tus amigos|They want to be friends
 Tus amigos|Your friends
-Quitar de amigos|Remove friend
-Quitado de amigos|Friend removed
 Busca a alguien o mándale tu enlace.|Search for someone or send them your link.
 INVITAR|INVITE
 Invitar|Invite
@@ -1689,7 +1714,6 @@ receta|recipe
 amigo|friend
 Tú|You
 amigos|friends
-AÑADIR A AMIGOS|ADD FRIEND
 Todavía no ha compartido nada.|Nothing shared yet.
 Código|Code
 USAR CÓDIGO|USE CODE
@@ -1747,6 +1771,6 @@ export const rules = [
   [/^La versión anterior te gustó más, así que parto de ella \((v\d+)\)\.$/, 'You liked the previous version more, so I’m starting from it ($1).'],
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
-  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 amigo en común$/, '1 friend in common'], [/^(\d+) amigos en común$/, '$1 friends in common'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
+  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
   [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Hoy es (.+)$/, 'Today is $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^Borrar lo que ha subido \((\d+)\)$/, 'Delete what they’ve uploaded ($1)'], [/^Puntuar la foto de (.+)$/, 'Rate $1’s photo'], [/^Ver la foto de (.+)$/, 'See $1’s photo'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un ([\d.,]+) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
 ];

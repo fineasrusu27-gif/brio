@@ -1,7 +1,7 @@
-// Amigos, muro e invitaciones: lo que se comparte vive en el servidor, no en la biblioteca de cada uno
+// Seguidores, muro e invitaciones: lo que se comparte vive en el servidor, no en la biblioteca de cada uno
 import { state, api, ls, subscribe, touch, prefs } from './store.js';
 import { toast, tr } from './lib.js';
-export const circle = { me: null, friends: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 };
+export const circle = { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 };
 export const social = () => state.mode === 'server';
 /* Hay algo que mirar en el muro: comentarios nuevos o solicitudes */
 export const unread = () => (circle.heard || 0) > (prefs().heard || 0), news = () => circle.asks.length > 0;
@@ -27,8 +27,8 @@ export const gift = () => ls.get(KG), giftDone = () => ls.set(KG, null), giftLin
 let who = '';
 subscribe(() => {
   const id = state.user?.id || ''; if (!state.ready || !social() || id === who) return; who = id;
-  Object.assign(circle, { me: null, friends: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 }); if (!id) return;
-  const code = invite(); inviteDone(); // quien ya tenía cuenta y abre un enlace, manda una solicitud
-  (code ? api('friend', { code, act: 'add' }).then(d => { if (d.relation === 'sent') toast('Solicitud enviada'); }, () => {}) : Promise.resolve()).then(refresh).catch(() => {});
+  Object.assign(circle, { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 }); if (!id) return;
+  const code = invite(); inviteDone(); // quien ya tenía cuenta y abre un enlace, sigue a quien se lo mandó
+  (code ? api('friend', { code, act: 'add' }).then(d => { if (d.relation === 'sent') toast('Solicitud enviada'); else if (d.relation === 'follow') toast(`Sigues a ${d.name}`); else if (d.relation === 'friend') toast('Ya sois amigos'); }, () => {}) : Promise.resolve()).then(refresh).catch(() => {});
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.user && social() && Date.now() - circle.at > 6e4) refresh().catch(() => {}); });

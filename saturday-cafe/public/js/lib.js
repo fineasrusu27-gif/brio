@@ -6,6 +6,8 @@ export { mmss, dec, num, clamp } from './engine.js';
 export const uid = () => Date.now().toString(36) + [...crypto.getRandomValues(new Uint8Array(6))].map(b => (b % 36).toString(36)).join('');
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const toDate = v => typeof v === 'number' ? new Date(v) : /^\d{4}-\d\d-\d\d$/.test(v || '') ? new Date(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8)) : null;
+/* 950, 1,2K, 10K, 3M */
+export const kilo = n => { const [d, u] = n >= 1e6 ? [1e6, 'M'] : n >= 1e3 ? [1e3, 'K'] : [1, '']; return (Math.floor(n / d * 10 + 1e-9) / 10).toLocaleString(loc, { maximumFractionDigits: 1 }) + u; };
 export const fdate = (v, o = { day: 'numeric', month: 'long', year: 'numeric' }) => { const d = toDate(v); return d ? d.toLocaleDateString(loc, o) : ''; };
 export const fshort = v => { const d = toDate(v); return d ? d.toLocaleDateString(loc, { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }) : ''; };
 export const ftime = v => new Date(v).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });

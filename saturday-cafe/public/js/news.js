@@ -1,11 +1,11 @@
 // Novedades: un aviso pequeño al entrar, una vez por versión
 import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { state, prefs, setPrefs, ls } from './store.js';
-const V = '2026-12-31a', NEWS = [
+const V = '2026-12-31b', NEWS = [
+  ['Seguidores', 'Sigue a quien quieras. Si te sigue también, ya sois amigos.'],
   ['Medias estrellas', 'Desliza el dedo por las estrellas: 4,5 también vale.'],
   ['Cuéntaselo al Barista', 'Toca el micrófono y manda un audio.'],
   ['Pública o privada', 'Elige en tu perfil quién ve tu cuenta.'],
-  ['Un objeto en tu fondo', 'En tu perfil, Marcos y códigos. Los marcos solo llegan de regalo.'],
   ['Inicio más limpio', 'Las fotos, en grande. Las caras de arriba son las que te falta puntuar.'],
   ['Racha por entrar', 'Cada día que abres la app suma uno. La tienes en tu perfil.'],
   ['Reto de la semana', 'Cada lunes, otro dibujo. En Friends.'],

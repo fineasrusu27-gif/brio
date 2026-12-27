@@ -1,19 +1,18 @@
 // La tarjeta de cada persona: foto, fondo y hasta tres cosas destacadas
-import { html, useState, sheet, closeSheet, toast, asis, dec, join, go, shrink, Icon, mmss } from '../lib.js';
+import { html, useState, sheet, closeSheet, toast, asis, dec, kilo, join, go, shrink, Icon, mmss } from '../lib.js';
 import { api, backend, photoUrl, prefs, setPrefs, get, list, grinders, ratingOf } from '../store.js';
 import { Art, Stain, Row, Facts, Stars, choose } from '../ui.js';
 import { circle, refresh, social } from '../social.js';
 import { Badge, Face, mine } from '../face.js';
 import { menu, method, coffeeTitle, coffeeLine, recipeName, recipeSub } from '../shared.js';
-import { CoverTile, ThingPick, openCode } from './gifts.js';
-import { CoverThing } from '../frames.js';
-import { FREE, lookOf, themeOf, made, baseOf, thingOf, withThing } from '../themes.js';
+import { CoverTile, openCode } from './gifts.js';
+import { FREE, lookOf, made, baseOf } from '../themes.js';
 import { premium, openPremium } from '../premium.js';
 import { pack, full, nameOf, editMe, stale } from './wall.js';
 export const COVERS = [['', 'Liso'], ['mist', 'Luz'], ['rings', 'Arco'], ['dots', 'Fundido'], ['lines', 'Línea'], ['halos', 'Círculos'], ['wave', 'Ondas'], ['sky', 'Cielo'], ['horizon', 'Amanecer'], ['rays', 'Rayos'], ['grid', 'Cuadrícula'], ['light', 'Claro']];
-export const Cover = ({ k: c }) => { const k = baseOf(c), x = lookOf(k); return html`<div class=${'cov ' + (x ? `bx k-${made(k) ? 'made' : k} mt-${x.metal} bf-${x.fin}` : k || 'none')} aria-hidden="true">${thingOf(c) && html`<${CoverThing} c=${c} />`}</div>`; };
+export const Cover = ({ k: c }) => { const k = baseOf(c), x = lookOf(k); return html`<div class=${'cov ' + (x ? `bx k-${made(k) ? 'made' : k} mt-${x.metal} bf-${x.fin}` : k || 'none')} aria-hidden="true" />`; };
 /* Lo mío vive en las preferencias; con cuentas, además, se sube una copia para que la vean los demás */
-export const myCard = () => { const c = prefs().card || {}, k = get('coffee', c.coffeeId), r = get('recipe', c.recipeId); return { ...mine(), handle: circle.me?.handle, bio: circle.me?.bio, cover: !circle.me || circle.me.owner || FREE.includes(baseOf(c.cover)) || circle.me.items?.some(i => baseOf(i) === baseOf(c.cover)) ? c.cover || '' : '', art: c.art || '', coffee: k && { ...k, rating: ratingOf('coffeeId', k.id) }, recipe: r && pack(r), more: { art2: c.art2, place: get('place', c.placeId), gear: c.gear } }; };
+export const myCard = () => { const c = prefs().card || {}, k = get('coffee', c.coffeeId), r = get('recipe', c.recipeId); return { ...mine(), handle: circle.me?.handle, fans: circle.me?.fans, avg: circle.me?.avg, bio: circle.me?.bio, cover: !circle.me || circle.me.owner || FREE.includes(baseOf(c.cover)) || circle.me.items?.some(i => baseOf(i) === baseOf(c.cover)) ? c.cover || '' : '', art: c.art || '', coffee: k && { ...k, rating: ratingOf('coffeeId', k.id) }, recipe: r && pack(r), more: { art2: c.art2, place: get('place', c.placeId), gear: c.gear } }; };
 export async function wear(p) {
   const was = prefs().card || {};
   if (social()) { const { coffeeId, recipeId, art2, placeId, gear, ...d } = p, pl = get('place', placeId), more = { ...('art2' in p && { art2 }), ...('placeId' in p && { place: pl && { name: pl.name, city: pl.city } }), ...('gear' in p && { gear }) }, k = get('coffee', coffeeId), r = get('recipe', recipeId); await api('card', { ...d, ...(Object.keys(more).length && { more }), ...('coffeeId' in p && { coffee: k && { name: k.name, roaster: k.roaster, country: k.country, process: k.process, notes: k.notes, rating: ratingOf('coffeeId', k.id) ?? undefined } }), ...('recipeId' in p && { recipe: r && pack(r) }) }); }
@@ -48,12 +47,12 @@ function Pins({ p, own }) {
 /* Sin cuentas solo hay fondos; con cuentas se abre Marcos y códigos */
 const style = () => sheet('Personalizar', () => {
   const [k, set] = useState(prefs().card?.cover || ''), put = v => { set(v); safe({ cover: v }); };
-  return html`<h3 class="covh">Fondo</h3><div class="covs">${COVERS.map(([v, t]) => html`<${CoverTile} k=${v} t=${t} on=${v === baseOf(k)} onClick=${() => put(withThing(v, thingOf(k)))} />`)}</div><${ThingPick} c=${k} onPick=${put} /><div class="stack gap"><button class="btn" onClick=${closeSheet}>LISTO</button></div>`;
+  return html`<h3 class="covh">Fondo</h3><div class="covs">${COVERS.map(([v, t]) => html`<${CoverTile} k=${v} t=${t} on=${v === baseOf(k)} onClick=${() => put(v)} />`)}</div><div class="stack gap"><button class="btn" onClick=${closeSheet}>LISTO</button></div>`;
 });
 const face = () => { const has = !!mine().face; sheet('Foto de perfil', () => html`<${PhotoIn} id="me-f2" cls="snap" max=${640} label="Elegir foto" onPick=${async id => { await wear({ face: id }); closeSheet(); }}><${Icon} n="camera" s=${30} /><span><b>Elegir foto</b><small>De tu galería o con la cámara</small></span><//>${has && html`<div class="stack gap"><button class="txt center" onClick=${() => { closeSheet(); safe({ face: '' }, 'Foto quitada'); }}>Quitar la foto</button></div>`}`); };
-export function Card({ p, own, nums, children }) {
-  const T = themeOf(p.frame);
+export function Card({ p, own, children }) {
+  const n = p.fans ?? 0, nums = social() && html`<p class="cnt">${p.avg > 0 && html`<span><b>${`${dec(p.avg)}/5`}</b></span>`}<span><b>${kilo(n)}</b> ${n === 1 ? 'seguidor' : 'seguidores'}</span></p>`;
   return html`<section class=${'pcard' + (baseOf(p.cover) === 'light' ? ' lit' : '')}><${Cover} k=${p.cover} seed=${p.pid || ''} />
     ${own ? html`<button class="facein" aria-label="Cambiar foto de perfil" onClick=${face}><${Face} p=${p} big /><i><${Icon} n="camera" s=${14} /></i></button><button class="ib sty" aria-label="Personalizar" onClick=${social() ? openCode : style}><${Icon} n="edit" s=${19} /></button>` : html`<${Face} p=${p} big />`}
-    <div class="pinfo"><h1>${asis(p.name || '')}</h1>${p.boss ? html`<${Badge} p=${p} cls="tagf" />` : T && T.id !== 'classic' && html`<p class=${'tagf t-' + T.id}>${T.name}</p>`}${p.handle && html`<p class="sub">${asis('@' + p.handle)}</p>`}${nums}${p.bio && html`<p class="bio">${asis(p.bio)}</p>`}${own && social() && html`<button class="txt" onClick=${() => editMe()}>${!p.handle ? 'Elige tu usuario' : p.bio ? 'Editar' : 'Añadir algo sobre ti'}</button>`}</div>${children && html`<div class="pact">${children}</div>`}</section><${Pins} p=${p} own=${own} />`;
+    <div class="pinfo"><h1>${asis(p.name || '')}</h1>${p.boss && html`<${Badge} p=${p} cls="tagf" />`}${p.handle && html`<p class="sub">${asis('@' + p.handle)}</p>`}${p.bio && html`<p class="bio">${asis(p.bio)}</p>`}${nums}${own && social() && html`<button class="txt" onClick=${() => editMe()}>${!p.handle ? 'Elige tu usuario' : p.bio ? 'Editar' : 'Añadir algo sobre ti'}</button>`}</div>${children && html`<div class="pact">${children}</div>`}</section><${Pins} p=${p} own=${own} />`;
 }
