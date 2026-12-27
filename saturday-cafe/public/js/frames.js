@@ -1,7 +1,6 @@
 // El dibujo de cada marco, sobre un aro de metal. Todo en un cuadro de 100 × 100 con la cara en medio
 import { html, useState } from './lib.js';
 import { thingOf } from './themes.js';
-const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n, i));
 /* Los objetos, en un cuadro de 24. El segundo trazo es el detalle de dentro */
 const THING = {
   heart: ['M12 21S3 15.500 3 9a5 5 0 019-3 5 5 0 019 3c0 6.500-9 12-9 12z'], star: ['M12 2l3 6.700 7.200.8-5.400 4.900 1.500 7.100L12 17.900 5.700 21.500l1.500-7.100L1.800 9.500 9 8.700z'],
@@ -9,20 +8,14 @@ const THING = {
   leaf: ['M12 1C4.500 8 4.500 16 12 23c7.500-7 7.500-15 0-22z', 'M12 5v18M12 12l3-3M12 12L9 9M12 17l3-3M12 17l-3-3'], flower: ['M12 12c-3-3-3.500-10 0-10s3 7 0 10c1.500-4 8-6.500 9-3s-5 4-9 3c4 .3 8 5.500 5 7.700s-5.500-3.700-5-7.700c.5 4-2 9.900-5 7.700S8 12.300 12 12c-4 1-10 .5-9-3s7.500-1 9 3z'],
   moon: ['M15.500 2.500a10 10 0 106 13.500 8.500 8.500 0 01-6-13.500z'], bolt: ['M14 1L4 14h6.500L9 23l11-14h-6.500z'], crown: ['M3 20h18l1.500-13-5.800 4.500L12 3 7.300 11.500 1.500 7z'], gem: ['M6.500 3.500h11L22.500 10 12 22 1.500 10z', 'M1.500 10h21M8.500 10L12 22l3.500-12L12 3.500z'],
 };
-const Bit = ({ k, x, y, s, r = 0 }) => html`<g transform=${`translate(${x} ${y}) rotate(${r}) scale(${s / 24}) translate(-12 -12)`}><path d=${THING[k][0]} />${THING[k][1] && html`<path class="in" d=${THING[k][1]} />`}</g>`;
 export const Thing = ({ k, s = 26 }) => html`<svg class="thing" width=${s} height=${s} viewBox="-1 -1 26 26" aria-hidden="true"><path d=${THING[k][0]} />${THING[k][1] && html`<path class="in" d=${THING[k][1]} />`}</svg>`;
 const pos = (r, a) => [50 + r * Math.sin(a * Math.PI / 180), 50 - r * Math.cos(a * Math.PI / 180)].map(v => Math.round(v * 100) / 100);
-/* El aro a medida. El metal es del CSS; aquí van el dibujo, los objetos y el grabado. El segundo material viste el filo de dentro, los objetos y el grabado */
+/* El metal y la luz que gira son del CSS. Aquí, solo lo del anillo fundador: el filo de dentro y el grabado. El clásico no lleva nada */
 let seq = 0;
-function Made({ d, big }) {
-  const [id] = useState(() => 'gr' + ++seq), inn = [44, 41.5, 37.5][d.w], th = 50 - inn, mid = (50 + inn) / 2;
-  const cut = {
-    plain: () => html`<circle class="ln" cx="50" cy="50" r=${inn + .5} /><circle class="ln" cx="50" cy="50" r="49.700" />`,
-    double: () => html`<circle class="gap" cx="50" cy="50" r=${mid} stroke-width=${th * .32} />`,
-  }[d.cut], sz = Math.max(d.n > 2 ? 9 : 14, th * (d.n > 4 ? 1 : 1.25)), text = big && d.text, span = text ? Math.min(168, d.text.length * 9.5 + 14) : 0, A = a => pos(mid, a).join(' ');
-  return html`<svg class="fart made" viewBox="0 0 100 100">${cut()}<g class=${d.two ? 'mt-' + d.two : ''}>${d.two && html`<circle class="rim" cx="50" cy="50" r=${inn - .4} />${d.cut === 'double' && html`<circle class="rim" cx="50" cy="50" r=${mid} stroke-width=${th * .3} />`}`}${d.obj !== 'none' && ring(d.n, (_, i) => { const a = i * 360 / d.n; if (Math.abs(a - 180) < span / 2 + 10 && text) return ''; const [x, y] = pos(mid, a); return html`<circle class="pl" cx=${x} cy=${y} r=${sz * .68} /><g class="ob"><${Bit} k=${d.obj} x=${x} y=${y} s=${sz} /></g>`; })}
-    ${text && html`<path class="p1" d=${`M${A(180 + span / 2)}A${mid} ${mid} 0 0 0 ${A(180 - span / 2)}`} /><path class="p2" d=${`M${A(180 + span / 2)}A${mid} ${mid} 0 0 0 ${A(180 - span / 2)}`} /><path id=${id} fill="none" d=${`M${50 - mid - 2.7} 50A${mid + 2.7} ${mid + 2.7} 0 0 0 ${50 + mid + 2.7} 50`} /><text translate="no"><textPath href=${'#' + id} startOffset="50%" text-anchor="middle">${d.text}</textPath></text>`}</g></svg>`;
+export function FrameArt({ d, big }) {
+  const [id] = useState(() => 'gr' + ++seq), inn = [44, 41.5, 37.5][d.w], mid = (50 + inn) / 2, span = Math.min(168, (d.text || '').length * 9.5 + 14), A = a => pos(mid, a).join(' '), way = `M${A(180 + span / 2)}A${mid} ${mid} 0 0 0 ${A(180 - span / 2)}`;
+  return d.text && html`<svg class="fart made" viewBox="0 0 100 100"><circle class="ln" cx="50" cy="50" r=${inn + .5} /><circle class="ln" cx="50" cy="50" r="49.700" /><g class=${'mt-' + d.two}><circle class="rim" cx="50" cy="50" r=${inn - .4} />
+    ${big && html`<path class="p1" d=${way} /><path class="p2" d=${way} /><path id=${id} fill="none" d=${`M${50 - mid - 2.7} 50A${mid + 2.7} ${mid + 2.7} 0 0 0 ${50 + mid + 2.7} 50`} /><text translate="no"><textPath href=${'#' + id} startOffset="50%" text-anchor="middle">${d.text}</textPath></text>`}</g></svg>`;
 }
-export const FrameArt = Made;
 /* El objeto del fondo, solo a línea: uno grande o tres pequeños en fila */
 export const CoverThing = ({ c }) => { const o = thingOf(c); return o && html`<div class=${o.n === 2 ? 'cobj row3' : 'cobj'}>${Array.from({ length: o.n === 2 ? 3 : 1 }, () => html`<${Thing} k=${o.k} s=${o.n === 2 ? 26 : 120} />`)}</div>`; };

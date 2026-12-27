@@ -11,7 +11,7 @@ import { COVERS, Cover, wear } from './card.js';
 export const pretty = c => c.replace(/^(SAT)(\w{4})(\w{4})$/, '$1-$2-$3');
 /* Las colecciones que hay en una lista de premios */
 const word = (L, k) => tr(L.find(x => x[0] === k)?.[1] || '');
-export const pieceName = k => { const b = baseOf(k), x = made(b); return x ? x.frame ? `${tr('Anillos')} · ${word(METALS, x.metal)}` : `${word(METALS, x.metal)} · ${word(FINISH, x.fin)}` : ''; };
+export const pieceName = k => { const b = baseOf(k), x = made(b); return x ? x.frame ? `${tr('Clásico')} · ${word(METALS, x.metal)}` : `${word(METALS, x.metal)} · ${word(FINISH, x.fin)}` : ''; };
 const sets = L => { const mine = L.filter(k => made(baseOf(k))).map(k => [k, asis(pieceName(k))]), fr = mine.filter(x => isFrame(x[0])), cv = mine.filter(x => !isFrame(x[0]));
   return [...(mine.length ? [{ ...MADE, frames: fr, covers: cv }] : []), ...THEMES.map(t => ({ ...t, frames: t.frames.filter(x => L.includes(x[0])), covers: t.covers.filter(x => L.includes(x[0])) }))].filter(t => t.frames.length + t.covers.length); };
 export const names = L => [...sets(L).map(t => tr(t.name)), L.includes('premium') && 'Premium'].filter(Boolean).join(', ');
@@ -55,7 +55,7 @@ export function Codes() {
   const now = mine().frame || '', bg = prefs().card?.cover || ''; useEffect(() => { setF(now); setC(bg); }, [now, bg]); const has = circle.me?.items || [], L = sets(has), k0 = kindOf(f), tn = tuneOf(f);
   const use = async e => { e.preventDefault(); setB(true); setE(''); try { const d = await api('code', { code: v }); await refresh(); set(''); sheet('Código aceptado', () => html`<${Won} got=${d} />`); } catch (x) { setE(WHY[x.code] || 'No ha salido bien. Vuelve a intentarlo.'); } setB(false); };
   const put = async p => { if ('frame' in p) setF(p.frame); if ('cover' in p) setC(p.cover); try { await wear(p); } catch (e) { setF(now); setC(bg); say(e); } }, tune = p => put({ frame: tuned(k0, { ...tn, ...p }) });
-  const own = !!circle.me?.owner, hue = made(f)?.metal, ring = ringOf(hue || 'blue'), frames = own ? [...L.flatMap(t => t.frames).filter(x => !made(x[0])), [ring, 'Anillos']] : L.flatMap(t => t.frames);
+  const own = !!circle.me?.owner, hue = made(f)?.metal, ring = ringOf(hue || 'blue'), frames = own ? [...L.flatMap(t => t.frames).filter(x => !made(x[0])), [ring, 'Clásico']] : L.flatMap(t => t.frames);
   return html`<${Head} up=${['profile']} title="Marcos y códigos" /><div class="looks"><${Look} frame=${f} cover=${c} tag=${made(k0)?.frame ? MADE : THEMES.find(t => t.id !== 'classic' && t.frames.some(x => x[0] === k0))} /></div>
     ${own && html`<div class="stack gap"><button class="btn" onClick=${() => go('studio')}>DISEÑAR UN FONDO</button></div>`}
     <${Section} title="Tu marco">${frames.length ? html`<div class="covs"><button type="button" class="none0" aria-pressed=${!k0} onClick=${() => put({ frame: '' })}><i /><span>Sin marco</span></button>${frames.map(([k, n]) => html`<${FrameTile} key=${k} k=${k} t=${n} on=${k === k0} onClick=${() => put({ frame: k })} />`)}</div>` : html`<div class="lock"><i /><p><b>Los marcos solo se regalan</b><small>No se compran ni se eligen. Los hace el fundador y te llegan con un código.</small></p></div>`}

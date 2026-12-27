@@ -245,7 +245,9 @@ Fondos|Backgrounds
 DISEÑAR UN FONDO|DESIGN A BACKGROUND
 Taller de fondos|Background workshop
 Diseña fondos que nadie más tiene|Design backgrounds nobody else has
-Para regalar anillos, fondos o Premium|To gift rings, backgrounds or Premium
+Para regalar marcos, fondos o Premium|To gift frames, backgrounds or Premium
+Clásico|Classic
+Marco clásico|Classic frame
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
 Los hace el fundador y te llegan con un código.|The founder makes them and you get them with a code.

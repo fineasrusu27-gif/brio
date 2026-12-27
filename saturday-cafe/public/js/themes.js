@@ -13,22 +13,22 @@ export const themeOf = f => made(kindOf(f)) ? MADE : THEMES.find(t => itemsOf(t)
 /* Lo que se retiró pasa a lo más parecido, para que nadie pierda su regalo */
 const OLD = { cine: 'silk', bokeh: 'silk', waves: 'silk' };
 const plain = k => OWN.includes(k) ? RARE.includes(k) ? 'silk' : '' : k;
-/* Solo hay dos marcos: el de fundador y los anillos, en el color que se elija. Los que había antes pasan a anillos del color más parecido */
+/* Solo hay dos marcos: el de fundador y el clásico, un aro liso en el color que se elija. Los que había antes pasan al clásico del color más parecido */
 const NEAR = { halo: 'gold', founder: 'gold', crown: 'gold', onyx: 'gold', duo: 'rose', hearts: 'rose', rosegold: 'rose', gauge: 'coffee', beans: 'coffee', china: 'blue', ink: 'pearl', vinyl: 'pearl', beat: 'pearl', silver: 'steel', gold: 'steel', film: 'steel', rec: 'steel', lens: 'steel', flash: 'steel' };
-export const ringOf = m => `fx_${m}.${m === 'pearl' ? 'steel' : 'pearl'}_double_moon_2_111_`;
+export const ringOf = m => `fx_${m}_plain_none_1_111_`;
 /* Piezas a medida, del taller de quien lleva la app. Todo va en el nombre:
-   «fx_blue…» son unos anillos de ese color (ringOf); bx_material_acabado, un fondo. A un fondo se le añade un objeto detrás: «mist+heart2» */
+   «fx_blue…» es el clásico de ese color (ringOf); bx_material_acabado, un fondo. A un fondo se le añade un objeto detrás: «mist+heart2» */
 export const MADE = { id: 'made', name: 'Edición Saturday' }, FREE = ['', 'mist', 'rings', 'dots', 'lines', 'light'];
 export const METALS = [['gold', 'Oro'], ['steel', 'Platino'], ['rose', 'Oro rosa'], ['copper', 'Cobre'], ['pearl', 'Perla'], ['onyx', 'Ónix'], ['coffee', 'Café'], ['ruby', 'Rubí'], ['green', 'Esmeralda'], ['blue', 'Zafiro']];
 export const FINISH = [['glow', 'Luz'], ['fade', 'Fundido'], ['arc', 'Arco'], ['line', 'Línea']];
 export const THINGS = [['heart', 'Corazón'], ['star', 'Estrella'], ['bean', 'Grano'], ['cup', 'Taza'], ['leaf', 'Hoja'], ['flower', 'Flor'], ['moon', 'Luna'], ['bolt', 'Rayo'], ['crown', 'Corona'], ['gem', 'Diamante']], RARE_THINGS = ['crown', 'gem'];
 const has = (L, k) => L.some(x => x[0] === k);
 export function made(k = '') {
-  let m = /^fx_([a-z]+)(?:\.[a-z]+)?_[a-z]+_[a-z]+_[1248]_[0-2][01][01]_[A-ZÁÉÍÓÚÜÑ0-9 .&]{0,14}$/.exec(k); // acepta los diseños de antes: ahora son anillos de su color
-  if (m) return has(METALS, m[1]) ? { frame: true, metal: m[1], two: m[1] === 'pearl' ? 'steel' : 'pearl', cut: 'double', obj: 'moon', n: 2, w: 1, m: 1, g: 1, text: '' } : null;
+  let m = /^fx_([a-z]+)(?:\.[a-z]+)?_[a-z]+_[a-z]+_[1248]_[0-2][01][01]_[A-ZÁÉÍÓÚÜÑ0-9 .&]{0,14}$/.exec(k); // acepta los diseños de antes: ahora son el clásico de su color
+  if (m) return has(METALS, m[1]) ? { frame: true, metal: m[1], w: 1, m: 1, g: 1 } : null;
   m = /^bx_([a-z]+)_([a-z]+)$/.exec(k); return m && has(METALS, m[1]) && has(FINISH, m[2]) ? { metal: m[1], fin: m[2] } : null;
 }
-const B = (metal, fin) => ({ metal, fin }), BOSS = { frame: true, metal: 'gold', two: 'steel', cut: 'plain', obj: 'none', n: 1, text: 'FUNDADOR' };
+const B = (metal, fin) => ({ metal, fin }), BOSS = { frame: true, metal: 'gold', two: 'steel', text: 'FUNDADOR' };
 const SPEC = {
   bossbg: B('gold', 'boss'), aurum: B('gold', 'fade'), ingot: B('gold', 'glow'), ember: B('copper', 'glow'), marble: B('gold', 'arc'), dust: B('gold', 'line'), blush: B('rose', 'glow'), velvet: B('ruby', 'fade'), glow: B('copper', 'arc'), latte: B('coffee', 'fade'), silk: B('steel', 'fade'), stripe: B('steel', 'line'), mist: B('ash', 'glow'), rings: B('ash', 'arc'), dots: B('ash', 'fade'), lines: B('ash', 'line') };
 export const lookOf = k => { const b = baseOf(k), x = made(b), i = kindOf(b); return x || (i === 'boss' ? { ...BOSS, ...tuneOf(b) } : SPEC[i] || null); };
