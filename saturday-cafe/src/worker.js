@@ -1,7 +1,7 @@
 // API de Saturday Cafe: cuentas, sincronización, fotos, IA y búsqueda de cafeterías.
 import Anthropic from '@anthropic-ai/sdk';
 import { prompt, KINDS } from '../public/js/prompts.js';
-import { SOCIAL_SCHEMA, socialRoutes, perks, invited, forget, seesPhoto, limitsOf } from './social.js';
+import { SOCIAL_SCHEMA, socialRoutes, perks, invited, forget, seesPhoto, limitsOf, welcome, paused } from './social.js';
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, salt TEXT NOT NULL, pass TEXT NOT NULL, recovery TEXT NOT NULL, created INTEGER NOT NULL)`,
@@ -62,11 +62,13 @@ const ip = req => req.headers.get('cf-connecting-ip') || 'local';
 const routes = {
   async 'POST register'(req, env, db) {
     const d = await body(req), { email, key } = creds(d), name = String(d.name || '').trim().slice(0, 60) || email.split('@')[0];
+    if (await paused(db)) throw new Fail(403, 'cerrado');
     await count(db, 'reg:' + ip(req), 20, DAY);
     const salt = rand(), code = recoveryCode(), u = { id: rand(), email, name };
     try { await db.prepare(`INSERT INTO users VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(u.id, email, name, salt, await sha(salt + key), await sha(salt + normCode(code)), Date.now()).run(); }
     catch (e) { if (/UNIQUE/i.test(String(e))) throw new Fail(409, 'existe'); throw e; }
     await invited(db, u, d.invite).catch(e => console.error('invite', e));
+    await welcome(db, u).catch(e => console.error('welcome', e));
     return open(req, db, u, { recovery: code });
   },
   async 'POST login'(req, env, db) {

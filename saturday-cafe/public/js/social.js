@@ -1,12 +1,17 @@
 // Seguidores, muro e invitaciones: lo que se comparte vive en el servidor, no en la biblioteca de cada uno
-import { state, api, ls, subscribe, touch, prefs } from './store.js';
+import { state, api, ls, subscribe, touch, prefs, setPrefs } from './store.js';
 import { toast, tr } from './lib.js';
+import { setReto } from './reto.js';
 export const circle = { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 };
 export const social = () => state.mode === 'server';
-/* Hay algo que mirar en el muro: comentarios nuevos o solicitudes */
-export const unread = () => (circle.heard || 0) > (prefs().heard || 0), news = () => circle.asks.length > 0;
+/* Un aviso se borra una hora después de verlo. `saw` guarda cuándo se vio cada uno; los de antes de `heard` sin fecha se dan por vistos hace tiempo */
+const HOUR = 36e5;
+export const keyOf = n => [n.kind, n.post, n.by.pid, n.at].join(':'), old = k => { const t = prefs().saw?.[k]; return !!t && Date.now() - t > HOUR; }, gone = n => prefs().saw?.[keyOf(n)] ? old(keyOf(n)) : n.at <= (prefs().heard || 0);
+export const see = (keys, heard = 0) => { const was = prefs().saw || {}, L = keys.filter(k => !was[k]), up = heard > (prefs().heard || 0); if (L.length || up) setPrefs({ ...(L.length && { saw: Object.fromEntries([...Object.entries(was), ...L.map(k => [k, Date.now()])].slice(-90)) }), ...(up && { heard }) }); };
+/* Hay algo que mirar en el muro: avisos nuevos o solicitudes */
+export const unread = () => (circle.notes || []).some(n => n.at > (prefs().heard || 0) && !gone(n)), news = () => circle.asks.length > 0;
 let wait;
-export const refresh = () => wait ||= api('circle').then(d => { Object.assign(circle, d, { at: Date.now() }); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
+export const refresh = () => wait ||= api('circle').then(d => { Object.assign(circle, d, { at: Date.now() }); setReto(d.reto); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
 export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', agotado: 'Ese código ya no tiene usos.', repetido: 'Ya tienes un código igual.', 'codigo-mal': 'Entre 5 y 20 letras o números.', premium: 'Eso es de Premium.', quitado: 'El fundador te ha quitado este permiso.', premio: 'Eso solo se consigue con un código.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', propia: 'No puedes puntuar tu foto.', regalo: 'Elige qué regalas.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
 export const say = e => toast(WHY[e.code] || 'No ha salido bien. Vuelve a intentarlo.');
 export const link = () => `${location.origin}/?i=${circle.me?.code || ''}`;

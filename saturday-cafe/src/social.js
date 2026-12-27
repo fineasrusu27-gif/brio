@@ -31,6 +31,7 @@ export const SOCIAL_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS limits (user_id TEXT PRIMARY KEY, data TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS tags (user_id TEXT PRIMARY KEY, data TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS figures (user_id TEXT PRIMARY KEY, data TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS closed (user_id TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS gift_uses (code TEXT NOT NULL, user_id TEXT NOT NULL, PRIMARY KEY (code, user_id)) WITHOUT ROWID`,
 ];
@@ -79,7 +80,14 @@ export async function invited(db, u, code) { // al crear la cuenta desde un enla
 }
 /* Lo que pasa contigo: me gusta, amistades aceptadas y quien entra con tu enlace. Los comentarios salen de su propia tabla */
 const event = (db, to, by, kind, ref = '') => db.prepare(`INSERT OR IGNORE INTO events SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?1 != ?2`).bind(to, by, kind, ref, Date.now());
+/* Lo que quien lleva la app decide para todos: registro cerrado («paused») y el reto de una semana («reto»). «quiet:id», sin avisos de cuentas nuevas */
+const setting = (db, k) => db.prepare(`SELECT v FROM settings WHERE k = ?`).bind(k).first('v'), setTo = (db, k, v) => v ? db.prepare(`INSERT OR REPLACE INTO settings VALUES (?, ?)`).bind(k, v) : db.prepare(`DELETE FROM settings WHERE k = ?`).bind(k);
+export const paused = async db => !!await setting(db, 'paused');
+const reto = async db => { const r = JSON.parse(await setting(db, 'reto') || 'null'); return r?.week === weekOf() ? r : null; };
+/* Cuenta nueva: aviso privado para quien lleva la app. Si entró con su enlace, ya le llega ese aviso */
+export async function welcome(db, u) { await member(db, u); await db.prepare(`INSERT OR IGNORE INTO events SELECT m.user_id, ?1, 'new', '', ?2 FROM members m WHERE m.owner = 1 AND m.user_id != ?1 AND NOT EXISTS (SELECT 1 FROM settings s WHERE s.k = 'quiet:' || m.user_id) AND NOT EXISTS (SELECT 1 FROM invites i WHERE i.user_id = ?1 AND i.by_id = m.user_id)`).bind(u.id, Date.now()).run(); }
 export const forget = (db, id) => [
+  setTo(db, 'quiet:' + id, ''),
   db.prepare(`DELETE FROM reports WHERE post_id IN (SELECT id FROM comments WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1))`).bind(id), db.prepare(`DELETE FROM comments WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id),
   ...['closed', 'limits', 'tags', 'figures'].map(t => db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(id)), db.prepare(`DELETE FROM rates WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id), db.prepare(`DELETE FROM entries WHERE post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id),
   db.prepare(`DELETE FROM likes WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id), db.prepare(`DELETE FROM reports WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)`).bind(id),
@@ -95,7 +103,7 @@ const COLS = `(SELECT COUNT(*) FROM rates r WHERE r.post_id = p.id) votes, (SELE
 const out = r => ({ id: r.id, text: r.text, recipe: r.recipe ? JSON.parse(r.recipe) : null, photo: r.photo, scope: r.scope, at: r.created, by: seen(r), mine: !!r.mine, likes: r.likes, liked: !!r.liked, votes: r.votes, avg: r.avg ? Math.round(r.avg * 10) / 10 : 0, gave: r.gave || 0, week: r.week, talk: r.talk, last: r.last ? JSON.parse(r.last) : null, ...(r.flags && { flags: r.flags }) });
 const say = r => ({ id: r.id, post: r.post_id, text: r.text, at: r.created, by: seen(r), mine: !!r.mine, ...(r.flags && { flags: r.flags }) });
 const NOTES = `SELECT n.kind, n.ref, n.at, n.text, m.pid, m.handle, m.name, ${FACE('n.who')} FROM (SELECT 'comment' kind, c.post_id ref, c.created at, c.text text, c.user_id who FROM comments c JOIN posts p ON p.id = c.post_id WHERE p.user_id = ?1 AND c.user_id != ?1 AND ${HEARD}
-  UNION ALL SELECT e.kind, e.ref, e.created, COALESCE((SELECT CAST(r.n AS TEXT) FROM rates r WHERE e.kind = 'rate' AND r.post_id = e.ref AND r.user_id = e.by_id), ''), e.by_id FROM events e WHERE e.user_id = ?1 AND NOT EXISTS (SELECT 1 FROM friends f WHERE f.state = 'block' AND ((f.a = ?1 AND f.b = e.by_id) OR (f.b = ?1 AND f.a = e.by_id)))) n JOIN members m ON m.user_id = n.who ORDER BY n.at DESC LIMIT ?2`;
+  UNION ALL SELECT e.kind, CASE e.kind WHEN 'msg' THEN '' ELSE e.ref END, e.created, CASE e.kind WHEN 'msg' THEN e.ref ELSE COALESCE((SELECT CAST(r.n AS TEXT) FROM rates r WHERE e.kind = 'rate' AND r.post_id = e.ref AND r.user_id = e.by_id), '') END, e.by_id FROM events e WHERE e.user_id = ?1 AND NOT EXISTS (SELECT 1 FROM friends f WHERE f.state = 'block' AND ((f.a = ?1 AND f.b = e.by_id) OR (f.b = ?1 AND f.a = e.by_id)))) n JOIN members m ON m.user_id = n.who ORDER BY n.at DESC LIMIT ?2`;
 const notes = async (db, uid, n) => (await db.prepare(NOTES).bind(uid, n).all()).results.map(r => ({ kind: r.kind, post: r.ref, text: r.text, at: r.at, by: seen(r) }));
 /* Buscar sin que importen las tildes ni las mayúsculas */
 const bare = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), PLAIN = `LOWER(${[...'áàâãäéèêíïóôõöúüñçÁÀÂÃÄÉÈÊÍÏÓÔÕÖÚÜÑÇ'].reduce((a, x) => `REPLACE(${a}, '${x}', '${bare(x)}')`, 'm.name')})`;
@@ -124,6 +132,10 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
   const tally = async (db, m) => { const x = await db.prepare(`SELECT (SELECT COUNT(*) FROM friends WHERE b = ?1 AND state = 'ok') fans, (SELECT AVG(r.n) FROM rates r JOIN posts p ON p.id = r.post_id WHERE p.user_id = ?1) avg`).bind(m.user_id).first(); const f = m.owner ? { extra: FANS, ...JSON.parse(await db.prepare(`SELECT data FROM figures WHERE user_id = ?`).bind(m.user_id).first('data') || '{}') } : {}; return { fans: Math.max(0, x.fans + (f.extra || 0)), avg: f.avg ?? (x.avg ? Math.round(x.avg * 10) / 10 : 0) }; };
   const boss = async (req, db) => { const u = await auth(req, db); if (!(await member(db, u)).owner) throw new Fail(403, 'permiso'); return u; };
   const can = async (db, u, k) => { if ((await limitsOf(db, u.id))[k]) throw new Fail(403, 'quitado'); };
+  const people = async (db, me, d, n) => {
+    const q = bare(str(d.q, 40)).replace(/^@/, '').replace(/[%_\\]/g, '\\$&'), F = { premium: `AND (m.owner = 1 OR m.ai_until > ${Date.now()})`, out: `AND EXISTS (SELECT 1 FROM limits z WHERE z.user_id = m.user_id AND json_extract(z.data, '$.out') = 1)` }[d.f] || '';
+    const { results } = await db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('m.user_id')}, w.created since, (SELECT COUNT(*) FROM posts x WHERE x.user_id = m.user_id) posts FROM users w JOIN members m ON m.user_id = w.id WHERE w.id != ?1 AND w.created < ?2 AND (?3 = '' OR ${PLAIN} LIKE '%' || ?3 || '%' ESCAPE '\\' OR m.handle LIKE '%' || ?3 || '%' ESCAPE '\\') ${F} ORDER BY w.created DESC LIMIT ?4`).bind(me, no(d.before, 9e15) || 9e15, q, n).all(); return results.map(r => ({ ...seen(r), since: r.since, posts: r.posts }));
+  };
   const isOwner = (env, hash) => !!env.OWNER_HASH && same(hash, env.OWNER_HASH);
   const crown = async (db, u) => { if (!(await db.prepare(`UPDATE members SET owner = 1 WHERE user_id = ?1 AND (owner = 1 OR (SELECT COUNT(*) FROM members WHERE owner = 1) < ${OWNERS})`).bind(u.id).run()).meta.changes) throw new Fail(409, 'usado'); };
   return {
@@ -131,7 +143,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const u = await auth(req, db), { m, count: n, waiting, ai } = await perks(db, u);
       const { results } = await db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('m.user_id')}, f.state, (f.a = ?1) mine, EXISTS (SELECT 1 FROM friends y WHERE y.a = f.b AND y.b = f.a AND y.state = 'ok') back FROM friends f JOIN members m ON m.user_id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR (f.b = ?1 AND f.state != 'block') ORDER BY m.name COLLATE NOCASE LIMIT 3000`).bind(u.id).all(), of = f => results.filter(f).map(seen);
       const shots = (await db.prepare(`SELECT id, photo, created FROM posts WHERE user_id = ? AND photo IS NOT NULL ORDER BY created DESC LIMIT 400`).bind(u.id).all()).results, word = await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first();
-      const news = await notes(db, u.id, 8); return json({ me: { ...await tally(db, m), pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: (await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(u.id).first('photo')) || null, frame: fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(u.id).first('frame'), m.owner), items: await owned(db, m), closed: !!await db.prepare(`SELECT 1 x FROM closed WHERE user_id = ?`).bind(u.id).first(), code: m.code, owner: !!m.owner, ...(m.owner && { tag: await tagOf(db, u.id) }), count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok' && r.mine && r.back), following: of(r => r.state === 'ok' && r.mine && !r.back), fans: of(r => r.state === 'ok' && !r.mine && !r.back), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
+      const news = await notes(db, u.id, 8); return json({ me: { ...await tally(db, m), pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: (await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(u.id).first('photo')) || null, frame: fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(u.id).first('frame'), m.owner), items: await owned(db, m), closed: !!await db.prepare(`SELECT 1 x FROM closed WHERE user_id = ?`).bind(u.id).first(), code: m.code, owner: !!m.owner, ...(m.owner && { tag: await tagOf(db, u.id) }), count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok' && r.mine && r.back), following: of(r => r.state === 'ok' && r.mine && !r.back), fans: of(r => r.state === 'ok' && !r.mine && !r.back), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, reto: await reto(db), shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
     },
     async 'POST member'(req, env, db) {
       const u = await auth(req, db), d = await body(req), m = await member(db, u), handle = str(d.handle, 30).toLowerCase().replace(/^@/, ''), name = str(d.name, 40);
@@ -279,7 +291,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
     },
     /* Gestionar a una persona: lo que lleva, sus permisos y su perfil público. Nunca su correo, su contraseña ni sus cafés */
     async 'GET manage'(req, env, db, id) {
-      const u = await boss(req, db), p = await other(db, u.id, { pid: id }), l = await limitsOf(db, p.user_id), { ai } = await perks0(db, { id: p.user_id, name: p.name }); return json({ pid: p.pid, name: p.name, handle: p.handle, bio: p.bio, owner: !!p.owner, premium: ai && !l.ai, items: p.owner ? [] : await owned(db, p), limits: l, face: !!await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(p.user_id).first('photo'), posts: await db.prepare(`SELECT COUNT(*) n FROM posts WHERE user_id = ?`).bind(p.user_id).first('n') });
+      const u = await boss(req, db), p = await other(db, u.id, { pid: id }), l = await limitsOf(db, p.user_id), { ai } = await perks0(db, { id: p.user_id, name: p.name }); return json({ since: await db.prepare(`SELECT created FROM users WHERE id = ?`).bind(p.user_id).first('created'), pid: p.pid, name: p.name, handle: p.handle, bio: p.bio, owner: !!p.owner, premium: ai && !l.ai, items: p.owner ? [] : await owned(db, p), limits: l, face: !!await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(p.user_id).first('photo'), posts: await db.prepare(`SELECT COUNT(*) n FROM posts WHERE user_id = ?`).bind(p.user_id).first('n') });
     },
     async 'POST manage'(req, env, db) {
       const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), id = p.user_id, Q = (q, ...v) => db.prepare(q).bind(...v), run = []; if (p.owner) throw new Fail(403, 'permiso'); await count(db, 'manage:' + u.id, 500, DAY);
@@ -315,12 +327,23 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
     },
     /* El panel de quien lleva la app */
     async 'GET panel'(req, env, db) {
-      await boss(req, db); const now = Date.now(), wk = now - 7 * DAY;
-      const x = await db.prepare(`SELECT (SELECT COUNT(*) FROM users) people, (SELECT COUNT(*) FROM users WHERE created > ?1) fresh, (SELECT COUNT(*) FROM posts WHERE photo IS NOT NULL AND created > ?1) photos, (SELECT COUNT(*) FROM rates WHERE created > ?1) rates, (SELECT COUNT(*) FROM members WHERE owner = 1 OR ai_until > ?2) premium, (SELECT COUNT(DISTINCT r.post_id) FROM reports r) reports`).bind(wk, now).first(); return json({ ...x, word: await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first() });
+      const u = await boss(req, db), now = Date.now(), wk = now - 7 * DAY;
+      const x = await db.prepare(`SELECT (SELECT COUNT(*) FROM users) people, (SELECT COUNT(*) FROM users WHERE created > ?1) fresh, (SELECT COUNT(*) FROM users WHERE created > ?3) today, (SELECT COUNT(*) FROM posts WHERE photo IS NOT NULL AND created > ?1) photos, (SELECT COUNT(*) FROM rates WHERE created > ?1) rates, (SELECT COUNT(*) FROM members WHERE owner = 1 OR ai_until > ?2) premium, (SELECT COUNT(DISTINCT r.post_id) FROM reports r) reports`).bind(wk, now, now - DAY).first(); return json({ ...x, last: await people(db, u.id, {}, 4), reto: await reto(db), paused: await paused(db), quiet: !!await setting(db, 'quiet:' + u.id), word: await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first() });
     },
     async 'POST give'(req, env, db) { // regalar sin código, a una persona concreta
       const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), items = pick(d.items); if (!items.length) throw new Fail(400, 'regalo'); await count(db, 'gift:' + u.id, 100, DAY);
       await db.batch([...items.filter(i => i !== 'premium').map(i => db.prepare(`INSERT OR IGNORE INTO prizes VALUES (?, ?)`).bind(p.user_id, i)), ...(items.includes('premium') ? [db.prepare(`UPDATE members SET ai_until = ${FOREVER} WHERE user_id = ?`).bind(p.user_id)] : []), db.prepare(`DELETE FROM events WHERE user_id = ? AND by_id = ? AND kind = 'gift'`).bind(p.user_id, u.id), event(db, p.user_id, u.id, 'gift')]); return json({ ok: true, name: p.name });
+    },
+    /* Todas las personas, de la más nueva a la más antigua. Sin su correo */
+    async 'POST people'(req, env, db) { const u = await boss(req, db), d = await body(req), L = await people(db, u.id, d, 41); return json({ people: L.slice(0, 40), more: L.length > 40 }); },
+    async 'POST settings'(req, env, db) { // solo cambia lo que llega
+      const u = await boss(req, db), d = await body(req), run = []; await count(db, 'gift:' + u.id, 100, DAY);
+      if (typeof d.paused === 'boolean') run.push(setTo(db, 'paused', d.paused ? '1' : '')); if (typeof d.quiet === 'boolean') run.push(setTo(db, 'quiet:' + u.id, d.quiet ? '1' : ''));
+      if (typeof d.reto === 'string') { const t = str(d.reto, 30); run.push(setTo(db, 'reto', t && JSON.stringify({ week: weekOf(), t }))); } if (run.length) await db.batch(run); return json({ ok: true });
+    },
+    async 'POST tell'(req, env, db) { // un aviso solo para una persona
+      const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), text = str(d.text, 200); if (!text) throw new Fail(400, 'vacio'); await count(db, 'tell:' + u.id, 200, DAY);
+      await db.batch([db.prepare(`DELETE FROM events WHERE user_id = ? AND by_id = ? AND kind = 'msg' AND ref = ?`).bind(p.user_id, u.id, text), event(db, p.user_id, u.id, 'msg', text)]); return json({ ok: true, name: p.name });
     },
     async 'POST word'(req, env, db) { // un mensaje para todos en Inicio; vacío lo quita
       await boss(req, db); const text = str((await body(req)).text, 200); await db.batch([db.prepare(`DELETE FROM bulletin`), ...(text ? [db.prepare(`INSERT INTO bulletin VALUES (?, ?, ?)`).bind(short(10), text, Date.now())] : [])]); return json({ ok: true });

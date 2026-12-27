@@ -297,6 +297,40 @@ Tu nota, de 5|Your rating, out of 5
 Si dejas uno vacío, sale el de verdad.|Leave one empty to show the real one.
 La nota va de 0 a 5. Por ejemplo, 4,7.|The rating goes from 0 to 5. For example, 4.7.
 Escribe los seguidores así: 950, 10K o 1,5M.|Write followers like this: 950, 10K or 1.5M.
+Cuenta nueva|New account
+Solo lo ves tú|Only you can see this
+Se borran una hora después de verlos.|They’re cleared an hour after you see them.
+No tienes avisos nuevos. Aquí salen tus solicitudes, notas y comentarios.|No new notifications. Your requests, ratings and comments show up here.
+Personas|People
+Sin usuario todavía|No username yet
+Cuáles|Which
+Suspendidas|Suspended
+Nadie por aquí.|Nobody here.
+Últimas en entrar|Latest to join
+La comunidad|The community
+Aviso a una persona|Notify one person
+Mandarle un aviso|Send them a notification
+Solo lo verá esta persona, en sus avisos|Only this person will see it, in their notifications
+¡Gracias por entrar! ¿Qué te parece?|Thanks for joining! What do you think?
+Aviso mandado|Notification sent
+Avisarme de cuentas nuevas|Tell me about new accounts
+Solo te llega a ti|Only you get it
+Registro abierto|Sign-ups open
+Cualquiera puede crear una cuenta|Anyone can create an account
+Nadie puede crear una cuenta|Nobody can create an account
+¿Cerrar el registro?|Close sign-ups?
+Nadie nuevo podrá crear una cuenta, tampoco con tu enlace. Quien ya la tiene sigue igual.|Nobody new will be able to create an account, not even with your link. Existing accounts stay the same.
+Ahora mismo no se pueden crear cuentas nuevas. Vuelve a probar más adelante.|New accounts can’t be created right now. Try again later.
+Reto cambiado|Challenge changed
+Vuelve el reto de siempre|Back to the usual challenge
+Vale para esta semana. El lunes sigue el orden de siempre.|It applies to this week. On Monday the usual order continues.
+Ideas|Ideas
+O escribe el tuyo|Or write your own
+Volver al de siempre|Back to the usual one
+Ahora en Inicio:|On Home now:
+Entró el|Joined on
+Avisos con fecha|Notifications that clear
+Se borran solos una hora después de verlos.|They clear themselves an hour after you see them.
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
 Los hace el fundador y te llegan con un código.|The founder makes them and you get them with a code.
@@ -1771,6 +1805,6 @@ export const rules = [
   [/^La versión anterior te gustó más, así que parto de ella \((v\d+)\)\.$/, 'You liked the previous version more, so I’m starting from it ($1).'],
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
-  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
+  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^(\d+) cuentas nuevas$/, '$1 new accounts'], [/^(\d+) hoy$/, '$1 today'], [/^Mirar 1 denuncia$/, 'Check 1 report'], [/^Mirar (\d+) denuncias$/, 'Check $1 reports'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
   [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Hoy es (.+)$/, 'Today is $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^Borrar lo que ha subido \((\d+)\)$/, 'Delete what they’ve uploaded ($1)'], [/^Puntuar la foto de (.+)$/, 'Rate $1’s photo'], [/^Ver la foto de (.+)$/, 'See $1’s photo'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un ([\d.,]+) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
 ];

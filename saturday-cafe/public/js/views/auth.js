@@ -3,7 +3,7 @@ import { invite, inviteDone, social, gift } from '../social.js';
 import { html, useState, useEffect, asis, toast, lang, applyLang } from '../lib.js';
 import { api, backend, stretch } from '../store.js';
 import { Wordmark, Cups } from '../ui.js';
-const MSG = { suspendida: 'Tu cuenta está suspendida.', existe: 'Ya hay una cuenta con ese correo. Inicia sesión.', credenciales: 'El correo o la contraseña no coinciden.', codigo: 'El código no corresponde a ese correo.', email: 'Revisa el correo: no parece válido.', limite: 'Demasiados intentos. Espera un rato y vuelve a probar.', red: 'No hay conexión con el servidor.' };
+const MSG = { cerrado: 'Ahora mismo no se pueden crear cuentas nuevas. Vuelve a probar más adelante.', suspendida: 'Tu cuenta está suspendida.', existe: 'Ya hay una cuenta con ese correo. Inicia sesión.', credenciales: 'El correo o la contraseña no coinciden.', codigo: 'El código no corresponde a ese correo.', email: 'Revisa el correo: no parece válido.', limite: 'Demasiados intentos. Espera un rato y vuelve a probar.', red: 'No hay conexión con el servidor.' };
 const T = { login: ['Iniciar sesión', 'Entrar'], register: ['Crear cuenta', 'Crear cuenta'], reset: ['Recuperar acceso', 'Cambiar contraseña'] };
 export const Recovery = ({ code, onDone }) => html`<div class="stack gap"><h2>Guarda este código</h2><p class="dim">Es la única forma de recuperar tu cuenta si olvidas la contraseña. No se vuelve a mostrar.</p><p class="code" translate="no">${code}</p><button class="btn line" onClick=${() => navigator.clipboard.writeText(code).then(() => toast('Código copiado'), () => toast('Selecciona el código y cópialo'))}>Copiar código</button><button class="btn" onClick=${onDone}>Ya lo he guardado</button></div>`;
 export function Gate() {
