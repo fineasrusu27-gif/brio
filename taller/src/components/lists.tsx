@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { Activity, Customer } from '../lib/api'
-import { showPlate, showWhen } from '../lib/util'
+import { PAID, showPlate, showWhen } from '../lib/util'
 import { Icon, Plate } from './ui'
 
 export function CustomerRow({ c }: { c: Customer }) {
@@ -10,7 +10,7 @@ export function CustomerRow({ c }: { c: Customer }) {
         <span className="row-main"><span className="row-name">{c.name}</span>{c.plate && <Plate>{showPlate(c.plate)}</Plate>}</span>
         {c.reward_pending
           ? <span className="tag">Gratis pendiente</span>
-          : <span className="dots" role="img" aria-label={`${c.stamps} de 4 sellos`}>{[0, 1, 2, 3].map((i) => <i key={i} className={i < c.stamps ? 'on' : ''} />)}</span>}
+          : <span className="dots" role="img" aria-label={`${c.stamps} de ${PAID} sellos`}>{[0, 1, 2].map((i) => <i key={i} className={i < c.stamps ? 'on' : ''} />)}</span>}
         <Icon name="right" size={16} />
       </Link>
     </li>

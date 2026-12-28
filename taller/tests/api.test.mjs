@@ -25,26 +25,26 @@ const create = async (name = 'Cliente API', plate = '') => ok(await ana.rpc('cre
 const stamp = (who, code, cycle, stamps, op = uuid()) => who.rpc('add_stamp', { p_code: code, p_operation: op, p_cycle: cycle, p_stamps: stamps })
 const redeem = (who, code, cycle, op = uuid()) => who.rpc('redeem_reward', { p_code: code, p_operation: op, p_cycle: cycle })
 const view = async (code) => ok(await ana.from('customer_overview').select('*').eq('code', code).single())
-const fill = async (code, cycle = 1) => { for (let i = 0; i < 4; i++) ok(await stamp(ana, code, cycle, i)) }
+const fill = async (code, cycle = 1) => { for (let i = 0; i < 3; i++) ok(await stamp(ana, code, cycle, i)) }
 
 test('dos ciclos completos, con quién y cuándo', async () => {
   const code = await create('Marta Díaz')
   assert.match(code, /^[A-HJ-NP-Z2-9]{8}$/)
-  for (let i = 0; i < 3; i++) ok(await stamp(ana, code, 1, i))
+  for (let i = 0; i < 2; i++) ok(await stamp(ana, code, 1, i))
   assert.equal((await view(code)).reward_pending, false)
   fails(await redeem(ana, code, 1), 'RECOMPENSA_NO_DISPONIBLE')
-  ok(await stamp(luis, code, 1, 3))
+  ok(await stamp(luis, code, 1, 2))
   assert.equal((await view(code)).reward_pending, true)
-  fails(await stamp(ana, code, 1, 4), 'RECOMPENSA_PENDIENTE')
+  fails(await stamp(ana, code, 1, 3), 'RECOMPENSA_PENDIENTE')
   ok(await redeem(luis, code, 1))
   let v = await view(code)
-  assert.deepEqual([v.cycle, v.stamps, v.reward_pending, v.total_changes], [2, 0, false, 5])
+  assert.deepEqual([v.cycle, v.stamps, v.reward_pending, v.total_changes], [2, 0, false, 4])
   await fill(code, 2)
   ok(await redeem(ana, code, 2))
   v = await view(code)
-  assert.deepEqual([v.cycle, v.stamps, v.total_changes], [3, 0, 10])
+  assert.deepEqual([v.cycle, v.stamps, v.total_changes], [3, 0, 8])
   const log = ok(await ana.from('activity').select('*').eq('code', code).order('at'))
-  assert.deepEqual(log.slice(0, 5).map((l) => [l.kind, l.admin]), [['stamp', 'Ana'], ['stamp', 'Ana'], ['stamp', 'Ana'], ['stamp', 'Luis'], ['redeem', 'Luis']])
+  assert.deepEqual(log.slice(0, 4).map((l) => [l.kind, l.admin]), [['stamp', 'Ana'], ['stamp', 'Ana'], ['stamp', 'Luis'], ['redeem', 'Luis']])
   assert.ok(log.every((l) => Date.now() - new Date(l.at) < 60000))
 })
 
@@ -69,7 +69,7 @@ test('una recompensa no se canjea dos veces', async () => {
   const rs = await Promise.all(Array.from({ length: 10 }, (_, i) => redeem(i % 2 ? ana : luis, code, 1)))
   assert.equal(rs.filter((r) => !r.error).length, 1)
   const v = await view(code)
-  assert.deepEqual([v.cycle, v.stamps, v.total_changes], [2, 0, 5])
+  assert.deepEqual([v.cycle, v.stamps, v.total_changes], [2, 0, 4])
   fails(await redeem(ana, code, 1), 'RECOMPENSA_NO_DISPONIBLE')
 })
 
@@ -98,7 +98,7 @@ test('sin ser administrador no se lee ni se escribe nada', async () => {
     assert.ok((await who.from('stamps').delete().eq('customer_id', id)).error)
   }
   const v = await view(code)
-  assert.deepEqual([v.name, v.cycle, v.stamps, v.reward_pending], ['Privado Reservado', 1, 4, true])
+  assert.deepEqual([v.name, v.cycle, v.stamps, v.reward_pending], ['Privado Reservado', 1, 3, true])
 })
 
 test('la tarjeta pública enseña solo lo necesario', async () => {

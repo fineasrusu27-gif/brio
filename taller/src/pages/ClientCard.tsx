@@ -4,7 +4,7 @@ import { LoyaltyCard } from '../components/LoyaltyCard'
 import { Qr } from '../components/Qr'
 import { LoadError, Loading } from '../components/ui'
 import { cardUrl, getCard, supabase, WORKSHOP } from '../lib/api'
-import { parseCode, showCode, showDate, useLoad, useTitle } from '../lib/util'
+import { PAID, parseCode, showCode, showDate, useLoad, useTitle } from '../lib/util'
 
 const KEY = 'mi-tarjeta'
 export const savedCard = {
@@ -50,7 +50,7 @@ export default function ClientCard() {
       {error && <p className="error" role="alert">{error}</p>}
       <section className="client-qr">
         <Qr value={cardUrl(card.code)} label="Tu código QR personal" />
-        <p>{card.stamps >= 4 ? 'Enseña este código para canjear tu cambio gratis.' : 'Enseña este código en el taller para recibir tu sello.'}</p>
+        <p>{card.stamps >= PAID ? 'Enseña este código para canjear tu cambio gratis.' : 'Enseña este código en el taller para recibir tu sello.'}</p>
         <p className="code">{showCode(card.code)}</p>
       </section>
       <section>

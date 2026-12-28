@@ -87,18 +87,20 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px 
   display: grid; place-items: center; width: 100%; max-width: 72px; aspect-ratio: 1; border: 1px solid var(--line-strong); border-radius: 50%;
   color: var(--muted); font-size: 1.125rem; font-variant-numeric: tabular-nums;
 }
-.slot:last-child .slot-mark { border: 1.5px solid var(--accent); color: var(--accent); }
-.slot-done .slot-mark, .slot-done:last-child .slot-mark { border-color: var(--accent); background: var(--accent); color: #fff; animation: stamp .45s var(--ease); }
+.slot-free .slot-mark { border: 1.5px solid var(--accent); color: var(--accent); }
+.slot-done .slot-mark { border-color: var(--accent); background: var(--accent); color: #fff; animation: stamp .45s var(--ease); }
 .slot-mark svg { width: 58%; }
 /* Cada sello queda un poco girado, como los de tinta */
 .slot:nth-child(1) svg { rotate: -9deg; } .slot:nth-child(2) svg { rotate: 6deg; }
 .slot:nth-child(3) svg { rotate: -4deg; } .slot:nth-child(4) svg { rotate: 8deg; }
 .slot-label { max-width: 5.25rem; font-size: .8125rem; line-height: 1.25; color: var(--muted); }
-.slot:last-child .slot-label { font-weight: 600; color: var(--accent); }
+.slot-free .slot-label { font-weight: 600; color: var(--accent); }
 .card-full { background: var(--accent); border-color: var(--accent); color: #fff; }
 .card-full .card-status { font-size: 1.5rem; letter-spacing: -.015em; }
-.card-full .card-who, .card-full .slot-label, .card-full .slot:last-child .slot-label { color: #d5e4e7; }
-.card-full .slot-done .slot-mark, .card-full .slot-done:last-child .slot-mark { background: #fff; border-color: #fff; color: var(--accent); }
+.card-full .card-who, .card-full .slot-label, .card-full .slot-free .slot-label { color: #d5e4e7; }
+.card-full .slot-done .slot-mark { background: #fff; border-color: #fff; color: var(--accent); }
+.card-full .slot-free .slot-mark { border: 2px dashed #fff; color: #fff; }
+.card-full .slot-free .slot-label { color: #fff; }
 @keyframes stamp { from { transform: scale(1.35); opacity: 0; } }
 @keyframes appear { from { opacity: 0; } }
 

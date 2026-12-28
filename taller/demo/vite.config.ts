@@ -8,7 +8,7 @@ export default defineConfig({
   define: {
     'import.meta.env.VITE_SUPABASE_URL': '"https://demo.supabase.co"',
     'import.meta.env.VITE_SUPABASE_ANON_KEY': '"clave-publica"',
-    'import.meta.env.VITE_WORKSHOP_NAME': '"Taller Norte"',
+    'import.meta.env.VITE_WORKSHOP_NAME': '"Luca Zirbo"',
     'import.meta.env.VITE_PUBLIC_URL': '"https://taller.example"',
   },
   build: {

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+/** Cambios pagados antes del gratis. La regla la aplica la base de datos (add_stamp); aquí solo se muestra. */
+export const PAID = 3
+
 const CODE = /^[A-HJ-NP-Z2-9]{8}$/
 
 /** Acepta lo que lee la cámara (enlace completo) o lo que se escribe a mano (con o sin guion). */

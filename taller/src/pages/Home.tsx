@@ -13,7 +13,7 @@ export default function Home() {
     <main className="narrow home">
       <p className="wordmark">{WORKSHOP}</p>
       <div className="home-main">
-        <h1>Cuatro cambios de aceite y el próximo es gratis.</h1>
+        <h1>Tres cambios de aceite y el cuarto es gratis.</h1>
         <p className="lead">Tu tarjeta de sellos, siempre en el móvil.</p>
         {saved && <Link className="btn btn-primary btn-big" to={`/cliente/${saved}`}>Ver mi tarjeta</Link>}
         <CodeForm button={saved ? 'Abrir' : 'Ver tarjeta'} onCode={async (code) => {

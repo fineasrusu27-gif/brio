@@ -24,7 +24,7 @@ docker run -d --name $PRE-auth --network $PRE -p 127.0.0.1:55401:9999 \
   supabase/gotrue:v2.170.0 >/dev/null
 for _ in $(seq 60); do curl -fs localhost:55401/health >/dev/null && break; sleep .5; done
 
-sql postgres < supabase/migrations/*_fidelizacion.sql
+for f in supabase/migrations/*.sql; do sql postgres < "$f"; done
 
 docker run -d --name $PRE-rest --network $PRE -p 127.0.0.1:55402:3000 \
   -e PGRST_DB_URI="postgres://authenticator:$PW@$PRE-db:5432/postgres" -e PGRST_DB_SCHEMAS=public \

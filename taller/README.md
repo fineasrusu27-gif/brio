@@ -1,12 +1,12 @@
 # Tarjeta de fidelización para taller
 
-Cuatro cambios de aceite pagados y el siguiente es gratis. React + Vite en el navegador; Supabase como base de datos, acceso y API.
+Tres cambios de aceite pagados y el cuarto es gratis. React + Vite en el navegador; Supabase como base de datos, acceso y API.
 No comparte nada con Brío, la otra aplicación de este repositorio.
 
 ## Puesta en marcha
 
 1. Crea un proyecto **nuevo** en Supabase (no uses el de Brío).
-2. En **SQL Editor**, ejecuta `supabase/migrations/20261228000000_fidelizacion.sql`.
+2. En **SQL Editor**, ejecuta por orden los archivos de `supabase/migrations/`.
 3. En **Authentication → Users**, crea el usuario del mecánico con correo y contraseña. Desactiva el registro público en la configuración de Authentication.
 4. En **SQL Editor**, dale acceso: `select private.make_admin('correo@taller.es', 'Nombre');`
 5. Los datos públicos de conexión y el nombre del taller están en `.env.production`. Decide `VITE_PUBLIC_URL` antes de imprimir ningún QR: es la dirección que llevan dentro.

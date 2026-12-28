@@ -5,7 +5,7 @@ import { LoyaltyCard } from '../../components/LoyaltyCard'
 import { QrSheet } from '../../components/Qr'
 import { Icon, LoadError, Loading, Plate, Sheet, useToast } from '../../components/ui'
 import { addStamp, AppError, cardUrl, getCustomer, getHistory, redeemReward, WORKSHOP, type Customer } from '../../lib/api'
-import { isToday, parseCode, plural, showCode, showLog, showPlate, showTime, useLoad, useTitle } from '../../lib/util'
+import { isToday, PAID, parseCode, plural, showCode, showLog, showPlate, showTime, useLoad, useTitle } from '../../lib/util'
 
 export default function CustomerPage() {
   const code = parseCode(useParams().id ?? '')
@@ -42,8 +42,8 @@ export default function CustomerPage() {
 
       <dl className="facts">
         <div><dt>Cambios de aceite realizados</dt><dd>{c.total_changes}</dd></div>
-        <div><dt>Sellos acumulados</dt><dd>{c.stamps} de 4</dd></div>
-        <div><dt>Recompensa</dt><dd>{c.reward_pending ? 'Pendiente de canjear' : `${c.stamps === 3 ? 'Falta' : 'Faltan'} ${plural(4 - c.stamps, 'sello', 'sellos')}`}</dd></div>
+        <div><dt>Sellos acumulados</dt><dd>{c.stamps} de {PAID}</dd></div>
+        <div><dt>Recompensa</dt><dd>{c.reward_pending ? 'Pendiente de canjear' : `${c.stamps === PAID - 1 ? 'Falta' : 'Faltan'} ${plural(PAID - c.stamps, 'sello', 'sellos')}`}</dd></div>
         <div><dt>Cambios gratis utilizados</dt><dd>{used}</dd></div>
       </dl>
 
@@ -63,7 +63,7 @@ export default function CustomerPage() {
             await reload()
             setOpen(null)
             toast(open === 'redeem' ? 'Cambio gratis canjeado. Empieza una tarjeta nueva.'
-              : c.stamps === 3 ? 'Tarjeta completa. Cambio gratis desbloqueado.' : `Sello añadido. Lleva ${c.stamps + 1} de 4.`)
+              : c.stamps + 1 === PAID ? 'Tarjeta completa. Cambio gratis desbloqueado.' : `Sello añadido. Lleva ${c.stamps + 1} de ${PAID}.`)
           }}
           onStale={async (message) => { await reload(); setOpen(null); toast(message, true) }} />
       )}
@@ -102,7 +102,7 @@ function Confirm({ kind, c, onClose, onDone, onStale }: {
   return (
     <Sheet title={stamp ? '¿Añadir un sello?' : '¿Canjear el cambio gratis?'} onClose={onClose} busy={busy}>
       <p>{stamp
-        ? <><strong>{c.name}</strong> pasará de {c.stamps} a {plural(c.stamps + 1, 'sello', 'sellos')}{c.stamps === 3 && ' y tendrá un cambio de aceite gratis'}.</>
+        ? <><strong>{c.name}</strong> pasará de {c.stamps} a {plural(c.stamps + 1, 'sello', 'sellos')}{c.stamps + 1 === PAID && ' y tendrá un cambio de aceite gratis'}.</>
         : <>Se marcará como utilizado y la tarjeta de <strong>{c.name}</strong> volverá a cero. No se puede deshacer.</>}</p>
       {stamp && c.last_stamp_at && isToday(c.last_stamp_at) && (
         <p className="notice">Este cliente ya ha recibido un sello hoy a las {showTime(c.last_stamp_at)}.</p>

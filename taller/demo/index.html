@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tarjeta del taller: demo</title>
-<meta name="claude:search" content="Demo interactiva de una tarjeta de fidelización digital para cambios de aceite. Dos móviles conectados, el del taller y el del cliente: se escanea el QR, se añaden sellos y se canjea el cambio gratis. Debajo se ven las llamadas a la API en directo, el modelo de datos y los permisos. Aspecto blanco, minimalista, con azul petróleo.">
+<meta name="claude:search" content="Demo interactiva de una tarjeta de fidelización digital para cambios de aceite. Tres cambios pagados y el cuarto gratis. Dos móviles conectados, el del taller y el del cliente: se escanea el QR, se añaden sellos y se canjea el cambio gratis. Debajo se ven las llamadas a la API en directo, el modelo de datos y los permisos. Aspecto blanco, minimalista, con azul petróleo.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap">
 <style>
@@ -80,7 +80,7 @@ code,pre{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}code{overflo
     <h2>Qué probar</h2>
     <ol>
       <li><strong>Escanea a Carmen</strong>Pulsa «ESCANEAR CLIENTE». La cámara simulada enfoca el QR del móvil del cliente.</li>
-      <li><strong>Añade dos sellos</strong>Ya tiene dos. Con el cuarto, su tarjeta cambia de color y avisa del premio.</li>
+      <li><strong>Añade dos sellos</strong>Ya tiene uno. Con el tercero, su tarjeta cambia de color y avisa de que el cuarto es gratis.</li>
       <li><strong>Canjea el cambio gratis</strong>La tarjeta vuelve a cero y el canje queda en el historial.</li>
       <li><strong>Crea un cliente</strong>En «Clientes». El otro móvil pasa a mostrar la tarjeta del cliente que abras.</li>
     </ol>
@@ -131,8 +131,8 @@ const seed = () => {
     const c = { id: uuid(), code, name, plate, cycle: 1, created_at: ago(days[0] ?? 0), operation_id: uuid() }
     db.customers.push(c)
     days.forEach((d, i) => {
-      db.stamps.push({ id: uuid(), customer_id: c.id, cycle: c.cycle, position: i % 4 + 1, created_at: ago(d), admin: i % 3 ? 'Ana' : 'Luis', operation_id: uuid() })
-      if (i % 4 === 3) {
+      db.stamps.push({ id: uuid(), customer_id: c.id, cycle: c.cycle, position: i % 3 + 1, created_at: ago(d), admin: i % 2 ? 'Ana' : 'Luis', operation_id: uuid() })
+      if (i % 3 === 2) {
         const r = { id: uuid(), customer_id: c.id, cycle: c.cycle, redeemed_at: null, admin: null, operation_id: null }
         db.rewards.push(r)
         const at = redeemed.shift()
@@ -140,10 +140,10 @@ const seed = () => {
       }
     })
   }
-  add('CARMEN24', 'Carmen Ortega', '4821LKM', [212, 9.1])
-  add('PQ7H3MVX', 'Javier Molina', '7305JTB', [640, 455, 270, 21.2])
-  add('W4KD8RNE', 'Nuria Campos', '1198MFD', [910, 730, 540, 350, 40.3], [161.2])
-  add('T9BZ2GLA', 'Transportes Vega', '6640KCS', [95.1, 61.3, 5.2])
+  add('CARMEN24', 'Carmen Ortega', '4821LKM', [112.1])
+  add('PQ7H3MVX', 'Javier Molina', '7305JTB', [455, 270, 21.2])
+  add('W4KD8RNE', 'Nuria Campos', '1198MFD', [730, 540, 350, 40.3], [161.2])
+  add('T9BZ2GLA', 'Transportes Vega', '6640KCS', [61.3, 5.2])
   add('H6YU3CPF', 'Andrés Peña', null, [2.3])
   return db
 }
@@ -197,9 +197,9 @@ const rpc = {
     if (db.stamps.some((s) => s.operation_id === p_operation)) return
     const n = stampsOf(c).length
     if (c.cycle !== p_cycle || n !== p_stamps) throw new Fail('TARJETA_CAMBIADA')
-    if (n >= 4) throw new Fail('RECOMPENSA_PENDIENTE')
+    if (n >= 3) throw new Fail('RECOMPENSA_PENDIENTE')
     db.stamps.push({ id: uuid(), customer_id: c.id, cycle: c.cycle, position: n + 1, created_at: ago(0), admin, operation_id: p_operation })
-    if (n === 3) db.rewards.push({ id: uuid(), customer_id: c.id, cycle: c.cycle, redeemed_at: null, admin: null, operation_id: null })
+    if (n === 2) db.rewards.push({ id: uuid(), customer_id: c.id, cycle: c.cycle, redeemed_at: null, admin: null, operation_id: null })
   },
   redeem_reward({ p_code, p_operation, p_cycle }, admin) {
     const c = find(p_code)
@@ -312,7 +312,7 @@ const TESTS = {
   anon: (c) => call('add_stamp', { p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: 0 }, null, 'Añadir sello sin sesión'),
   repeat: (c) => { const b = { p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: 0 }; call('add_stamp', b, 'Ana', 'Primera pulsación'); call('add_stamp', b, 'Ana', 'Segunda pulsación, misma operación'); return call('get_card', { p_code: c }, null, 'Resultado: un solo sello') },
   stale: (c) => { call('add_stamp', { p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: 0 }, 'Ana', 'Sello desde el móvil de Ana'); return call('add_stamp', { p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: 0 }, 'Luis', 'Sello desde el móvil de Luis') },
-  redeem: (c) => { for (let i = 0; i < 4; i++) rpc.add_stamp({ p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: i }, 'Ana'); call('redeem_reward', { p_code: c, p_operation: uuid(), p_cycle: 1 }, 'Ana', 'Primer canje'); return call('redeem_reward', { p_code: c, p_operation: uuid(), p_cycle: 1 }, 'Ana', 'Segundo canje') },
+  redeem: (c) => { for (let i = 0; i < 3; i++) rpc.add_stamp({ p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: i }, 'Ana'); call('redeem_reward', { p_code: c, p_operation: uuid(), p_cycle: 1 }, 'Ana', 'Primer canje'); return call('redeem_reward', { p_code: c, p_operation: uuid(), p_cycle: 1 }, 'Ana', 'Segundo canje') },
 }
 for (const b of document.querySelectorAll('[data-t]')) b.onclick = () => {
   const keep = db
@@ -328,8 +328,8 @@ for (const b of document.querySelectorAll('[data-t]')) b.onclick = () => {
 // ── Modelo y permisos ──
 $('tables').innerHTML = [
   ['Clientes', 'customers', 'Una tarjeta por cliente.', [['code', 'código único, el que va en el QR'], ['name', 'nombre'], ['plate', 'matrícula, opcional y sin repetir'], ['cycle', 'número de tarjeta en curso']]],
-  ['Sellos', 'stamps', 'Uno por cada cambio de aceite pagado.', [['position', 'del 1 al 4, sin repetirse en la tarjeta'], ['created_at', 'fecha y hora'], ['created_by', 'quién lo añadió'], ['operation_id', 'evita duplicados']]],
-  ['Recompensas', 'rewards', 'Se crea sola con el cuarto sello.', [['unlocked_at', 'cuándo se consiguió'], ['redeemed_at', 'cuándo se canjeó'], ['redeemed_by', 'quién confirmó el canje'], ['cycle', 'una sola por tarjeta']]],
+  ['Sellos', 'stamps', 'Uno por cada cambio de aceite pagado.', [['position', 'del 1 al 3, sin repetirse en la tarjeta'], ['created_at', 'fecha y hora'], ['created_by', 'quién lo añadió'], ['operation_id', 'evita duplicados']]],
+  ['Recompensas', 'rewards', 'Se crea sola con el tercer sello.', [['unlocked_at', 'cuándo se consiguió'], ['redeemed_at', 'cuándo se canjeó'], ['redeemed_by', 'quién confirmó el canje'], ['cycle', 'una sola por tarjeta']]],
   ['Administradores', 'admins', 'Quién puede entrar en el panel.', [['user_id', 'cuenta de acceso'], ['name', 'nombre que sale en el historial'], ['active', 'permite retirar el acceso']]],
 ].map(([t, k, d, f]) => `<section><h3>${t} <code>${k}</code></h3><p>${d}</p><ul>${f.map(([a, b]) => `<li><code>${a}</code>${b}</li>`).join('')}</ul></section>`).join('')
 $('fn').innerHTML = [
@@ -337,7 +337,7 @@ $('fn').innerHTML = [
   ['search_customers', 'Buscar clientes por nombre, matrícula o código.', 'Solo el taller'],
   ['create_customer', 'Dar de alta a un cliente y generar su código único.', 'Solo el taller'],
   ['update_customer', 'Corregir el nombre o la matrícula.', 'Solo el taller'],
-  ['add_stamp', 'Añadir un sello. Con el cuarto se desbloquea el premio.', 'Solo el taller'],
+  ['add_stamp', 'Añadir un sello. Con el tercero se desbloquea el premio.', 'Solo el taller'],
   ['redeem_reward', 'Canjear el premio una única vez y empezar otra tarjeta.', 'Solo el taller'],
 ].map(([a, b, c]) => `<div><code>${a}</code><span>${b}</span><em>${c}</em></div>`).join('')
 

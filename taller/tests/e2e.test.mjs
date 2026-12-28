@@ -74,7 +74,7 @@ test('registro, QR, escaneo, sellos, recompensa y canje', async () => {
   const client = await own.newPage()
   watch(client, errors)
   await client.goto(url)
-  await client.getByText('Te faltan 4 cambios para conseguir el gratis.').waitFor()
+  await client.getByText('Te faltan 3 cambios para conseguir el gratis.').waitFor()
 
   const mechanic = await (await launch(await camera(url))).newContext({ ...phone, permissions: ['camera'] })
   const scan = await mechanic.newPage()
@@ -85,15 +85,15 @@ test('registro, QR, escaneo, sellos, recompensa y canje', async () => {
   await scan.waitForURL(`**/admin/clientes/${code}`)
   await scan.getByRole('heading', { name: 'Carmen Ortega' }).waitFor()
 
-  for (let n = 1; n <= 4; n++) {
+  for (let n = 1; n <= 3; n++) {
     await scan.getByRole('button', { name: 'AÑADIR SELLO' }).click()
     assert.equal(await scan.getByText(/ya ha recibido un sello hoy/).count(), n > 1 ? 1 : 0)
-    if (n === 3) await shot(scan, 'confirmar')
+    if (n === 2) await shot(scan, 'confirmar')
     await scan.getByRole('button', { name: 'Añadir sello', exact: true }).last().dblclick({ noWaitAfter: true }).catch(() => {})
-    await scan.getByText(n < 4 ? `Sello añadido. Lleva ${n} de 4.` : 'Tarjeta completa. Cambio gratis desbloqueado.').waitFor()
+    await scan.getByText(n < 3 ? `Sello añadido. Lleva ${n} de 3.` : 'Tarjeta completa. Cambio gratis desbloqueado.').waitFor()
     // La tarjeta del cliente se actualiza sola
     if (n === 2) {
-      await client.getByText('Te faltan 2 cambios para conseguir el gratis.').waitFor({ timeout: 8000 })
+      await client.getByText('Te falta 1 cambio para conseguir el gratis.').waitFor({ timeout: 8000 })
       await shot(client, 'cliente', { fullPage: true })
       await shot(scan, 'ficha', { fullPage: true })
     }
@@ -121,8 +121,8 @@ test('registro, QR, escaneo, sellos, recompensa y canje', async () => {
   await admin.getByRole('button', { name: 'Canjear', exact: true }).click()
   await admin.getByText('Esta recompensa ya se ha canjeado.').waitFor()
 
-  await client.getByText('Te faltan 4 cambios para conseguir el gratis.').waitFor({ timeout: 8000 })
-  assert.equal(await client.locator('.rows li').count(), 5)
+  await client.getByText('Te faltan 3 cambios para conseguir el gratis.').waitFor({ timeout: 8000 })
+  assert.equal(await client.locator('.rows li').count(), 4)
 
   await scan.getByRole('link', { name: 'Inicio' }).click()
   await scan.getByRole('button', { name: 'Utilizadas' }).click()
@@ -142,8 +142,8 @@ test('registro, QR, escaneo, sellos, recompensa y canje', async () => {
   await confirm.click()
   await scan.getByText('Sin conexión.').waitFor()
   await confirm.click()
-  await scan.getByText('Sello añadido. Lleva 1 de 4.').waitFor()
-  await scan.getByText('1 de 4', { exact: true }).waitFor()
+  await scan.getByText('Sello añadido. Lleva 1 de 3.').waitFor()
+  await scan.getByText('1 de 3', { exact: true }).waitFor()
 
   // El móvil del cliente recuerda su tarjeta; al salir, el panel queda cerrado
   await client.goto(WEB)
