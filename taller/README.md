@@ -9,7 +9,7 @@ No comparte nada con Brío, la otra aplicación de este repositorio.
 2. En **SQL Editor**, ejecuta `supabase/migrations/20261228000000_fidelizacion.sql`.
 3. En **Authentication → Users**, crea el usuario del mecánico con correo y contraseña. Desactiva el registro público en la configuración de Authentication.
 4. En **SQL Editor**, dale acceso: `select private.make_admin('correo@taller.es', 'Nombre');`
-5. Copia `.env.example` como `.env` y rellénalo. Decide `VITE_PUBLIC_URL` antes de imprimir ningún QR: es la dirección que llevan dentro.
+5. Los datos públicos de conexión y el nombre del taller están en `.env.production`. Decide `VITE_PUBLIC_URL` antes de imprimir ningún QR: es la dirección que llevan dentro.
 6. `npm install` y `npm run build`. Publica `dist/` con https (sin https no hay cámara). Para Cloudflare: `npx wrangler deploy`. En otro alojamiento, redirige todas las rutas a `index.html`.
 
 Retirar el acceso a alguien: `update public.admins set active = false where name = 'Nombre';`
