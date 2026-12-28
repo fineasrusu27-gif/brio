@@ -1,6 +1,6 @@
 // API de Saturday Cafe: cuentas, sincronización, fotos, IA y búsqueda de cafeterías.
 import Anthropic from '@anthropic-ai/sdk';
-import { prompt, KINDS } from '../public/js/prompts.js';
+import { prompt, KINDS, PHOTO } from '../public/js/prompts.js';
 import { SOCIAL_SCHEMA, socialRoutes, perks, invited, forget, seesPhoto, limitsOf, welcome, paused } from './social.js';
 
 const SCHEMA = [
@@ -133,7 +133,7 @@ const routes = {
     if (!(await perks(db, u)).ai) throw new Fail(403, 'sin-acceso');
     const d = await body(req, 3e6); if (!KINDS.includes(d.kind)) throw new Fail(400, 'tipo');
     if (JSON.stringify(d.data ?? null).length > 6e4) throw new Fail(413, 'grande');
-    if (d.kind === 'scan' && !/^[A-Za-z0-9+/=]{100,2800000}$/.test(d.image || '')) throw new Fail(400, 'foto');
+    if (PHOTO.includes(d.kind) && !/^[A-Za-z0-9+/=]{100,2800000}$/.test(d.image || '')) throw new Fail(400, 'foto');
     const day = new Date().toISOString().slice(0, 10);
     await count(db, `ai:${u.id}:${day}`, +env.AI_DAILY_USER || 40, DAY); await count(db, `ai:${day}`, +env.AI_DAILY_TOTAL || 300, DAY);
     return json({ result: await claude(env, d) });
@@ -184,7 +184,7 @@ async function claude(env, { kind, data, image }) {
   try {
     m = await client.beta.messages.create({
       model: env.MODEL || 'claude-opus-5-6', max_tokens: 16000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-      output_config: { effort: kind === 'scan' ? 'low' : 'medium', format: { type: 'json_schema', schema: p.schema } },
+      output_config: { effort: PHOTO.includes(kind) ? 'low' : 'medium', format: { type: 'json_schema', schema: p.schema } },
       system: p.system, messages: [{ role: 'user', content: [...(image ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }] : []), { type: 'text', text: p.user }] }],
     });
   } catch (e) {

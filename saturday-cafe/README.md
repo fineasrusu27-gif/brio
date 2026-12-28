@@ -77,4 +77,6 @@ Preact y htm, Inter (OFL), Natural Earth (dominio público), cafeterías de Open
 
 ## Empezar
 
+`public/js/views/gear.js`: cambiar el equipo de una sola receta, con una foto que lee la IA (`gear` en `prompts.js`) o a mano. No toca Mi equipo. Un molino prestado viaja en el id de la receta (`cat:` u `otro:`, ver `lent` en `data.js`); si no está en el catálogo, la app no da un número de molienda.
+
 `public/js/views/start.js`: una foto de la bolsa o unos toques (origen, proceso, tueste), el método, y sale la receta. El café no se guarda en la colección: sus datos viajan dentro de la receta, en `about`. Sin acceso a la IA, la receta la calcula `engine.js`.

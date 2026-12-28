@@ -336,6 +336,23 @@ Ayer|Yesterday
 Hoy aún no hay fotos. Sube la primera.|No photos today yet. Upload the first one.
 Fotos por días|Photos by day
 Arriba, las de hoy. Abajo, las de cada día.|Today’s at the top. Each day’s below.
+¿En otra casa?|At someone else’s?
+Haz una foto de su máquina y la receta se adapta.|Take a photo of their machine and the recipe adapts.
+Solo para esta receta|Just for this recipe
+Solo para esta receta. Tu equipo guardado no cambia.|Just for this recipe. Your saved equipment stays the same.
+Con una foto|With a photo
+Foto del equipo|Photo of the equipment
+Mirando qué es…|Working out what it is…
+La IA lee qué máquina o molino es|The AI reads which machine or grinder it is
+Estoy en otra casa|I’m at someone else’s
+No reconozco el equipo. Prueba más cerca, con el logotipo a la vista.|I don’t recognise the equipment. Try closer, with the logo in view.
+Esto es lo que veo. Cámbialo si no es.|This is what I see. Change it if it’s wrong.
+No estoy seguro del modelo. Revísalo.|I’m not sure of the model. Please check it.
+Cafetera|Brewer
+Mis molinos|My grinders
+Otros molinos|Other grinders
+Ese molino no llega a espresso|That grinder can’t go fine enough for espresso
+USAR EN ESTA RECETA|USE IN THIS RECIPE
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
 Los hace el CEO y te llegan con un código.|The CEO makes them and you get them with a code.
@@ -1805,6 +1822,6 @@ export const rules = [
   [/^La versión anterior te gustó más, así que parto de ella \((v\d+)\)\.$/, 'You liked the previous version more, so I’m starting from it ($1).'],
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
-  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^(\d+) cuentas nuevas$/, '$1 new accounts'], [/^(\d+) hoy$/, '$1 today'], [/^Mirar 1 denuncia$/, 'Check 1 report'], [/^Mirar (\d+) denuncias$/, 'Check $1 reports'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
+  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^(\d+) cuentas nuevas$/, '$1 new accounts'], [/^(\d+) hoy$/, '$1 today'], [/^Mirar 1 denuncia$/, 'Check 1 report'], [/^Mirar (\d+) denuncias$/, 'Check $1 reports'], [/^Parece (.+)\. Todavía no hay recetas para eso\.$/, 'Looks like $1. There are no recipes for that yet.'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
   [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Hoy es (.+)$/, 'Today is $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^Borrar lo que ha subido \((\d+)\)$/, 'Delete what they’ve uploaded ($1)'], [/^Puntuar la foto de (.+)$/, 'Rate $1’s photo'], [/^Ver la foto de (.+)$/, 'See $1’s photo'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un ([\d.,]+) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
 ];

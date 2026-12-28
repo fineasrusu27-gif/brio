@@ -11,12 +11,11 @@ import { circle, social } from '../social.js';
 import { editMe, openPrivacy } from './wall.js';
 import { openCode } from './gifts.js';
 import { demoOn, setDemo } from '../demo.js';
-import { GRINDERS, GOALS } from '../data.js';
+import { GRINDERS, MACHINES, GOALS } from '../data.js';
 import { grindText } from '../engine.js';
 const next = html`<${Icon} n="next" s=${18} />`;
 const SLOT = { esp: 'grinderEsp', fil: 'grinderFil' };
 const pickMill = k => { const G = grinders().filter(g => k !== 'esp' || !g.noEspresso); if (!G.length) return go('grindernew', k); sheet(k === 'esp' ? 'Molino para espresso' : 'Molino para filtro', () => html`<div class="rows">${G.map(g => html`<${Row} title=${`${g.brand} ${g.model}`} sub=${join(g.type, g.burrs)} right=${prefs()[SLOT[k]] === g.id ? html`<${Icon} n="check" />` : ''} onClick=${() => { setPrefs({ [SLOT[k]]: g.id }); closeSheet(); }} />`)}</div><div class="stack gap"><button class="btn line" onClick=${() => { closeSheet(); go('grindernew', k); }}>Añadir otro molino</button></div>`); };
-const MACHINES = ['Linea Micra', 'Gaggia Classic', 'Sage Barista Express', 'Sage Bambino', 'Lelit Bianca', 'Rancilio Silvia', 'De’Longhi Dedica', 'Decent'];
 function Machine() {
   const P = prefs(), [v, set] = useState(P.machines?.[0] || ''), off = P.off || {}, own = [...new Set([...(P.machines || []), ...MACHINES])];
   return html`<${Pick} id="mach" label="Toca la tuya" items=${own} value=${v} onChange=${set} /><div class="rows gap">${[['pressure', 'Puedo ajustar la presión'], ['preinf', 'Puedo ajustar la preinfusión']].map(([k, t]) => html`<div class="par"><span class="plab">${t}</span><${Switch} label=${t} on=${!off[k]} onChange=${x => setPrefs({ off: { ...prefs().off, [k]: !x } })} /></div>`)}</div><div class="stack gap"><button class="btn" onClick=${() => { const n = v.trim(); setPrefs({ machines: n ? [n, ...(prefs().machines || []).filter(x => x !== n)] : [] }); closeSheet(); }}>LISTO</button></div>`;

@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { makeRecipe, diagnose, applyChange, safeChange, grindFor, grindText, buildSteps, pourCount } from '../public/js/engine.js';
-import { METHODS, GRINDERS, methodOf } from '../public/js/data.js';
+import { METHODS, GRINDERS, methodOf, lent, cleanGear } from '../public/js/data.js';
 const G = id => GRINDERS.find(g => g.id === id), M = methodOf;
 test('todas las combinaciones dan pasos ordenados que suman el agua', () => {
   for (const m of Object.keys(METHODS)) for (const g of [...GRINDERS, null]) for (const roast of ['', 'Claro', 'Oscuro']) for (const goal of ['balance', 'clarity', 'sweet', 'body']) for (const dose of [10, 15, 30, 60]) {
@@ -68,4 +68,15 @@ test('marcos retirados: pasan al clásico y el oro no se escapa', async () => {
   const { fit, gifted, ringOf } = await import('../public/js/themes.js');
   assert.equal(fit('silver'), ringOf('steel')); assert.equal(fit('fx_ruby.steel_rope_star_4_111_EVA'), ringOf('ruby')); assert.equal(fit('halo-210', true), 'boss'); assert.equal(fit('halo'), ringOf('steel')); assert.equal(fit(ringOf('gold')), ''); assert.equal(fit('boss'), ''); assert.equal(fit('boss-201', true), 'boss-201'); assert.equal(fit('mist+heart1'), 'mist');
   assert.deepEqual(gifted(['duo', 'hearts', 'velvet', 'premium']), [ringOf('rose'), 'velvet', 'premium']);
+});
+
+test('equipo leído en una foto: se comprueba y no inventa', () => {
+  const vacio = { machine: '', grinder: '', grinder_id: '', method: '', pressure: 'no_se', preinf: 'no_se', sure: 'no', other: '' };
+  assert.equal(cleanGear(vacio), null); assert.equal(cleanGear(null), null);
+  const a = cleanGear({ ...vacio, machine: '  Lelit   Bianca ', grinder: 'Mazzer Philos', grinder_id: 'philos', pressure: 'si', sure: 'si' });
+  assert.deepEqual([a.machine, a.grinderId, a.method, a.off, a.sure], ['Lelit Bianca', 'cat:philos', 'espresso', { pressure: false, preinf: true }, true]);
+  assert.equal(cleanGear({ ...vacio, grinder: 'Eureka Mignon', grinder_id: 'nada', method: 'constructor' }).grinderId, 'otro:Eureka Mignon');
+  assert.equal(cleanGear({ ...vacio, other: 'una Nespresso' }).method, '');
+  const g = lent('otro:Eureka Mignon'), r = makeRecipe({ method: M('espresso'), grinder: g }); assert.equal(r.grind, null); assert.equal(r.grinderId, 'otro:Eureka Mignon'); assert.match(r.grindNote, /No hay datos fiables/);
+  assert.ok(makeRecipe({ method: M('v60'), grinder: lent('cat:c40') }).grind >= 15); assert.equal(lent('cat:nada'), null); assert.equal(lent('abc'), null);
 });

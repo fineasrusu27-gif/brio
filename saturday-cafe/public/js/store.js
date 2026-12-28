@@ -1,6 +1,6 @@
 // Datos de la persona. Todo se guarda primero en memoria y se manda al almacén: el servidor propio o, dentro de claude.ai, su base de datos.
 import { uid, debounce, toast } from './lib.js';
-import { GRINDERS } from './data.js';
+import { GRINDERS, lent } from './data.js';
 const M = new Map(), dirty = new Set(), subs = new Set();
 export const state = { ready: false, user: null, ai: false, mode: null, sync: 'ok', error: null };
 export const subscribe = f => { subs.add(f); return () => subs.delete(f); };
@@ -30,7 +30,7 @@ const receive = rows => { let ch = false; for (const r of rows) { const k = key(
 
 /* Consultas habituales */
 export const grinders = () => list('grinder').sort((a, b) => a.createdAt - b.createdAt).map(g => { const c = GRINDERS.find(x => x.id === g.catalog); return c ? { ...c, ...g, ranges: c.ranges, src: c.src } : { ranges: {}, nudge: [g.step * 2 || 2, g.step || 1], ...g }; });
-export const grinder = id => grinders().find(g => g.id === id) || null;
+export const grinder = id => grinders().find(g => g.id === id) || lent(id);
 export const currentCoffee = () => { const c = get('coffee', prefs().current); return c || list('coffee').filter(c => !c.finished).sort((a, b) => (b.openDate || '').localeCompare(a.openDate || '') || b.createdAt - a.createdAt)[0] || null; };
 export const brews = () => list('brew').sort((a, b) => b.at - a.at);
 export const family = root => list('recipe').filter(r => (r.rootId || r.id) === root).sort((a, b) => (a.version || 1) - (b.version || 1));

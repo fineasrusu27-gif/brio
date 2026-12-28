@@ -3,7 +3,7 @@ import { lang } from './i18n.js';
 import { state, backend, grinder as grinderBy, grinders, brews, family, get, list, ratingOf } from './store.js';
 import { coffeeFacts, recipeFacts, brewFacts, grinderFacts } from './prompts.js';
 import { diagnose, learn, makeRecipe, safeChange, num, clamp, grindText, snap, buildSteps } from './engine.js';
-import { GOALS, PROCESSES, ROASTS, TAGS } from './data.js';
+import { GOALS, PROCESSES, ROASTS, TAGS, cleanGear } from './data.js';
 export const aiError = c => ({ permiso: 'No has dado permiso para usar Claude.', limite: 'Has llegado al tope de consultas de hoy.', 'ia-ocupada': 'La IA está saturada.', red: 'No hay conexión.', 'sin-ia': 'La IA no está configurada.', 'sin-voz': 'La voz no está disponible ahora. Escríbelo.', voz: 'No se ha podido escuchar el audio. Prueba otra vez.', mudo: 'No se ha oído nada. Prueba otra vez.', micro: 'Da permiso al micrófono en los ajustes de tu móvil.', 'sin-acceso': 'Tu acceso a la IA ha terminado.', 'clave-ia': 'La clave de la IA no funciona.' }[c] || 'La IA no ha respondido bien.');
 const blobToB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
 const str = (v, n = 400) => typeof v === 'string' ? v.trim().slice(0, n) : '';
@@ -57,6 +57,9 @@ export async function scanBag(blob) {
   for (const k of ['varieties', 'notes']) if (Array.isArray(a[k])) { const v = a[k].map(x => str(x, 40)).filter(Boolean).slice(0, 12); if (v.length) o[k] = v; }
   if (o.process) o.process = PROCESSES.find(p => p.toLowerCase() === o.process.toLowerCase()) || o.process; return o;
 }
+
+/* Foto de la máquina, el molino o la cafetera */
+export const scanGear = async blob => cleanGear(await backend.ask('gear', null, state.mode === 'server' ? await blobToB64(blob) : blob));
 
 /* Lo que hay guardado en la app que tiene que ver con la pregunta. Sin coincidencias, lo mejor valorado y lo último */
 const flat = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), STOP = new Set('que cual como para con por una uno los las del mis mas muy hoy cafe cafes receta recetas the and what which how for with coffee'.split(' '));

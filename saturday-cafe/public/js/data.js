@@ -9,6 +9,16 @@ export const METHODS = {
   french:   { name: 'French Press', kind: 'immersion', dose: 30, ratio: 15, temp: 95, time: 480, pours: 1, grind: ['french'], pos: .35, size: 'gruesa', filters: ['Malla metálica'] },
   espresso: { name: 'Espresso', kind: 'espresso', dose: 18, ratio: 2.2, temp: 93, time: 28, pours: 0, grind: ['espresso'], pos: .5, size: 'fina', filters: ['Sin filtro', 'Papel inferior', 'Puck screen', 'Papel y puck screen'] },
 };
+/* Equipo prestado: el molino de otra casa viaja dentro de la receta, en su propio id, y no se guarda en Mi equipo.
+   `cat:` es uno del catálogo; `otro:` es uno que no conocemos, así que no tiene márgenes y la app lo dice. */
+export const lent = id => { const [, k, v] = /^(cat|otro):(.+)$/.exec(id || '') || [], c = k === 'cat' && GRINDERS.find(g => g.id === v); return c ? { ...c, id, catalog: v } : k === 'otro' ? { id, brand: '', model: v, unit: 'dial', min: 0, max: 100, step: .5, nudge: [1, .5], ranges: {}, noScale: true } : null; };
+export const MACHINES = ['Linea Micra', 'Gaggia Classic', 'Sage Barista Express', 'Sage Bambino', 'Lelit Bianca', 'Rancilio Silvia', 'De’Longhi Dedica', 'Decent'];
+/* Lo que la IA ha leído en una foto del equipo, comprobado. null si no hay nada que sirva */
+export const cleanGear = a => {
+  const s = (v, n = 60) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '', machine = s(a?.machine), mill = s(a?.grinder), cat = GRINDERS.find(g => g.id === a?.grinder_id), m = Object.hasOwn(METHODS, a?.method || '') ? a.method : '';
+  const o = { machine, grinderId: cat ? 'cat:' + cat.id : mill ? 'otro:' + mill : '', method: m || (machine ? 'espresso' : ''), off: machine ? { pressure: a.pressure !== 'si', preinf: a.preinf !== 'si' } : null, sure: a?.sure === 'si', other: s(a?.other) };
+  return o.machine || o.grinderId || o.method || o.other ? o : null;
+};
 export const methodOf = (id, custom = []) => {
   if (METHODS[id]) return { id, ...METHODS[id] };
   const c = custom.find(m => m.id === id);
