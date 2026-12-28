@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "npm run build && cp worker/index.js dist/_worker.js && cp worker/routes.json dist/_routes.json",
     "preview": "vite preview",
     "test": "bash tests/run.sh",
     "demo": "vite build --config demo/vite.config.ts && cp demo/index.html dist-demo/"

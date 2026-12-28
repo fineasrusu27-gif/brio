@@ -5,12 +5,19 @@
 //   DELETE /api/wallet/CODIGO (panel) elimina al cliente y anula su tarjeta del Wallet
 // La clave WALLETWALLET_KEY se guarda como secreto en Cloudflare. Sin ella se usa la tarjeta web.
 
+// Datos públicos, iguales que en .env.production. WALLETWALLET_KEY no va aquí: es un secreto de Cloudflare.
+const PUBLIC = {
+  SUPABASE_URL: 'https://htfpvguomrcdtdhqhemb.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_OQM9kew_7Kth47A15PaWHg_QfGtF6nb',
+  WORKSHOP_NAME: 'Luca Zirbo',
+}
 const PAID = 3
 const CODE = /^[A-HJ-NP-Z2-9]{8}$/
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, cloudflare) {
+    const env = { ...PUBLIC, ...cloudflare }
     const url = new URL(request.url)
     const [, section, a, b] = url.pathname.split('/')
     if (section === 'cliente' && CODE.test(a?.toUpperCase()) && !url.searchParams.has('web')) return openCard(request, env, a.toUpperCase())
@@ -23,8 +30,8 @@ export default {
     return env.ASSETS.fetch(request)
   },
   // Una consulta al día: Supabase pausa los proyectos gratuitos que pasan una semana sin uso
-  async scheduled(_event, env) {
-    const res = await supabase(env, 'rpc/get_card', null, { p_code: 'AAAAAAAA' })
+  async scheduled(_event, cloudflare) {
+    const res = await supabase({ ...PUBLIC, ...cloudflare }, 'rpc/get_card', null, { p_code: 'AAAAAAAA' })
     if (!res.ok) throw new Error(`consulta diaria ${res.status}`)
   },
 }

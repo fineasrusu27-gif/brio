@@ -15,6 +15,10 @@ No comparte nada con Brío, la otra aplicación de este repositorio.
 Retirar el acceso a alguien: `update public.admins set active = false where name = 'Nombre';`
 Eliminar un cliente con todo su historial: panel → Clienți → su ficha → «Șterge clientul». Copia de seguridad: Clienți → «Descarcă lista de clienți».
 
+## Dirección gratuita sin nombre de cuenta (Cloudflare Pages)
+
+Proyecto de Pages conectado a este repositorio: rama `main`, carpeta raíz `taller`, comando `npm run build:pages`, salida `dist`, secreto `WALLETWALLET_KEY`. El Worker `taller-fidelizacion` debe seguir activo: hace la consulta diaria que evita la pausa de Supabase y atiende los enlaces antiguos.
+
 ## Altas
 
 El cliente escanea el QR para clientes nuevos (panel → Acasă), escribe su nombre y, si quiere, la matrícula, y guarda la tarjeta. También se pueden crear desde el panel. Límites: 6 altas por minuto desde una conexión y 40 por hora en total.
