@@ -13,6 +13,6 @@ function Games() {
   return html`<p class="dim">Lo que cambies aquí lo ve todo el mundo.</p>
     <div class="field"><label for="gm-day">El juego de hoy</label><div class="sel"><select id="gm-day" onChange=${e => put(e.target.value ? { day, id: e.target.value } : { day: '', id: '' })}><option value="" selected=${!fixed}>El que toque</option>${GAMES.map(([s, t]) => html`<option value=${s} selected=${s === fixed}>${t}</option>`)}</select><${Icon} n="down" s=${16} /></div><small class="hint">${`Ahora sale: ${tr(gameName(gameOf()))}`}</small></div>
     <div class="par"><span class="plab">Dejar elegir otro juego<small>Si no, solo el del día</small></span><${Switch} label="Dejar elegir otro juego" on=${d.free} onChange=${free => put({ free })} /></div>
-    <h3 style="margin:26px 0 4px">Cuáles salen</h3>${GAMES.map(([s, t]) => html`<div class="par" key=${s}><button class="plab gname" onClick=${() => { closeSheet(); play(s); }}>${t}<small>Probar</small></button><${Switch} label=${t} on=${!d.off.includes(s)} onChange=${v => flip(s, v)} /></div>`)}`;
+    <h3 style="margin:26px 0 4px">Cuáles salen</h3>${GAMES.map(([s, t]) => html`<div class="par" key=${s}><button class="plab gname" onClick=${() => { closeSheet(); play(s, false, true); }}>${t}<small>Probar sin gastar tu intento</small></button><${Switch} label=${t} on=${!d.off.includes(s)} onChange=${v => flip(s, v)} /></div>`)}`;
 }
 export const openGames = () => sheet('Juegos', () => html`<${Games} />`);

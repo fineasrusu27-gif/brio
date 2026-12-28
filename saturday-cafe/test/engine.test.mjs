@@ -87,3 +87,10 @@ test('juegos: la rueda respeta lo que decide quien lleva la app', async () => {
   setGames({ day: '2027-01-05', id: 'quiz', off: ['tower', 'fly'] }); assert.equal(gameOf(d), 'quiz'); assert.ok(!inPlay().includes('tower')); for (let i = 0; i < 40; i++) if (i !== 4) assert.ok(!['tower', 'fly'].includes(gameOf(new Date(2027, 0, 1 + i)))); setGames(null);
   assert.equal(cleanGames({ day: '', id: '', off: [], free: true }), null); assert.equal(cleanGames({ off: SLUGS }), null, 'siempre queda alguno'); assert.deepEqual(cleanGames({ day: '2027-01-05', id: 'x', off: ['quiz', '<b>'], free: false }), { off: ['quiz'], free: false });
 });
+test('ranking: puntos comparables, mismo azar cada día y marcas imposibles fuera', async () => {
+  const { SLUGS, scored, pointsOf, possible, monday, dayNo, sow } = await import('../public/js/games.js'), G = await import('../public/js/games.js'), L = SLUGS.filter(scored); assert.equal(L.length, 12); assert.ok(!scored('latte') && !scored('toString'));
+  for (const s of L) { assert.equal(pointsOf(s, 0), 0); let was = 0; for (const n of [1, 5, 10]) { const v = pointsOf(s, n); assert.ok(v >= was && v <= 1000 && Number.isInteger(v)); was = v; } }
+  sow('20000fly'); const a = [G.R(), G.R()]; sow('20000fly'); assert.deepEqual([G.R(), G.R()], a); sow('20001fly'); assert.notEqual(G.R(), a[0]); sow(); assert.equal(G.R, Math.random);
+  assert.ok(possible('fly', 10, 12)); assert.ok(!possible('fly', 100, 5)); assert.ok(!possible('quiz', 11, 99)); assert.ok(!possible('fly', 1.5, 99));
+  const d = dayNo(new Date(2026, 11, 28)); assert.equal(monday(d), d, 'el 28 de diciembre de 2026 es lunes'); assert.equal(monday(d + 6), d); assert.equal(monday(d - 1), d - 7);
+});

@@ -3,7 +3,7 @@ import { state, api, ls, subscribe, touch, prefs, setPrefs } from './store.js';
 import { toast, tr } from './lib.js';
 import { setReto } from './reto.js';
 import { setGames } from './games.js';
-export const circle = { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 };
+export const circle = { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], plays: [], word: null, at: 0 };
 export const social = () => state.mode === 'server';
 /* Un aviso se borra una hora después de verlo. `saw` guarda cuándo se vio cada uno; los de antes de `heard` sin fecha se dan por vistos hace tiempo */
 const HOUR = 36e5;
@@ -13,7 +13,7 @@ export const see = (keys, heard = 0) => { const was = prefs().saw || {}, L = key
 export const unread = () => (circle.notes || []).some(n => n.at > (prefs().heard || 0) && !gone(n)), news = () => circle.asks.length > 0;
 let wait;
 export const refresh = () => wait ||= api('circle').then(d => { Object.assign(circle, d, { at: Date.now() }); setReto(d.reto); setGames(d.games); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
-export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', agotado: 'Ese código ya no tiene usos.', repetido: 'Ya tienes un código igual.', 'codigo-mal': 'Entre 5 y 20 letras o números.', premium: 'Eso es de Premium.', quitado: 'El CEO te ha quitado este permiso.', premio: 'Eso solo se consigue con un código.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', propia: 'No puedes puntuar tu foto.', regalo: 'Elige qué regalas.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
+export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', agotado: 'Ese código ya no tiene usos.', repetido: 'Ya tienes un código igual.', 'codigo-mal': 'Entre 5 y 20 letras o números.', premium: 'Eso es de Premium.', jugado: 'Ya has jugado hoy a este.', fuera: 'Hoy ese juego no está.', quitado: 'El CEO te ha quitado este permiso.', premio: 'Eso solo se consigue con un código.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', propia: 'No puedes puntuar tu foto.', regalo: 'Elige qué regalas.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
 export const say = e => toast(WHY[e.code] || 'No ha salido bien. Vuelve a intentarlo.');
 export const link = () => `${location.origin}/?i=${circle.me?.code || ''}`;
 export async function shareLink() {
@@ -33,7 +33,7 @@ export const gift = () => ls.get(KG), giftDone = () => ls.set(KG, null), giftLin
 let who = '';
 subscribe(() => {
   const id = state.user?.id || ''; if (!state.ready || !social() || id === who) return; who = id;
-  Object.assign(circle, { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 }); if (!id) return;
+  Object.assign(circle, { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], plays: [], word: null, at: 0 }); if (!id) return;
   const code = invite(); inviteDone(); // quien ya tenía cuenta y abre un enlace, sigue a quien se lo mandó
   (code ? api('friend', { code, act: 'add' }).then(d => { if (d.relation === 'sent') toast('Solicitud enviada'); else if (d.relation === 'follow') toast(`Sigues a ${d.name}`); else if (d.relation === 'friend') toast('Ya sois amigos'); }, () => {}) : Promise.resolve()).then(refresh).catch(() => {});
 });
