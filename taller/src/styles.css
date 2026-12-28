@@ -65,6 +65,10 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px 
 .home footer a { display: inline-flex; align-items: center; gap: .25rem; padding: .625rem 0; font-size: .9375rem; color: var(--muted); }
 .home footer a:hover { color: var(--ink); }
 .login { width: 100%; }
+.join { display: grid; gap: 1rem; margin-top: .5rem; }
+.have summary { padding: .625rem 0; color: var(--muted); font-size: .9375rem; cursor: pointer; }
+.have summary:hover { color: var(--ink); }
+.have .code-form { padding-top: .5rem; }
 .client { display: grid; gap: 2.5rem; }
 .client section:last-child { display: grid; gap: .5rem; }
 .client-qr { display: grid; justify-items: center; gap: .25rem; text-align: center; }

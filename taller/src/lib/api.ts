@@ -18,6 +18,7 @@ export type Customer = {
 export type Activity = HistoryEntry & { id: string; admin: string; code: string; customer: string; plate: string | null }
 
 const MESSAGES: Record<string, string> = {
+  DEMASIADAS_ALTAS: 'Se han creado muchas tarjetas seguidas. Espera un minuto y vuelve a intentarlo.',
   NO_AUTORIZADO: 'Tu sesión no tiene permiso para hacer esto. Vuelve a iniciar sesión.',
   CLIENTE_NO_ENCONTRADO: 'No hay ningún cliente con ese código.',
   TARJETA_CAMBIADA: 'La tarjeta ha cambiado desde otro dispositivo. No se ha añadido nada: revísala antes de seguir.',
@@ -50,6 +51,20 @@ async function run<T>(q: PromiseLike<{ data: T | null; error: { message: string 
 
 // ── Cliente ──
 export const getCard = (code: string) => run<PublicCard | null>(supabase.rpc('get_card', { p_code: code }))
+
+/** Alta desde el QR del mostrador. Devuelve el código de la tarjeta nueva. */
+export async function joinProgram(name: string, plate: string, operation: string): Promise<string> {
+  let res: Response
+  try {
+    res = await fetch('/api/alta', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, plate, operation }) })
+  } catch { throw toError({ message: 'network' }) }
+  const body = await res.json().catch(() => ({})) as { code?: string; error?: string }
+  if (!res.ok || !body.code) {
+    if (body.error?.includes('customers_plate_key')) throw new AppError('Esa matrícula ya tiene tarjeta. Pide en el taller que te enseñen tu QR, o deja la matrícula en blanco.')
+    throw toError({ message: body.error ?? '' })
+  }
+  return body.code
+}
 
 // ── Panel ──
 export const getCustomer = (code: string) =>

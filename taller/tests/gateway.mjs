@@ -27,6 +27,7 @@ export function api() {
   }).listen(55400)
 }
 
+const read = async (req) => { let t = ''; for await (const c of req) t += c; return t }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
 /** Imita a WalletWallet: mismas direcciones, clave y respuestas que su documentación. */
 export const passes = new Map()
@@ -58,7 +59,7 @@ export function web(dir, vars = {}) {
   return http.createServer(async (req, res) => {
     if (/^\/(api|cliente)\//.test(req.url)) {
       let assets = false
-      const r = await worker.fetch(new Request(WEB + req.url, { method: req.method, headers: { ...(req.headers.authorization && { authorization: req.headers.authorization }) } }),
+      const r = await worker.fetch(new Request(WEB + req.url, { method: req.method, headers: { ...(req.headers.authorization && { authorization: req.headers.authorization }) }, ...(req.method === 'POST' && { body: await read(req) }) }),
         { ...env, ASSETS: { fetch: () => { assets = true; return new Response() } } })
       if (!assets) return res.writeHead(r.status, Object.fromEntries(r.headers)).end(await r.text())
     }

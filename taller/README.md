@@ -15,6 +15,10 @@ No comparte nada con Brío, la otra aplicación de este repositorio.
 Retirar el acceso a alguien: `update public.admins set active = false where name = 'Nombre';`
 Borrar un cliente con todo su historial: `delete from public.customers where code = 'ABCD2345';`
 
+## Altas
+
+El cliente escanea el «QR para el mostrador» (panel → Inicio), escribe si quiere su nombre y matrícula y guarda la tarjeta. También se pueden crear desde el panel. Límites: 6 altas por minuto desde una conexión y 40 por hora en total.
+
 ## Wallet (opcional)
 
 El enlace de cada cliente (`/cliente/CODIGO`) lleva directo a «Añadir a Wallet» en iPhone y Android. Usa [WalletWallet](https://www.walletwallet.dev), que firma las tarjetas sin cuenta de Apple. Plan gratuito: 1.000 operaciones al mes entre tarjetas nuevas y cambios.

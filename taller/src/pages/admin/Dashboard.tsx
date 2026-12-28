@@ -41,11 +41,11 @@ export default function Dashboard() {
             {data.recent.length ? <ul className="rows">{data.recent.map((a) => <ActivityRow key={a.id} a={a} />)}</ul>
               : <p className="muted">Los sellos y canjes aparecerán aquí.</p>}
           </section>
-          <button className="btn" onClick={() => setQr(true)}><Icon name="qr" />QR del taller</button>
+          <button className="btn" onClick={() => setQr(true)}><Icon name="qr" />QR para el mostrador</button>
         </>
       )}
-      {qr && <QrSheet title="QR del taller" url={`${PUBLIC_URL}/`} caption="Consulta tu tarjeta de cambios de aceite"
-        hint="Escanéalo con la cámara del móvil." onClose={() => setQr(false)} />}
+      {qr && <QrSheet title="QR para el mostrador" url={`${PUBLIC_URL}/`} caption="Tu cuarto cambio de aceite es gratis"
+        hint="Escanéalo con la cámara y guarda tu tarjeta en el móvil." onClose={() => setQr(false)} />}
     </>
   )
 }

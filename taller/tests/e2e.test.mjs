@@ -180,6 +180,28 @@ test('sin cámara se puede escribir el código', async () => {
   await page.getByRole('heading', { name: 'Sin Matrícula' }).waitFor()
 })
 
+test('alta desde el QR del mostrador', async () => {
+  const page = await (await (await launch()).newContext(phone)).newPage()
+  await page.goto(WEB)
+  await shot(page, 'alta')
+  const plate = `${String(Date.now()).slice(-4)} JTB`
+  await page.getByLabel(/Nombre/).fill('Raúl')
+  await page.getByLabel(/Matrícula/).fill(plate)
+  await page.getByRole('button', { name: 'Añadir mi tarjeta al Wallet' }).click()
+  await page.waitForURL('**/cliente/*')
+  await page.getByText('Te faltan 3 cambios para conseguir el gratis.').waitFor()
+  await page.goto(WEB)
+  await page.getByRole('link', { name: 'Ver mi tarjeta' }).waitFor()
+  const other = await (await (await launch()).newContext(phone)).newPage()
+  await other.goto(WEB)
+  await other.getByLabel(/Matrícula/).fill(plate)
+  await other.getByRole('button', { name: 'Añadir mi tarjeta al Wallet' }).click()
+  await other.getByText(/Esa matrícula ya tiene tarjeta/).waitFor()
+  await other.getByLabel(/Matrícula/).fill('')
+  await other.getByRole('button', { name: 'Añadir mi tarjeta al Wallet' }).click()
+  await other.waitForURL('**/cliente/*')
+})
+
 test('QR ajeno, cuenta sin permiso y tarjeta inexistente', async () => {
   const ctx = await (await launch(await camera('https://example.com/menu'))).newContext({ ...phone, permissions: ['camera'] })
   const page = await ctx.newPage()

@@ -64,3 +64,40 @@ test('sin clave del Wallet todo sigue funcionando con la tarjeta web', async () 
   const code = await create()
   assert.deepEqual(await (await sync(code, token, 'http://localhost:55412')).json(), { wallet: 'off' })
 })
+
+const join = (body, site = SITE) => fetch(`${site}/api/alta`, { method: 'POST', body: JSON.stringify(body) })
+
+test('el cliente se da de alta solo, con o sin datos, y sale con Wallet', async () => {
+  const operation = uuid()
+  const both = await Promise.all([1, 2].map(async () => (await join({ operation })).json()))
+  const code = both.find((b) => b.code).code
+  assert.equal((await (await join({ operation })).json()).code, code, 'repetir no crea otra')
+  const serial = await serialOf(code)
+  assert.ok(passes.get(serial))
+  assert.deepEqual(passes.get(serial).body.headerFields, [])
+  assert.equal((await open(`/cliente/${code}`)).status, 302)
+  const row = ok(await ana.from('customer_overview').select('*').eq('code', code).single())
+  assert.deepEqual([row.name, row.plate, row.stamps], [`Cliente ${code.slice(0, 4)}`, null, 0])
+  await stamp(code, 1, 0)
+  assert.equal((await sync(code)).status, 200)
+  assert.equal(passes.get(serial).body.secondaryFields[0].value, 'Te faltan 2 cambios para el gratis')
+
+  const plate = `J${Date.now() % 1e8}`
+  assert.equal((await join({ name: 'Lucía', plate, operation: uuid() })).status, 200)
+  const again = await join({ name: 'Otra', plate, operation: uuid() })
+  assert.equal(again.status, 400)
+  assert.match((await again.json()).error, /customers_plate_key/)
+  assert.equal((await join({ operation: 'no-es-uuid' })).status, 400)
+})
+
+test('el alta no permite tocar tarjetas ajenas', async () => {
+  const anon = createClient(API, ANON, { auth: { persistSession: false } })
+  const operation = uuid()
+  const code = ok(await ana.rpc('create_customer', { p_name: 'Del taller', p_plate: '', p_operation: operation }))
+  await anon.rpc('claim_wallet', { p_operation: operation, p_serial: 'intruso-0001' })
+  assert.equal(await serialOf(code), null)
+  await sync(code)
+  const mine = uuid()
+  await anon.rpc('join_program', { p_name: '', p_plate: '', p_operation: mine })
+  assert.ok((await anon.rpc('claim_wallet', { p_operation: mine, p_serial: await serialOf(code) })).error, 'no se puede apuntar al Wallet de otro')
+})
