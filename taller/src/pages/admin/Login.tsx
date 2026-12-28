@@ -5,11 +5,11 @@ import { supabase, WORKSHOP } from '../../lib/api'
 import { useTitle } from '../../lib/util'
 
 export default function Login() {
-  useTitle(`Iniciar sesión. ${WORKSHOP}`)
+  useTitle(`Conectare. ${WORKSHOP}`)
   const navigate = useNavigate()
   const state = useLocation().state as { from?: string; denied?: boolean } | null
   const target = state?.from ?? '/admin/dashboard'
-  const [error, setError] = useState(state?.denied ? 'Esta cuenta no tiene acceso al panel del taller.' : '')
+  const [error, setError] = useState(state?.denied ? 'Acest cont nu are acces la panoul service-ului.' : '')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -27,25 +27,25 @@ export default function Login() {
     if (!err) return navigate(target, { replace: true })
     setBusy(false)
     setError(
-      err.code === 'invalid_credentials' ? 'El correo o la contraseña no son correctos.'
-        : err.status === 429 ? 'Demasiados intentos. Espera unos minutos.'
-          : err.code === 'email_not_confirmed' ? 'El correo de esta cuenta está sin confirmar en Supabase.'
-            : 'No se ha podido iniciar sesión. Comprueba la conexión.')
+      err.code === 'invalid_credentials' ? 'E-mailul sau parola nu sunt corecte.'
+        : err.status === 429 ? 'Prea multe încercări. Așteaptă câteva minute.'
+          : err.code === 'email_not_confirmed' ? 'E-mailul acestui cont nu este confirmat în Supabase.'
+            : 'Conectarea nu a reușit. Verifică conexiunea.')
   }
 
   return (
     <main className="narrow home">
       <p className="wordmark"><Link to="/">{WORKSHOP}</Link></p>
       <form className="home-main login" onSubmit={submit}>
-        <h1>Panel del taller</h1>
-        <div className="field"><label htmlFor="email">Correo</label>
+        <h1>Panoul service-ului</h1>
+        <div className="field"><label htmlFor="email">E-mail</label>
           <input id="email" name="email" type="email" autoComplete="username" required /></div>
-        <div className="field"><label htmlFor="password">Contraseña</label>
+        <div className="field"><label htmlFor="password">Parolă</label>
           <input id="password" name="password" type="password" autoComplete="current-password" required /></div>
         <p className="error" role="alert">{error}</p>
-        <button className="btn btn-primary btn-big" disabled={busy}>{busy ? 'Entrando…' : 'Iniciar sesión'}</button>
+        <button className="btn btn-primary btn-big" disabled={busy}>{busy ? 'Se conectează…' : 'Conectare'}</button>
       </form>
-      <footer><Link to="/"><Icon name="back" size={16} /> Volver a la tarjeta</Link></footer>
+      <footer><Link to="/"><Icon name="back" size={16} /> Înapoi la card</Link></footer>
     </main>
   )
 }

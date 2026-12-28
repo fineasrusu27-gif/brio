@@ -14,18 +14,18 @@ export function parseCode(raw: string): string | null {
 }
 export const showCode = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`
 
-/** Matrícula española actual: 1234 ABC. Cualquier otra se muestra tal cual. */
-export const showPlate = (p: string) => p.replace(/^(\d{4})([A-Z]{3})$/, '$1 $2')
+/** Matrícula rumana (B 123 ABC, CJ 12 ABC) o española (1234 ABC). Cualquier otra se muestra tal cual. */
+export const showPlate = (p: string) => p.replace(/^([A-Z]{1,2})(\d{2,3})([A-Z]{3})$/, '$1 $2 $3').replace(/^(\d{4})([A-Z]{3})$/, '$1 $2')
 
-const dateFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
-const shortFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
-const logFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
-const timeFmt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' })
+const dateFmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' })
+const shortFmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short' })
+const logFmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })
+const timeFmt = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' })
 export const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString()
 export const showDate = (iso: string) => dateFmt.format(new Date(iso))
 export const showTime = (iso: string) => timeFmt.format(new Date(iso))
 export const showLog = (iso: string) => `${logFmt.format(new Date(iso))}, ${showTime(iso)}`
-export const showWhen = (iso: string) => (isToday(iso) ? `Hoy, ${showTime(iso)}` : shortFmt.format(new Date(iso)))
+export const showWhen = (iso: string) => (isToday(iso) ? `Azi, ${showTime(iso)}` : shortFmt.format(new Date(iso)))
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 

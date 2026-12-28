@@ -1,21 +1,21 @@
 import { WORKSHOP } from '../lib/api'
 import { PAID, plural, showPlate } from '../lib/util'
 
-const LABELS = ['Cambio de aceite', 'Cambio de aceite', 'Cambio de aceite', 'Cambio de aceite gratis']
+const LABELS = ['Schimb de ulei', 'Schimb de ulei', 'Schimb de ulei', 'Schimb de ulei gratuit']
 
 export function LoyaltyCard({ name, plate, stamps }: { name: string; plate: string | null; stamps: number }) {
   const full = stamps >= PAID
   const left = PAID - stamps
   return (
-    <section className={full ? 'card card-full' : 'card'} aria-label="Tarjeta de fidelización">
+    <section className={full ? 'card card-full' : 'card'} aria-label="Card de fidelitate">
       <div className="card-top">
         <span className="card-shop">{WORKSHOP}</span>
         <span className="card-who">{name}{plate && <> · {showPlate(plate)}</>}</span>
       </div>
       <p className="card-status">
         {full
-          ? '¡ENHORABUENA! TU PRÓXIMO CAMBIO DE ACEITE ES GRATIS.'
-          : <>{left === 1 ? 'Te falta' : 'Te faltan'} {plural(left, 'cambio', 'cambios')} para conseguir el gratis.</>}
+          ? 'FELICITĂRI! URMĂTORUL TĂU SCHIMB DE ULEI ESTE GRATUIT.'
+          : <>Mai ai {plural(left, 'schimb', 'schimburi')} până la cel gratuit.</>}
       </p>
       <ol className="slots">
         {LABELS.map((label, i) => {
@@ -24,12 +24,10 @@ export function LoyaltyCard({ name, plate, stamps }: { name: string; plate: stri
           return (
             <li key={i} className={`slot${done ? ' slot-done' : ''}${free ? ' slot-free' : ''}`}>
               <span className="slot-mark" aria-hidden="true">
-                {done || (free && full)
-                  ? <svg viewBox="0 0 20 20"><path d="M10 3.500c2.900 3.500 4.900 5.900 4.900 8.500a4.900 4.900 0 0 1-9.800 0c0-2.600 2-5 4.900-8.500Z" fill="currentColor" /></svg>
-                  : i + 1}
+                {i + 1}
               </span>
               <span className="slot-label">{label}</span>
-              <span className="sr">{done ? 'Completado' : free && full ? 'Disponible' : 'Pendiente'}</span>
+              <span className="sr">{done ? 'Finalizat' : free && full ? 'Disponibil' : 'În așteptare'}</span>
             </li>
           )
         })}

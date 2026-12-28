@@ -17,7 +17,7 @@ Borrar un cliente con todo su historial: `delete from public.customers where cod
 
 ## Altas
 
-El cliente escanea el «QR para el mostrador» (panel → Inicio), escribe si quiere su nombre y matrícula y guarda la tarjeta. También se pueden crear desde el panel. Límites: 6 altas por minuto desde una conexión y 40 por hora en total.
+El cliente escanea el QR para clientes nuevos (panel → Acasă), escribe su nombre y, si quiere, la matrícula, y guarda la tarjeta. También se pueden crear desde el panel. Límites: 6 altas por minuto desde una conexión y 40 por hora en total.
 
 ## Wallet (opcional)
 

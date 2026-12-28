@@ -37,23 +37,23 @@ export function QrSheet({ title, url, caption, hint, onClose }: Props) {
     }
     try {
       await navigator.clipboard.writeText(url)
-      toast('Enlace copiado.')
+      toast('Link copiat.')
     } catch {
-      toast('No se ha podido copiar. El enlace está escrito debajo del QR.', true)
+      toast('Linkul nu a putut fi copiat. Îl găsești scris sub codul QR.', true)
     }
   }
   return (
     <>
       <Sheet title={title} onClose={onClose}>
         <div className="qr-block">
-          <Qr value={url} label={`Código QR: ${title}`} />
+          <Qr value={url} label={`Cod QR: ${title}`} />
           <p className="qr-caption">{caption}</p>
           <p className="muted small">{hint}</p>
           <p className="qr-url">{url}</p>
         </div>
         <div className="actions">
-          <button className="btn" onClick={() => window.print()}>Imprimir</button>
-          <button className="btn btn-primary" onClick={share}>Compartir</button>
+          <button className="btn" onClick={() => window.print()}>Tipărește</button>
+          <button className="btn btn-primary" onClick={share}>Distribuie</button>
         </div>
       </Sheet>
       {createPortal(

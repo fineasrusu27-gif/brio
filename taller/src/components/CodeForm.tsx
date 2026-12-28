@@ -11,14 +11,14 @@ export function CodeForm({ button, onCode }: { button: string; onCode: (code: st
     e.preventDefault()
     if (busy) return
     const code = parseCode(value)
-    if (!code) return setError('El código tiene 8 letras y números, por ejemplo ABCD-2345.')
+    if (!code) return setError('Codul are 8 litere și cifre, de exemplu ABCD-2345.')
     setBusy(true)
     setError((await onCode(code)) || '')
     setBusy(false)
   }
   return (
     <form className="code-form" onSubmit={submit} noValidate>
-      <label htmlFor={id}>Código de la tarjeta</label>
+      <label htmlFor={id}>Codul cardului</label>
       <div className="inline">
         <input id={id} className="code-input" value={value} placeholder="ABCD-2345" autoComplete="off" autoCapitalize="characters"
           spellCheck={false} aria-invalid={!!error} aria-describedby={`${id}-e`}

@@ -11,8 +11,8 @@ createRoot(document.getElementById('root')!).render(
     {configured
       ? <RouterProvider router={createBrowserRouter(routes)} />
       : <main className="narrow center">
-          <h1>Falta conectar la base de datos</h1>
-          <p className="muted">Copia .env.example como .env y rellena los datos de tu proyecto de Supabase.</p>
+          <h1>Baza de date nu este conectată</h1>
+          <p className="muted">Copiază .env.example ca .env și completează datele proiectului Supabase.</p>
         </main>}
   </StrictMode>,
 )

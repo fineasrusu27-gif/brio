@@ -13,7 +13,7 @@ export function CustomerForm({ customer, onClose, onDone }: { customer?: Custome
     const form = new FormData(e.currentTarget)
     const name = String(form.get('name')).trim()
     const plate = String(form.get('plate'))
-    if (!name) return setError('Escribe el nombre del cliente.')
+    if (!name) return setError('Scrie numele clientului.')
     setBusy(true)
     setError('')
     try {
@@ -27,14 +27,14 @@ export function CustomerForm({ customer, onClose, onDone }: { customer?: Custome
     }
   }
   return (
-    <Sheet title={customer ? 'Editar cliente' : 'Nuevo cliente'} onClose={onClose} busy={busy}>
+    <Sheet title={customer ? 'Editează clientul' : 'Client nou'} onClose={onClose} busy={busy}>
       <form onSubmit={submit} noValidate>
-        <div className="field"><label htmlFor="c-name">Nombre</label>
+        <div className="field"><label htmlFor="c-name">Nume</label>
           <input id="c-name" name="name" defaultValue={customer?.name} autoComplete="off" maxLength={80} autoFocus /></div>
-        <div className="field"><label htmlFor="c-plate">Matrícula <span className="muted">(opcional)</span></label>
+        <div className="field"><label htmlFor="c-plate">Număr de înmatriculare <span className="muted">(opțional)</span></label>
           <input id="c-plate" name="plate" defaultValue={customer?.plate ?? ''} autoComplete="off" autoCapitalize="characters" maxLength={16} /></div>
         <p className="error" role="alert">{error}</p>
-        <button className="btn btn-primary btn-big" disabled={busy}>{busy ? 'Guardando…' : customer ? 'Guardar cambios' : 'Crear tarjeta'}</button>
+        <button className="btn btn-primary btn-big" disabled={busy}>{busy ? 'Se salvează…' : customer ? 'Salvează modificările' : 'Creează cardul'}</button>
       </form>
     </Sheet>
   )

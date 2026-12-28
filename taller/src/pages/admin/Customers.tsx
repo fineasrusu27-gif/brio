@@ -9,7 +9,7 @@ import { useLoad, useTitle } from '../../lib/util'
 const PAGE = 50
 
 export default function Customers() {
-  useTitle(`Clientes. ${WORKSHOP}`)
+  useTitle(`Clienți. ${WORKSHOP}`)
   const navigate = useNavigate()
   const toast = useToast()
   const [params, setParams] = useSearchParams()
@@ -39,17 +39,17 @@ export default function Customers() {
   return (
     <>
       <div className="section-head">
-        <h1>Clientes</h1>
-        <button className="btn" onClick={() => setAdding(true)}><Icon name="plus" />Nuevo cliente</button>
+        <h1>Clienți</h1>
+        <button className="btn" onClick={() => setAdding(true)}><Icon name="plus" />Client nou</button>
       </div>
-      <input type="search" className="search" aria-label="Buscar por nombre o matrícula" placeholder="Buscar por nombre o matrícula"
+      <input type="search" className="search" aria-label="Caută după nume sau număr" placeholder="Caută după nume sau număr"
         value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" />
       {!data ? (error ? <LoadError message={error} retry={reload} /> : <Loading />)
         : rows.length ? <ul className="rows">{rows.map((c) => <CustomerRow key={c.id} c={c} />)}</ul>
-          : <p className="muted">{query ? `Ningún cliente coincide con «${query}».` : 'Todavía no hay clientes. Crea la primera tarjeta con «Nuevo cliente».'}</p>}
-      {canLoad && <button className="btn" onClick={loadMore}>Ver más</button>}
+          : <p className="muted">{query ? `Niciun client nu corespunde căutării „${query}”.` : 'Nu există încă niciun client. Creează primul card cu „Client nou”.'}</p>}
+      {canLoad && <button className="btn" onClick={loadMore}>Vezi mai multe</button>}
       {adding && <CustomerForm onClose={() => setAdding(false)} onDone={(code) => {
-        toast('Tarjeta creada.')
+        toast('Card creat.')
         navigate(`/admin/clientes/${code}`, { state: { qr: true } })
       }} />}
     </>

@@ -17,7 +17,7 @@ const REFRESH_MS = 5000
 export default function ClientCard() {
   const code = parseCode(useParams().id ?? '')
   const { data: card, error, reload } = useLoad(async () => (code ? getCard(code) : null), code ?? '')
-  useTitle(`Mi tarjeta. ${WORKSHOP}`)
+  useTitle(`Cardul meu. ${WORKSHOP}`)
 
   // La tarjeta se actualiza sola mientras está en pantalla
   useEffect(() => {
@@ -37,28 +37,28 @@ export default function ClientCard() {
   if (card === null) {
     return (
       <main className="narrow center">
-        <h1>No encontramos esta tarjeta</h1>
-        <p className="muted">Revisa el enlace o pide en el taller que te enseñen tu QR.</p>
-        <Link className="btn" to="/">Introducir el código</Link>
+        <h1>Nu găsim acest card</h1>
+        <p className="muted">Verifică linkul sau cere la service codul tău QR.</p>
+        <Link className="btn" to="/">Introdu codul</Link>
       </main>
     )
   }
   return (
     <main className="narrow client">
-      <h1 className="sr">Tarjeta de {card.name}</h1>
+      <h1 className="sr">Cardul clientului {card.name}</h1>
       <LoyaltyCard name={card.name} plate={card.plate} stamps={card.stamps} />
       {error && <p className="error" role="alert">{error}</p>}
       <section className="client-qr">
-        <Qr value={cardUrl(card.code)} label="Tu código QR personal" />
-        <p>{card.stamps >= PAID ? 'Enseña este código para canjear tu cambio gratis.' : 'Enseña este código en el taller para recibir tu sello.'}</p>
+        <Qr value={cardUrl(card.code)} label="Codul tău QR personal" />
+        <p>{card.stamps >= PAID ? 'Arată acest cod pentru a folosi schimbul gratuit.' : 'Arată acest cod la service ca să primești ștampila.'}</p>
         <p className="code">{showCode(card.code)}</p>
       </section>
       <section>
-        <h2>Historial</h2>
+        <h2>Istoric</h2>
         {card.history.length === 0
-          ? <p className="muted">Aquí verás cada cambio de aceite que hagas.</p>
+          ? <p className="muted">Aici vei vedea fiecare schimb de ulei.</p>
           : <ul className="rows">{card.history.map((h, i) => (
-              <li key={i}><span>{h.kind === 'stamp' ? 'Cambio de aceite' : 'Cambio de aceite gratis'}</span><time dateTime={h.at}>{showDate(h.at)}</time></li>
+              <li key={i}><span>{h.kind === 'stamp' ? 'Schimb de ulei' : 'Schimb de ulei gratuit'}</span><time dateTime={h.at}>{showDate(h.at)}</time></li>
             ))}</ul>}
       </section>
     </main>

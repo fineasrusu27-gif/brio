@@ -21,13 +21,13 @@ export function Icon({ name, size = 20 }: { name: keyof typeof PATHS; size?: num
 
 export const Plate = ({ children }: { children: string }) => <span className="plate">{children}</span>
 
-export const Loading = () => <p className="loading" role="status">Cargando…</p>
+export const Loading = () => <p className="loading" role="status">Se încarcă…</p>
 
 export function LoadError({ message, retry }: { message: string; retry: () => void }) {
   return (
     <div className="empty" role="alert">
       <p>{message}</p>
-      <button className="btn" onClick={retry}>Reintentar</button>
+      <button className="btn" onClick={retry}>Încearcă din nou</button>
     </div>
   )
 }
@@ -48,7 +48,7 @@ export function Sheet({ title, onClose, busy = false, children }: { title: strin
       <div className="sheet-body">
         <header>
           <h2 id={id}>{title}</h2>
-          <button className="icon-btn" aria-label="Cerrar" onClick={onClose} disabled={busy}><Icon name="close" /></button>
+          <button className="icon-btn" aria-label="Închide" onClick={onClose} disabled={busy}><Icon name="close" /></button>
         </header>
         {children}
       </div>

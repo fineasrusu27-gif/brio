@@ -19,7 +19,7 @@ begin
   end if;
   v_code := private.new_code();
   insert into public.customers (code, name, plate, operation_id)
-  values (v_code, coalesce(nullif(v_name, ''), 'Cliente ' || left(v_code, 4)), private.clean_plate(p_plate), p_operation);
+  values (v_code, coalesce(nullif(v_name, ''), 'Client ' || left(v_code, 4)), private.clean_plate(p_plate), p_operation);
   return v_code;
 end $$;
 

@@ -6,7 +6,7 @@ import { getCustomer, WORKSHOP } from '../../lib/api'
 import { parseCode, useTitle } from '../../lib/util'
 
 export default function Scan() {
-  useTitle(`Escanear. ${WORKSHOP}`)
+  useTitle(`Scanează. ${WORKSHOP}`)
   const navigate = useNavigate()
   const video = useRef<HTMLVideoElement>(null)
   const [camera, setCamera] = useState<'starting' | 'on' | 'off'>('starting')
@@ -15,7 +15,7 @@ export default function Scan() {
 
   async function open(code: string): Promise<string | void> {
     try {
-      if (!(await getCustomer(code))) return 'No hay ningún cliente con ese código.'
+      if (!(await getCustomer(code))) return 'Nu există niciun client cu acest cod.'
       navigate(`/admin/clientes/${code}`, { replace: true })
     } catch (e) { return (e as Error).message }
   }
@@ -31,7 +31,7 @@ export default function Scan() {
       if (!live || busy || (text === last.text && Date.now() - last.at < 3000)) return
       busy = true
       const code = parseCode(text)
-      const problem = code ? await openRef.current(code) : 'Este QR no es de una tarjeta del taller.'
+      const problem = code ? await openRef.current(code) : 'Acest cod QR nu aparține unui card al service-ului.'
       if (problem) {
         last = { text, at: Date.now() }
         if (live) setMessage(problem)
@@ -45,23 +45,23 @@ export default function Scan() {
         const denied = await navigator.permissions?.query({ name: 'camera' as PermissionName }).then((p) => p.state === 'denied', () => false)
         if (!live) return
         setCamera('off')
-        setReason(!window.isSecureContext ? 'La cámara solo funciona si la web se abre con https.'
-          : denied ? 'La cámara está bloqueada. Permítela en los ajustes del navegador o escribe el código.'
-            : 'No se ha podido abrir la cámara. Escribe el código de la tarjeta.')
+        setReason(!window.isSecureContext ? 'Camera funcționează doar dacă site-ul este deschis cu https.'
+          : denied ? 'Camera este blocată. Permite accesul din setările browserului sau scrie codul.'
+            : 'Camera nu a putut fi deschisă. Scrie codul cardului.')
       })
     return () => { live = false; scanner.destroy() }
   }, [])
 
   return (
     <div className="scan">
-      <h1>Escanear cliente</h1>
+      <h1>Scanează clientul</h1>
       <div className={`viewfinder viewfinder-${camera}`}>
-        <video ref={video} muted playsInline aria-label="Imagen de la cámara" />
+        <video ref={video} muted playsInline aria-label="Imaginea camerei" />
         {camera === 'on' && <span className="frame" aria-hidden="true" />}
-        {camera !== 'on' && <p role="status">{camera === 'starting' ? 'Abriendo la cámara…' : reason}</p>}
+        {camera !== 'on' && <p role="status">{camera === 'starting' ? 'Se deschide camera…' : reason}</p>}
       </div>
-      <p className="scan-hint" role="status">{message || (camera === 'on' ? 'Apunta al QR de la tarjeta del cliente.' : '')}</p>
-      <CodeForm button="Abrir ficha" onCode={open} />
+      <p className="scan-hint" role="status">{message || (camera === 'on' ? 'Îndreaptă camera spre codul QR al clientului.' : '')}</p>
+      <CodeForm button="Deschide fișa" onCode={open} />
     </div>
   )
 }

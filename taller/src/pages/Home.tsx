@@ -1,8 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { CodeForm } from '../components/CodeForm'
 import { Icon } from '../components/ui'
-import { getCard, joinProgram, WORKSHOP } from '../lib/api'
+import { joinProgram, WORKSHOP } from '../lib/api'
 import { useTitle } from '../lib/util'
 import { savedCard } from './ClientCard'
 
@@ -10,27 +9,18 @@ import { savedCard } from './ClientCard'
 const openCard = (code: string) => location.assign(`/cliente/${code}`)
 
 export default function Home() {
-  useTitle(`${WORKSHOP}. Tarjeta de cambios de aceite`)
+  useTitle(`${WORKSHOP}. Card pentru schimburi de ulei`)
   const saved = savedCard.get()
   return (
     <main className="narrow home">
       <p className="wordmark">{WORKSHOP}</p>
       <div className="home-main">
-        <h1>Tres cambios de aceite y el cuarto es gratis.</h1>
+        <h1>Trei schimburi de ulei, iar al patrulea este gratuit.</h1>
         {saved
-          ? <a className="btn btn-primary btn-big" href={`/cliente/${saved}`}>Ver mi tarjeta</a>
+          ? <a className="btn btn-primary btn-big" href={`/cliente/${saved}`}>Vezi cardul meu</a>
           : <Join />}
-        <details className="have">
-          <summary>{saved ? 'Abrir otra tarjeta' : 'Ya tengo tarjeta'}</summary>
-          <CodeForm button="Abrir" onCode={async (code) => {
-            try {
-              if (!(await getCard(code))) return 'No hay ninguna tarjeta con ese código.'
-              openCard(code)
-            } catch (e) { return (e as Error).message }
-          }} />
-        </details>
       </div>
-      <footer><Link to="/admin">Acceso del taller <Icon name="right" size={16} /></Link></footer>
+      <footer><Link to="/admin">Acces service <Icon name="right" size={16} /></Link></footer>
     </main>
   )
 }
@@ -43,6 +33,7 @@ function Join() {
     e.preventDefault()
     if (busy) return
     const form = new FormData(e.currentTarget)
+    if (!String(form.get('name')).trim()) return setError('Scrie numele tău.')
     setBusy(true)
     setError('')
     try {
@@ -56,13 +47,13 @@ function Join() {
   }
   return (
     <form className="join" onSubmit={submit} noValidate>
-      <div className="field"><label htmlFor="j-name">Nombre <span className="muted">(opcional)</span></label>
+      <div className="field"><label htmlFor="j-name">Nume</label>
         <input id="j-name" name="name" autoComplete="given-name" maxLength={80} /></div>
-      <div className="field"><label htmlFor="j-plate">Matrícula <span className="muted">(opcional)</span></label>
+      <div className="field"><label htmlFor="j-plate">Număr de înmatriculare <span className="muted">(opțional)</span></label>
         <input id="j-plate" name="plate" autoComplete="off" autoCapitalize="characters" maxLength={16} /></div>
       <p className="error" role="alert">{error}</p>
-      <button className="btn btn-primary btn-big" disabled={busy}>{busy ? 'Creando tu tarjeta…' : 'Añadir mi tarjeta al Wallet'}</button>
-      <p className="muted small">El taller solo usa estos datos para reconocer tu tarjeta.</p>
+      <button className="btn btn-primary btn-big" disabled={busy}>{busy ? 'Se creează cardul…' : 'Adaugă cardul în Wallet'}</button>
+      <p className="muted small">Service-ul folosește aceste date doar pentru a-ți recunoaște cardul.</p>
     </form>
   )
 }

@@ -4,9 +4,9 @@ import { Icon, LoadError, Loading } from '../../components/ui'
 import { supabase, WORKSHOP } from '../../lib/api'
 
 const LINKS = [
-  { to: '/admin/dashboard', icon: 'home', label: 'Inicio' },
-  { to: '/admin/escanear', icon: 'scan', label: 'Escanear' },
-  { to: '/admin/clientes', icon: 'people', label: 'Clientes' },
+  { to: '/admin/dashboard', icon: 'home', label: 'Acasă' },
+  { to: '/admin/escanear', icon: 'scan', label: 'Scanează' },
+  { to: '/admin/clientes', icon: 'people', label: 'Clienți' },
 ] as const
 
 /** Comprueba la cuenta para decidir qué se enseña. La protección real está en la base de datos. */
@@ -43,15 +43,15 @@ export default function AdminLayout() {
   }, [attempt])
 
   if (state === 'checking') return <Loading />
-  if (state === 'error') return <main className="narrow"><LoadError message="No se ha podido comprobar la cuenta. Revisa la conexión." retry={() => setAttempt((n) => n + 1)} /></main>
+  if (state === 'error') return <main className="narrow"><LoadError message="Contul nu a putut fi verificat. Verifică conexiunea." retry={() => setAttempt((n) => n + 1)} /></main>
   return (
     <div className="admin">
       <header className="topbar">
         <NavLink to="/admin/dashboard" className="wordmark">{WORKSHOP}</NavLink>
-        <nav aria-label="Panel">
+        <nav aria-label="Panou">
           {LINKS.map((l) => <NavLink key={l.to} to={l.to}><Icon name={l.icon} /><span>{l.label}</span></NavLink>)}
         </nav>
-        <button className="link" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Salir</button>
+        <button className="link" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Ieșire</button>
       </header>
       <main className="page"><Outlet /></main>
     </div>

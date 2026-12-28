@@ -20,7 +20,7 @@ export default function CustomerPage() {
     const [customer, history] = await Promise.all([getCustomer(code), getHistory(code)])
     return customer && { customer, history: history ?? [] }
   }, code ?? '')
-  useTitle(`${data?.customer.name ?? 'Cliente'}. ${WORKSHOP}`)
+  useTitle(`${data?.customer.name ?? 'Client'}. ${WORKSHOP}`)
 
   // Cada cambio de la tarjeta (y cada vez que se abre la ficha) se lleva al Wallet
   const loaded = data?.customer
@@ -29,13 +29,13 @@ export default function CustomerPage() {
     if (!version) return
     let live = true
     void syncWallet(version.split('|')[0]).then((ok) => {
-      if (!ok && live) toast('Guardado, pero la tarjeta del Wallet no se ha actualizado. Vuelve a abrir esta ficha para reintentarlo.', true)
+      if (!ok && live) toast('Salvat, dar cardul din Wallet nu s-a actualizat. Redeschide fișa pentru a încerca din nou.', true)
     })
     return () => { live = false }
   }, [version, toast])
 
   if (data === undefined) return error ? <LoadError message={error} retry={reload} /> : <Loading />
-  if (data === null) return <div className="empty"><h1>No hay ningún cliente con ese código</h1><Link className="btn" to="/admin/clientes">Ver clientes</Link></div>
+  if (data === null) return <div className="empty"><h1>Nu există niciun client cu acest cod</h1><Link className="btn" to="/admin/clientes">Vezi clienții</Link></div>
 
   const { customer: c, history } = data
   const used = history.filter((h) => h.kind === 'redeem').length
@@ -43,30 +43,30 @@ export default function CustomerPage() {
     <>
       <div className="section-head person">
         <div><h1>{c.name}</h1>{c.plate && <Plate>{showPlate(c.plate)}</Plate>}</div>
-        <button className="link" onClick={() => setOpen('edit')}>Editar</button>
+        <button className="link" onClick={() => setOpen('edit')}>Editează</button>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <LoyaltyCard name={c.name} plate={c.plate} stamps={c.stamps} />
       <button className="btn btn-primary btn-big" onClick={() => setOpen(c.reward_pending ? 'redeem' : 'stamp')}>
-        {c.reward_pending ? 'CANJEAR CAMBIO GRATIS' : 'AÑADIR SELLO'}
+        {c.reward_pending ? 'FOLOSEȘTE SCHIMBUL GRATUIT' : 'ADAUGĂ ȘTAMPILĂ'}
       </button>
-      <button className="btn btn-big" onClick={() => setOpen('qr')}><Icon name="qr" />Ver código QR</button>
+      <button className="btn btn-big" onClick={() => setOpen('qr')}><Icon name="qr" />Arată codul QR</button>
 
       <dl className="facts">
-        <div><dt>Cambios de aceite realizados</dt><dd>{c.total_changes}</dd></div>
-        <div><dt>Sellos acumulados</dt><dd>{c.stamps} de {PAID}</dd></div>
-        <div><dt>Recompensa</dt><dd>{c.reward_pending ? 'Pendiente de canjear' : `${c.stamps === PAID - 1 ? 'Falta' : 'Faltan'} ${plural(PAID - c.stamps, 'sello', 'sellos')}`}</dd></div>
-        <div><dt>Cambios gratis utilizados</dt><dd>{used}</dd></div>
+        <div><dt>Schimburi de ulei efectuate</dt><dd>{c.total_changes}</dd></div>
+        <div><dt>Ștampile adunate</dt><dd>{c.stamps} din {PAID}</dd></div>
+        <div><dt>Recompensă</dt><dd>{c.reward_pending ? 'Schimb gratuit disponibil' : `${c.stamps === PAID - 1 ? 'Mai lipsește' : 'Mai lipsesc'} ${plural(PAID - c.stamps, 'ștampilă', 'ștampile')}`}</dd></div>
+        <div><dt>Schimburi gratuite folosite</dt><dd>{used}</dd></div>
       </dl>
 
       <section>
-        <h2>Historial de visitas</h2>
+        <h2>Istoricul vizitelor</h2>
         {history.length ? <ul className="rows">{history.map((h) => (
           <li key={h.id}>
-            <span className="row-main"><span>{h.kind === 'stamp' ? 'Cambio de aceite' : 'Cambio de aceite gratis'}</span><span className="muted small">{h.admin}</span></span>
+            <span className="row-main"><span>{h.kind === 'stamp' ? 'Schimb de ulei' : 'Schimb de ulei gratuit'}</span><span className="muted small">{h.admin}</span></span>
             <time className="muted small" dateTime={h.at}>{showLog(h.at)}</time>
           </li>))}</ul>
-          : <p className="muted">Sin visitas todavía.</p>}
+          : <p className="muted">Nicio vizită deocamdată.</p>}
       </section>
 
       {(open === 'stamp' || open === 'redeem') && (
@@ -74,15 +74,15 @@ export default function CustomerPage() {
           onDone={async () => {
             await reload()
             setOpen(null)
-            toast(open === 'redeem' ? 'Cambio gratis canjeado. Empieza una tarjeta nueva.'
-              : c.stamps + 1 === PAID ? 'Tarjeta completa. Cambio gratis desbloqueado.' : `Sello añadido. Lleva ${c.stamps + 1} de ${PAID}.`)
+            toast(open === 'redeem' ? 'Schimbul gratuit a fost folosit. Începe un card nou.'
+              : c.stamps + 1 === PAID ? 'Card complet. Schimb gratuit deblocat.' : `Ștampilă adăugată. Are ${c.stamps + 1} din ${PAID}.`)
           }}
           onStale={async (message) => { await reload(); setOpen(null); toast(message, true) }} />
       )}
       {open === 'edit' && <CustomerForm customer={c} onClose={() => setOpen(null)}
-        onDone={async () => { await reload(); setOpen(null); toast('Cambios guardados.') }} />}
+        onDone={async () => { await reload(); setOpen(null); toast('Modificările au fost salvate.') }} />}
       {open === 'qr' && <QrSheet title={c.name} url={cardUrl(c.code)} caption={showCode(c.code)}
-        hint="Escanéalo con la cámara del móvil para guardar la tarjeta." onClose={() => setOpen(null)} />}
+        hint="Scanează-l cu camera telefonului pentru a salva cardul." onClose={() => setOpen(null)} />}
     </>
   )
 }
@@ -112,17 +112,17 @@ function Confirm({ kind, c, onClose, onDone, onStale }: {
     }
   }
   return (
-    <Sheet title={stamp ? '¿Añadir un sello?' : '¿Canjear el cambio gratis?'} onClose={onClose} busy={busy}>
+    <Sheet title={stamp ? 'Adaugi o ștampilă?' : 'Folosești schimbul gratuit?'} onClose={onClose} busy={busy}>
       <p>{stamp
-        ? <><strong>{c.name}</strong> pasará de {c.stamps} a {plural(c.stamps + 1, 'sello', 'sellos')}{c.stamps + 1 === PAID && ' y tendrá un cambio de aceite gratis'}.</>
-        : <>Se marcará como utilizado y la tarjeta de <strong>{c.name}</strong> volverá a cero. No se puede deshacer.</>}</p>
+        ? <><strong>{c.name}</strong> va trece de la {c.stamps} la {plural(c.stamps + 1, 'ștampilă', 'ștampile')}{c.stamps + 1 === PAID && ' și va avea un schimb de ulei gratuit'}.</>
+        : <>Va fi marcat ca folosit, iar cardul clientului <strong>{c.name}</strong> va reveni la zero. Acțiunea nu poate fi anulată.</>}</p>
       {stamp && c.last_stamp_at && isToday(c.last_stamp_at) && (
-        <p className="notice">Este cliente ya ha recibido un sello hoy a las {showTime(c.last_stamp_at)}.</p>
+        <p className="notice">Acest client a primit deja o ștampilă azi, la {showTime(c.last_stamp_at)}.</p>
       )}
       <p className="error" role="alert">{error}</p>
       <div className="actions">
-        <button className="btn" onClick={onClose} disabled={busy}>Cancelar</button>
-        <button className="btn btn-primary" onClick={confirm} disabled={busy} autoFocus>{busy ? 'Guardando…' : stamp ? 'Añadir sello' : 'Canjear'}</button>
+        <button className="btn" onClick={onClose} disabled={busy}>Anulează</button>
+        <button className="btn btn-primary" onClick={confirm} disabled={busy} autoFocus>{busy ? 'Se salvează…' : stamp ? 'Adaugă ștampila' : 'Folosește'}</button>
       </div>
     </Sheet>
   )

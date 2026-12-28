@@ -5,7 +5,7 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 export const configured = Boolean(url && key)
 export const supabase = createClient(url || 'http://localhost', key || 'sin-configurar')
 
-export const WORKSHOP = (import.meta.env.VITE_WORKSHOP_NAME as string) || 'Taller'
+export const WORKSHOP = (import.meta.env.VITE_WORKSHOP_NAME as string) || 'Service'
 export const PUBLIC_URL = ((import.meta.env.VITE_PUBLIC_URL as string) || window.location.origin).replace(/\/+$/, '')
 export const cardUrl = (code: string) => `${PUBLIC_URL}/cliente/${code}`
 
@@ -18,15 +18,15 @@ export type Customer = {
 export type Activity = HistoryEntry & { id: string; admin: string; code: string; customer: string; plate: string | null }
 
 const MESSAGES: Record<string, string> = {
-  DEMASIADAS_ALTAS: 'Se han creado muchas tarjetas seguidas. Espera un minuto y vuelve a intentarlo.',
-  NO_AUTORIZADO: 'Tu sesión no tiene permiso para hacer esto. Vuelve a iniciar sesión.',
-  CLIENTE_NO_ENCONTRADO: 'No hay ningún cliente con ese código.',
-  TARJETA_CAMBIADA: 'La tarjeta ha cambiado desde otro dispositivo. No se ha añadido nada: revísala antes de seguir.',
-  RECOMPENSA_PENDIENTE: 'La tarjeta está completa. Canjea el cambio gratis antes de añadir otro sello.',
-  RECOMPENSA_NO_DISPONIBLE: 'Esta recompensa ya se ha canjeado.',
-  customers_plate_key: 'Ya hay un cliente con esa matrícula.',
-  customers_plate_check: 'La matrícula no es válida. Usa entre 2 y 12 letras y números.',
-  customers_name_check: 'Escribe un nombre de hasta 80 caracteres.',
+  DEMASIADAS_ALTAS: 'S-au creat prea multe carduri într-un timp scurt. Așteaptă un minut și încearcă din nou.',
+  NO_AUTORIZADO: 'Contul tău nu are permisiunea necesară. Conectează-te din nou.',
+  CLIENTE_NO_ENCONTRADO: 'Nu există niciun client cu acest cod.',
+  TARJETA_CAMBIADA: 'Cardul a fost modificat de pe alt dispozitiv. Nu s-a adăugat nimic: verifică-l înainte de a continua.',
+  RECOMPENSA_PENDIENTE: 'Cardul este complet. Folosește schimbul gratuit înainte de a adăuga altă ștampilă.',
+  RECOMPENSA_NO_DISPONIBLE: 'Această recompensă a fost deja folosită.',
+  customers_plate_key: 'Există deja un client cu acest număr de înmatriculare.',
+  customers_plate_check: 'Numărul de înmatriculare nu este valid. Folosește între 2 și 12 litere și cifre.',
+  customers_name_check: 'Scrie un nume de cel mult 80 de caractere.',
 }
 
 /** `stale`: el servidor ha rechazado la operación porque lo que hay en pantalla ya no es cierto. */
@@ -38,9 +38,9 @@ function toError(e: { message: string; code?: string }): AppError {
   for (const [k, text] of Object.entries(MESSAGES)) {
     if (e.message.includes(k)) return new AppError(text, /TARJETA|RECOMPENSA/.test(k))
   }
-  if (/fetch|network|load failed/i.test(e.message)) return new AppError('Sin conexión. Comprueba la red y vuelve a intentarlo.')
-  if (/jwt/i.test(e.message)) return new AppError('La sesión ha caducado. Vuelve a iniciar sesión.')
-  return new AppError('Algo ha fallado en el servidor. Vuelve a intentarlo.')
+  if (/fetch|network|load failed/i.test(e.message)) return new AppError('Fără conexiune. Verifică rețeaua și încearcă din nou.')
+  if (/jwt/i.test(e.message)) return new AppError('Sesiunea a expirat. Conectează-te din nou.')
+  return new AppError('A apărut o eroare pe server. Încearcă din nou.')
 }
 
 async function run<T>(q: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
@@ -60,7 +60,7 @@ export async function joinProgram(name: string, plate: string, operation: string
   } catch { throw toError({ message: 'network' }) }
   const body = await res.json().catch(() => ({})) as { code?: string; error?: string }
   if (!res.ok || !body.code) {
-    if (body.error?.includes('customers_plate_key')) throw new AppError('Esa matrícula ya tiene tarjeta. Pide en el taller que te enseñen tu QR, o deja la matrícula en blanco.')
+    if (body.error?.includes('customers_plate_key')) throw new AppError('Acest număr de înmatriculare are deja un card. Cere la service codul tău QR sau lasă câmpul necompletat.')
     throw toError({ message: body.error ?? '' })
   }
   return body.code

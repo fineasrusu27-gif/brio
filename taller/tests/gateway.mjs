@@ -59,7 +59,7 @@ export function web(dir, vars = {}) {
   return http.createServer(async (req, res) => {
     if (/^\/(api|cliente)\//.test(req.url)) {
       let assets = false
-      const r = await worker.fetch(new Request(WEB + req.url, { method: req.method, headers: { ...(req.headers.authorization && { authorization: req.headers.authorization }) }, ...(req.method === 'POST' && { body: await read(req) }) }),
+      const r = await worker.fetch(new Request(WEB + req.url, { method: req.method, headers: { 'user-agent': req.headers['user-agent'] ?? '', ...(req.headers.authorization && { authorization: req.headers.authorization }) }, ...(req.method === 'POST' && { body: await read(req) }) }),
         { ...env, ASSETS: { fetch: () => { assets = true; return new Response() } } })
       if (!assets) return res.writeHead(r.status, Object.fromEntries(r.headers)).end(await r.text())
     }

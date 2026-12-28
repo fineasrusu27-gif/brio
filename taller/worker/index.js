@@ -34,7 +34,10 @@ async function openCard(request, env, code) {
       const res = await supabase(env, 'rpc/get_card', null, { p_code: code })
       const card = res.ok ? await res.json() : null
       if (card?.wallet) {
-        return new Response(null, { status: 302, headers: { location: `https://pass.walletwallet.dev/p/${card.wallet}?lang=es`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } })
+        // Android va directo a Google Wallet; el resto, a la página de WalletWallet (que no existe en rumano)
+        const to = /Android/i.test(request.headers.get('user-agent') ?? '')
+          ? `https://api.walletwallet.dev/api/passes/${card.wallet}/google` : `https://pass.walletwallet.dev/p/${card.wallet}`
+        return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } })
       }
     } catch { /* sin conexión con la base de datos: que lo explique la tarjeta web */ }
   }
@@ -103,28 +106,28 @@ async function wallet(env, method, path, body) {
 /** Depende solo de la tarjeta: con los mismos datos el cuerpo es idéntico y no gasta operaciones. */
 export function passBody(card, env, origin) {
   const left = PAID - card.stamps
-  const date = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
-  const history = card.history.slice(0, 8).map((h) => `${date.format(new Date(h.at))}: ${h.kind === 'stamp' ? 'cambio de aceite' : 'cambio gratis'}`)
+  const date = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Bucharest' })
+  const history = card.history.slice(0, 8).map((h) => `${date.format(new Date(h.at))}: ${h.kind === 'stamp' ? 'schimb de ulei' : 'schimb gratuit'}`)
   return {
     organizationName: env.WORKSHOP_NAME,
     logoText: env.WORKSHOP_NAME,
-    description: `Tarjeta de cambios de aceite de ${env.WORKSHOP_NAME}`,
+    description: `Card pentru schimburi de ulei la ${env.WORKSHOP_NAME}`,
     colorPreset: 'dark',
     barcodeFormat: 'QR',
     barcodeValue: `${origin}/cliente/${card.code}`,
     barcodeAltText: `${card.code.slice(0, 4)}-${card.code.slice(4)}`,
-    // Sin nombre la base de datos pone «Cliente XXXX»: no se repite en la tarjeta
-    headerFields: card.name === 'Cliente' ? [] : [{ label: 'Cliente', value: card.name }],
-    primaryFields: [{ label: 'Cambios de aceite', value: '● '.repeat(card.stamps) + '○ '.repeat(left) + (left ? '○ gratis' : '★ gratis') }],
+    // Sin nombre la base de datos pone «Client XXXX»: no se repite en la tarjeta
+    headerFields: card.name === 'Client' ? [] : [{ label: 'Client', value: card.name }],
+    primaryFields: [{ label: 'Schimburi de ulei', value: '● '.repeat(card.stamps) + '○ '.repeat(left) + (left ? '○ gratuit' : '★ gratuit') }],
     secondaryFields: [{
-      label: left ? 'Tu premio' : '¡Enhorabuena!',
-      value: left ? `${left === 1 ? 'Te falta 1 cambio' : `Te faltan ${left} cambios`} para el gratis` : 'Tu próximo cambio es gratis',
+      label: left ? 'Recompensa ta' : 'Felicitări!',
+      value: left ? `Mai ai ${left === 1 ? '1 schimb' : `${left} schimburi`} până la cel gratuit` : 'Următorul schimb este gratuit',
       changeMessage: '%@',
     }],
     backFields: [
-      ...(card.plate ? [{ label: 'Matrícula', value: card.plate }] : []),
-      { label: 'Historial', value: history.join('\n') || 'Aún no hay cambios de aceite.' },
-      { label: 'Cómo funciona', value: 'Tres cambios de aceite pagados y el cuarto es gratis. Enseña esta tarjeta en el taller en cada visita.' },
+      ...(card.plate ? [{ label: 'Număr de înmatriculare', value: card.plate }] : []),
+      { label: 'Istoric', value: history.join('\n') || 'Încă nu există schimburi de ulei.' },
+      { label: 'Cum funcționează', value: 'Trei schimburi de ulei plătite, iar al patrulea este gratuit. Arată acest card la service la fiecare vizită.' },
     ],
   }
 }

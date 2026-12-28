@@ -23,8 +23,8 @@ function Root() {
 function NotFound() {
   return (
     <main className="narrow center">
-      <h1>Esta página no existe</h1>
-      <Link className="btn" to="/">Ir al inicio</Link>
+      <h1>Această pagină nu există</h1>
+      <Link className="btn" to="/">Înapoi la început</Link>
     </main>
   )
 }
@@ -32,9 +32,9 @@ function NotFound() {
 function Crash() {
   return (
     <main className="narrow center">
-      <h1>No se ha podido abrir la página</h1>
-      <p className="muted">Comprueba la conexión y vuelve a cargarla.</p>
-      <button className="btn" onClick={() => location.reload()}>Volver a cargar</button>
+      <h1>Pagina nu a putut fi deschisă</h1>
+      <p className="muted">Verifică conexiunea și reîncarcă pagina.</p>
+      <button className="btn" onClick={() => location.reload()}>Reîncarcă</button>
     </main>
   )
 }
