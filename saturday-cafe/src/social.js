@@ -1,6 +1,7 @@
 // Personas, seguidores, muro, comentarios e invitaciones. Nadie aparece ante los demás hasta que elige un @usuario.
 import { OWN, golden, GIFTS, FREE, fit, gifted, made, isFrame, isCover, baseOf } from '../public/js/themes.js';
 import { weekOf } from '../public/js/reto.js';
+import { cleanGames } from '../public/js/games.js';
 export const SOCIAL_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS members (user_id TEXT PRIMARY KEY, pid TEXT UNIQUE NOT NULL, code TEXT UNIQUE NOT NULL, handle TEXT UNIQUE, name TEXT NOT NULL, bio TEXT NOT NULL DEFAULT '', owner INTEGER NOT NULL DEFAULT 0, year INTEGER NOT NULL DEFAULT 0, ai_until INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS friends (a TEXT NOT NULL, b TEXT NOT NULL, state TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (a, b)) WITHOUT ROWID`,
@@ -80,7 +81,7 @@ export async function invited(db, u, code) { // al crear la cuenta desde un enla
 }
 /* Lo que pasa contigo: me gusta, amistades aceptadas y quien entra con tu enlace. Los comentarios salen de su propia tabla */
 const event = (db, to, by, kind, ref = '') => db.prepare(`INSERT OR IGNORE INTO events SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?1 != ?2`).bind(to, by, kind, ref, Date.now());
-/* Lo que quien lleva la app decide para todos: registro cerrado («paused») y el reto de una semana («reto»). «quiet:id», sin avisos de cuentas nuevas */
+/* Lo que quien lleva la app decide para todos: registro cerrado («paused») el reto de una semana («reto») y los juegos («games»). «quiet:id», sin avisos de cuentas nuevas */
 const setting = (db, k) => db.prepare(`SELECT v FROM settings WHERE k = ?`).bind(k).first('v'), setTo = (db, k, v) => v ? db.prepare(`INSERT OR REPLACE INTO settings VALUES (?, ?)`).bind(k, v) : db.prepare(`DELETE FROM settings WHERE k = ?`).bind(k);
 export const paused = async db => !!await setting(db, 'paused');
 const reto = async db => { const r = JSON.parse(await setting(db, 'reto') || 'null'); return r?.week === weekOf() ? r : null; };
@@ -143,7 +144,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const u = await auth(req, db), { m, count: n, waiting, ai } = await perks(db, u);
       const { results } = await db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('m.user_id')}, f.state, (f.a = ?1) mine, EXISTS (SELECT 1 FROM friends y WHERE y.a = f.b AND y.b = f.a AND y.state = 'ok') back FROM friends f JOIN members m ON m.user_id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR (f.b = ?1 AND f.state != 'block') ORDER BY m.name COLLATE NOCASE LIMIT 3000`).bind(u.id).all(), of = f => results.filter(f).map(seen);
       const shots = (await db.prepare(`SELECT id, photo, created FROM posts WHERE user_id = ? AND photo IS NOT NULL ORDER BY created DESC LIMIT 400`).bind(u.id).all()).results, word = await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first();
-      const news = await notes(db, u.id, 8); return json({ me: { ...await tally(db, m), pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: (await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(u.id).first('photo')) || null, frame: fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(u.id).first('frame'), m.owner), items: await owned(db, m), closed: !!await db.prepare(`SELECT 1 x FROM closed WHERE user_id = ?`).bind(u.id).first(), code: m.code, owner: !!m.owner, ...(m.owner && { tag: await tagOf(db, u.id) }), count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok' && r.mine && r.back), following: of(r => r.state === 'ok' && r.mine && !r.back), fans: of(r => r.state === 'ok' && !r.mine && !r.back), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, reto: await reto(db), shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
+      const news = await notes(db, u.id, 8); return json({ me: { ...await tally(db, m), pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: (await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(u.id).first('photo')) || null, frame: fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(u.id).first('frame'), m.owner), items: await owned(db, m), closed: !!await db.prepare(`SELECT 1 x FROM closed WHERE user_id = ?`).bind(u.id).first(), code: m.code, owner: !!m.owner, ...(m.owner && { tag: await tagOf(db, u.id) }), count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok' && r.mine && r.back), following: of(r => r.state === 'ok' && r.mine && !r.back), fans: of(r => r.state === 'ok' && !r.mine && !r.back), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, reto: await reto(db), games: JSON.parse(await setting(db, 'games') || 'null'), shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
     },
     async 'POST member'(req, env, db) {
       const u = await auth(req, db), d = await body(req), m = await member(db, u), handle = str(d.handle, 30).toLowerCase().replace(/^@/, ''), name = str(d.name, 40);
@@ -339,7 +340,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
     async 'POST settings'(req, env, db) { // solo cambia lo que llega
       const u = await boss(req, db), d = await body(req), run = []; await count(db, 'gift:' + u.id, 100, DAY);
       if (typeof d.paused === 'boolean') run.push(setTo(db, 'paused', d.paused ? '1' : '')); if (typeof d.quiet === 'boolean') run.push(setTo(db, 'quiet:' + u.id, d.quiet ? '1' : ''));
-      if (typeof d.reto === 'string') { const t = str(d.reto, 30); run.push(setTo(db, 'reto', t && JSON.stringify({ week: weekOf(), t }))); } if (run.length) await db.batch(run); return json({ ok: true });
+      if (typeof d.reto === 'string') { const t = str(d.reto, 30); run.push(setTo(db, 'reto', t && JSON.stringify({ week: weekOf(), t }))); } if (d.games && typeof d.games === 'object') { const g = cleanGames(d.games); run.push(setTo(db, 'games', g && JSON.stringify(g))); } if (run.length) await db.batch(run); return json({ ok: true });
     },
     async 'POST tell'(req, env, db) { // un aviso solo para una persona
       const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), text = str(d.text, 200); if (!text) throw new Fail(400, 'vacio'); await count(db, 'tell:' + u.id, 200, DAY);

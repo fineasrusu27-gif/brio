@@ -353,6 +353,96 @@ Mis molinos|My grinders
 Otros molinos|Other grinders
 Ese molino no llega a espresso|That grinder can’t go fine enough for espresso
 USAR EN ESTA RECETA|USE IN THIS RECIPE
+Caza los granos|Catch the beans
+La taza voladora|The flying cup
+Rompe el azúcar|Break the sugar
+La fila de granos|The line of beans
+Repite la comanda|Repeat the order
+¿Verdad o mentira?|True or false?
+Junta los cafés|Merge the coffees
+Clava el espresso|Nail the espresso
+8 juegos nuevos|8 new games
+Con récord. Elige el que quieras en Juego diario.|With best scores. Pick any of them in Daily game.
+Más juegos|More games
+Juegos|Games
+Mover la taza|Move the cup
+Mueve la taza. Granos sí, hielos no.|Move the cup. Beans yes, ice no.
+Volar|Fly
+Toca para volar. No choques con las torres.|Tap to fly. Don’t hit the towers.
+Mover el platillo|Move the saucer
+Mueve el platillo y no dejes caer el grano.|Move the saucer and don’t let the bean fall.
+Mover la fila|Move the line
+Desliza el dedo para girar. No te muerdas.|Swipe to turn. Don’t bite yourself.
+Servir el espresso|Pour the espresso
+Mantén pulsado para servir y suelta en los gramos justos.|Hold to pour and let go at the exact grams.
+Busca|Aim for
+Corto|Short
+Largo|Long
+¡Clavado!|Nailed it!
+Bien|Good
+Mira el orden y repítelo.|Watch the order and repeat it.
+Ahora tú.|Your turn.
+¡Bien! Una más.|Good! One more.
+Otra vez|Again
+Te lo sabes todo.|You know it all.
+Vas muy bien.|You’re doing great.
+La próxima, mejor.|Better next time.
+Eso es.|That’s right.
+No.|No.
+Verdad|True
+Mentira|False
+Siguiente|Next
+Ver mi nota|See my score
+Desliza para juntar|Swipe to merge
+Desliza. Dos iguales hacen el siguiente café.|Swipe. Two of the same make the next coffee.
+Empezar de nuevo|Start again
+Molido|Ground
+Capuchino|Cappuccino
+¡Al suelo!|Down it goes!
+Lo que cambies aquí lo ve todo el mundo.|Everyone sees what you change here.
+El juego de hoy|Today’s game
+El que toque|Whichever is next
+Dejar elegir otro juego|Let people pick another game
+Si no, solo el del día|If not, only today’s
+Cuáles salen|Which ones are in
+Probar|Try it
+Deja al menos uno|Leave at least one
+El grano de café es la semilla de una fruta.|A coffee bean is the seed of a fruit.
+Es la semilla de una cereza. Suele haber dos en cada una.|It’s the seed of a cherry. There are usually two in each.
+Solo existen dos especies de café: arábica y robusta.|There are only two coffee species: arabica and robusta.
+Hay más de 120.|There are more than 120.
+Una taza de filtro es casi toda agua.|A cup of filter coffee is almost all water.
+Más o menos el 98,7 %.|About 98.7%.
+El Geisha se llama así por Japón.|Geisha is named after Japan.
+Viene de Gesha, una zona de Etiopía.|It comes from Gesha, an area in Ethiopia.
+Nadie ha tomado un espresso en el espacio.|Nobody has ever had an espresso in space.
+Samantha Cristoforetti, en 2015.|Samantha Cristoforetti did, in 2015.
+El primer filtro de papel salió de un cuaderno escolar.|The first paper filter came from a school notebook.
+Era papel secante del hijo de Melitta Bentz.|It was blotting paper from Melitta Bentz’s son.
+Un café es de especialidad a partir de 80 puntos sobre 100.|A coffee is specialty from 80 points out of 100.
+Esa es la nota mínima.|That’s the minimum score.
+El arábica nació de un cruce con el robusta.|Arabica came from a cross with robusta.
+Con otra especie, Coffea eugenioides.|With another species, Coffea eugenioides.
+El robusta tiene menos cafeína que el arábica.|Robusta has less caffeine than arabica.
+Al revés: tiene más.|The other way round: it has more.
+Un cafeto da unos cinco kilos de café tostado al año.|A coffee tree gives about five kilos of roasted coffee a year.
+Menos de medio kilo.|Less than half a kilo.
+El Laurina tiene más o menos la mitad de cafeína.|Laurina has about half the caffeine.
+Es una mutación natural del Bourbon.|It’s a natural mutation of Bourbon.
+El café congelado se muele en trozos más iguales.|Frozen coffee grinds into more even pieces.
+Por eso hay baristas que lo hacen.|That’s why some baristas do it.
+Mojar un poco el grano antes de molerlo da más electricidad estática.|Wetting the beans a little before grinding makes more static.
+La quita.|It gets rid of it.
+Para French Press se muele más grueso que para espresso.|You grind coarser for French Press than for espresso.
+Tarda minutos, no segundos.|It takes minutes, not seconds.
+Si el café sale ácido y aguado, muele más grueso.|If the coffee is sour and thin, grind coarser.
+Más fino: le falta extracción.|Finer: it needs more extraction.
+El bloom es el último vertido.|The bloom is the last pour.
+Es el primero, cuando el café burbujea.|It’s the first, when the coffee bubbles.
+La Chemex la inventó un químico.|The Chemex was invented by a chemist.
+Peter Schlumbohm.|Peter Schlumbohm.
+El Bourbon toma su nombre de una isla.|Bourbon is named after an island.
+La que hoy se llama Reunión.|The one now called Réunion.
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
 Los hace el CEO y te llegan con un código.|The CEO makes them and you get them with a code.
@@ -1822,6 +1912,6 @@ export const rules = [
   [/^La versión anterior te gustó más, así que parto de ella \((v\d+)\)\.$/, 'You liked the previous version more, so I’m starting from it ($1).'],
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
-  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^(\d+) cuentas nuevas$/, '$1 new accounts'], [/^(\d+) hoy$/, '$1 today'], [/^Mirar 1 denuncia$/, 'Check 1 report'], [/^Mirar (\d+) denuncias$/, 'Check $1 reports'], [/^Parece (.+)\. Todavía no hay recetas para eso\.$/, 'Looks like $1. There are no recipes for that yet.'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
+  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^(\d+) cuentas nuevas$/, '$1 new accounts'], [/^(\d+) hoy$/, '$1 today'], [/^Mirar 1 denuncia$/, 'Check 1 report'], [/^Mirar (\d+) denuncias$/, 'Check $1 reports'], [/^Parece (.+)\. Todavía no hay recetas para eso\.$/, 'Looks like $1. There are no recipes for that yet.'], [/^¡Nuevo récord: (\d+)!$/, 'New best: $1!'], [/^Has hecho (\d+)\. Tu récord, (\d+)\.$/, 'You got $1. Your best, $2.'], [/^Récord: (\d+)$/, 'Best: $1'], [/^Puntos: (\d+)$/, 'Points: $1'], [/^Aciertos: (\d+)$/, 'Correct: $1'], [/^(\d+) de 10$/, '$1 of 10'], [/^Hoy toca: (.+)$/, 'Today’s game: $1'], [/^Hoy: (.+)$/, 'Today: $1'], [/^Ahora sale: (.+)$/, 'Now showing: $1'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
   [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Hoy es (.+)$/, 'Today is $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^Borrar lo que ha subido \((\d+)\)$/, 'Delete what they’ve uploaded ($1)'], [/^Puntuar la foto de (.+)$/, 'Rate $1’s photo'], [/^Ver la foto de (.+)$/, 'See $1’s photo'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un ([\d.,]+) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
 ];

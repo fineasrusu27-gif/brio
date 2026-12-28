@@ -3,6 +3,7 @@ import { html, useState, useEffect, sheet, Icon } from './lib.js';
 import { prefs, setPrefs, ls } from './store.js';
 /* Lo último, arriba. Cada una lleva su versión, y cada vez que se actualiza la app sube. Las de hace tiempo se quitan */
 const NEWS = [
+  ['2026-12-31f', '8 juegos nuevos', 'Con récord. Elige el que quieras en Juego diario.'],
   ['2026-12-31e', '¿En otra casa?', 'Haz una foto de su máquina y la receta se adapta.'],
   ['2026-12-31d', 'Fotos por días', 'Arriba, las de hoy. Abajo, las de cada día.'],
   ['2026-12-31c', 'Avisos con fecha', 'Se borran solos una hora después de verlos.'],

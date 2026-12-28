@@ -80,3 +80,10 @@ test('equipo leído en una foto: se comprueba y no inventa', () => {
   const g = lent('otro:Eureka Mignon'), r = makeRecipe({ method: M('espresso'), grinder: g }); assert.equal(r.grind, null); assert.equal(r.grinderId, 'otro:Eureka Mignon'); assert.match(r.grindNote, /No hay datos fiables/);
   assert.ok(makeRecipe({ method: M('v60'), grinder: lent('cat:c40') }).grind >= 15); assert.equal(lent('cat:nada'), null); assert.equal(lent('abc'), null);
 });
+
+test('juegos: la rueda respeta lo que decide quien lleva la app', async () => {
+  const { GAMES, SLUGS, gameOf, setGames, inPlay, cleanGames } = await import('../public/js/games.js'), d = new Date(2027, 0, 5);
+  assert.equal(new Set(Array.from({ length: SLUGS.length }, (_, i) => gameOf(new Date(2027, 0, 1 + i)))).size, GAMES.length, 'salen todos, sin repetir');
+  setGames({ day: '2027-01-05', id: 'quiz', off: ['tower', 'fly'] }); assert.equal(gameOf(d), 'quiz'); assert.ok(!inPlay().includes('tower')); for (let i = 0; i < 40; i++) if (i !== 4) assert.ok(!['tower', 'fly'].includes(gameOf(new Date(2027, 0, 1 + i)))); setGames(null);
+  assert.equal(cleanGames({ day: '', id: '', off: [], free: true }), null); assert.equal(cleanGames({ off: SLUGS }), null, 'siempre queda alguno'); assert.deepEqual(cleanGames({ day: '2027-01-05', id: 'x', off: ['quiz', '<b>'], free: false }), { off: ['quiz'], free: false });
+});

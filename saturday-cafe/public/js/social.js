@@ -2,6 +2,7 @@
 import { state, api, ls, subscribe, touch, prefs, setPrefs } from './store.js';
 import { toast, tr } from './lib.js';
 import { setReto } from './reto.js';
+import { setGames } from './games.js';
 export const circle = { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], word: null, at: 0 };
 export const social = () => state.mode === 'server';
 /* Un aviso se borra una hora después de verlo. `saw` guarda cuándo se vio cada uno; los de antes de `heard` sin fecha se dan por vistos hace tiempo */
@@ -11,7 +12,7 @@ export const see = (keys, heard = 0) => { const was = prefs().saw || {}, L = key
 /* Hay algo que mirar en el muro: avisos nuevos o solicitudes */
 export const unread = () => (circle.notes || []).some(n => n.at > (prefs().heard || 0) && !gone(n)), news = () => circle.asks.length > 0;
 let wait;
-export const refresh = () => wait ||= api('circle').then(d => { Object.assign(circle, d, { at: Date.now() }); setReto(d.reto); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
+export const refresh = () => wait ||= api('circle').then(d => { Object.assign(circle, d, { at: Date.now() }); setReto(d.reto); setGames(d.games); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
 export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', agotado: 'Ese código ya no tiene usos.', repetido: 'Ya tienes un código igual.', 'codigo-mal': 'Entre 5 y 20 letras o números.', premium: 'Eso es de Premium.', quitado: 'El CEO te ha quitado este permiso.', premio: 'Eso solo se consigue con un código.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', propia: 'No puedes puntuar tu foto.', regalo: 'Elige qué regalas.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
 export const say = e => toast(WHY[e.code] || 'No ha salido bien. Vuelve a intentarlo.');
 export const link = () => `${location.origin}/?i=${circle.me?.code || ''}`;
