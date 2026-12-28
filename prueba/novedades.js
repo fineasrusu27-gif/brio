@@ -1,5 +1,8 @@
 // Lo nuevo de cada versión, la última primero. v sube de uno en uno con cada actualización
 const NOV=[
+{v:16,dia:'2026-12-28',
+ es:[['cam','Foto de tu plato, arreglada','A veces no salía el resultado, sobre todo con un entreno empezado. Ahora sale siempre.']],
+ en:[['cam','Meal photo, fixed','Sometimes the result did not show, mostly with a workout in progress. Now it always does.']]},
 {v:15,dia:'2026-12-27',
  es:[['lock','Por si olvidas la contraseña','Crea tu código de recuperación en Tu perfil, Tu cuenta. Guárdalo y podrás poner otra contraseña.']],
  en:[['lock','In case you forget your password','Create your recovery code in Your profile, Your account. Keep it safe and you can set a new password.']]},

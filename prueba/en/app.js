@@ -629,7 +629,9 @@ Object.assign(A,{
  async cudel(){botonOff(true);const ok=await ocupado(async()=>{await cliente();await cargaPlan();if(planL()?.pendiente||planL()?.premium)await pago('baja');const{error}=await sb.rpc('borrar_cuenta');if(error)throw error;return true});botonOff(false);if(ok){await limpia();toast('Account deleted')}}
 });
 /* ---------- Foto con IA (solo en la web y con cuenta) ---------- */
-let fotoB=false;
+let fotoB=false,fotoR=null;
+// El resultado sale siempre: si hay otro panel abierto, en cuanto se cierre
+const fotoAbre=()=>{if(!fotoR)return;if(dlg.open)return void dlg.addEventListener('close',()=>setTimeout(fotoAbre,350),{once:true});F=fotoR;fotoR=null;open('meal')};
 const fotoV=()=>{if(mode==='demo')return'';const in_=`${ic('cam')}<span>${fotoB?'Looking at your plate…':'Photo of your plate'}${quedaN()!=null&&!fotoB?`<small class="dim" style="display:block;font-weight:500;text-align:center">${planL().premium?`${quedaN()} left today`:quedaN()?`${quedaN()} free left`:'With Premium'}</small>`:''}</span>`;
   return(link&&!cuLost&&planL()&&!planL().premium&&!quedaN()?`<button class="shot card" data-a="premium">${in_}</button>`:link&&!cuLost&&LS.get('brio.fotoia')?`<label class="shot card" for="cam2">${in_}<input type="file" id="cam2" accept="image/*" ${fotoB?'disabled':''}></label>`:`<button class="shot card" data-a="fotoia">${in_}</button>`)};
 const fotoD=()=>`${head('AI photo')}<p>An artificial intelligence looks at the photo and estimates the food. It's not a person and it can be wrong, so check the result before saving it.</p><p class="dim">The photo is sent to Anthropic, the AI company. Brío doesn't keep it. Photograph only the plate, with no people or private information. You get 3 free tries, and 10 a day with Premium.</p><button class="btn pri" data-a="fotosi">Got it</button><button class="btn txt" data-a="cupriv">Privacy</button>`;
@@ -642,9 +644,9 @@ document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(e.ta
     const r=await fetch(SB_URL+'/functions/v1/foto',{method:'POST',headers:{apikey:SB_KEY,authorization:'Bearer '+se.access_token,'content-type':'application/json'},body:JSON.stringify({foto,idioma:LG}),signal:AbortSignal.timeout?.(60000)}),d=await r.json().catch(()=>({}));
     if(d.quedan!=null&&plan)plan.quedan=d.quedan;if(!r.ok)throw msg=d.error==='prueba'?(cargaPlan(),'You\'ve used your 3 free photos. With Premium you get 10 a day.'):d.error==='tuyas'?'You\'ve used today\'s 10 photos. You\'ll have more tomorrow.':d.error==='todas'?'AI photos have run out for everyone today. Search for it in Add food.':r.status===401?'Your session has expired. Log in again from your profile.':msg;
     if(!d.comida)throw msg='I can\'t see any food in the photo. Try closer and with more light.';
-    F={name:d.nombre,kcal:d.kcal,low:d.min,high:d.max,p:d.p,c:d.c,f:d.f};msg='';
+    fotoR={name:d.nombre,kcal:d.kcal,low:d.min,high:d.max,p:d.p,c:d.c,f:d.f};msg='';
   }catch{}
-  fotoB=false;if(tab==='food'&&!dlg.open)render();if(msg)toast(msg);else if(!W&&!dlg.open)open('meal')});
+  fotoB=false;if(tab==='food'&&!dlg.open)render();if(msg)toast(msg);else fotoAbre()});
 /* ---------- Premium ---------- */
 let plan=null,preT=0,abierto=null;
 const planL=()=>link&&!cuLost?plan||LS.get('brio.plan'):null,quedaN=()=>planL()?.quedan;
