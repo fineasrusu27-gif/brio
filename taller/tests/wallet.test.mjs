@@ -34,7 +34,7 @@ test('la tarjeta del Wallet se crea, sigue los sellos y no gasta de más', async
   const serial = await serialOf(code)
   const pass = () => passes.get(serial)
   assert.equal(pass().body.barcodeValue, `http://localhost:55410/cliente/${code}`)
-  assert.equal(pass().body.secondaryFields[0].value, 'Mai ai 3 schimburi până la cel gratuit')
+  assert.equal(pass().body.secondaryFields.at(-1).value, 'Mai ai 3 schimburi')
 
   const r = await open(`/cliente/${code.toLowerCase()}`)
   assert.equal(r.status, 302)
@@ -46,11 +46,11 @@ test('la tarjeta del Wallet se crea, sigue los sellos y no gasta de más', async
   await sync(code)
   assert.equal(pass().writes, 1, 'sin cambios no cuenta')
   for (let n = 0; n < 3; n++) { await stamp(code, 1, n); await sync(code) }
-  assert.equal(pass().body.secondaryFields[0].value, 'Următorul schimb este gratuit')
-  assert.equal(pass().body.primaryFields[0].value, '● ● ● ★ gratuit')
+  assert.equal(pass().body.secondaryFields.at(-1).value, 'Schimb gratuit!')
+  assert.equal(pass().body.primaryFields[0].value.replace(/\s+/g, ''), '●●●★')
   ok(await ana.rpc('redeem_reward', { p_code: code, p_operation: uuid(), p_cycle: 1 }))
   await sync(code)
-  assert.equal(pass().body.secondaryFields[0].value, 'Mai ai 3 schimburi până la cel gratuit')
+  assert.equal(pass().body.secondaryFields.at(-1).value, 'Mai ai 3 schimburi')
   assert.equal(await serialOf(code), serial, 'es siempre la misma tarjeta')
 })
 
@@ -98,13 +98,13 @@ test('el cliente se da de alta solo, con o sin datos, y sale con Wallet', async 
   assert.equal((await (await join({ operation })).json()).code, code, 'repetir no crea otra')
   const serial = await serialOf(code)
   assert.ok(passes.get(serial))
-  assert.deepEqual(passes.get(serial).body.headerFields, [])
+  assert.equal(passes.get(serial).body.secondaryFields.length, 1)
   assert.equal((await open(`/cliente/${code}`)).status, 302)
   const row = ok(await ana.from('customer_overview').select('*').eq('code', code).single())
   assert.deepEqual([row.name, row.plate, row.stamps], [`Client ${code.slice(0, 4)}`, null, 0])
   await stamp(code, 1, 0)
   assert.equal((await sync(code)).status, 200)
-  assert.equal(passes.get(serial).body.secondaryFields[0].value, 'Mai ai 2 schimburi până la cel gratuit')
+  assert.equal(passes.get(serial).body.secondaryFields.at(-1).value, 'Mai ai 2 schimburi')
 
   const plate = `J${Date.now() % 1e8}`
   assert.equal((await join({ name: 'Lucía', plate, operation: uuid() })).status, 200)

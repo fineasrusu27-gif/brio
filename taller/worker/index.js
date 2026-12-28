@@ -146,14 +146,19 @@ export function passBody(card, env, origin) {
     barcodeFormat: 'QR',
     barcodeValue: `${origin}/cliente/${card.code}`,
     barcodeAltText: `${card.code.slice(0, 4)}-${card.code.slice(4)}`,
-    // Sin nombre la base de datos pone «Client XXXX»: no se repite en la tarjeta
-    headerFields: card.name === 'Client' ? [] : [{ label: 'Client', value: card.name }],
-    primaryFields: [{ label: 'Schimburi de ulei', value: '● '.repeat(card.stamps) + '○ '.repeat(left) + (left ? '○ gratuit' : '★ gratuit') }],
-    secondaryFields: [{
-      label: left ? 'Recompensa ta' : 'Felicitări!',
-      value: left ? `Mai ai ${left === 1 ? '1 schimb' : `${left} schimburi`} până la cel gratuit` : 'Următorul schimb este gratuit',
-      changeMessage: '%@',
-    }],
+    // Arriba a la derecha es lo único que se ve con las tarjetas apiladas
+    headerFields: [{ label: 'Ștampile', value: `${card.stamps} / ${PAID}` }],
+    // Sin etiqueta los dos Wallet lo dibujan más grande; los espacios anchos reparten los círculos por toda la tarjeta
+    primaryFields: [{ value: [...Array(PAID).keys()].map((i) => (i < card.stamps ? '●' : '○')).concat(left ? '☆' : '★').join('\u2003\u2002') }],
+    secondaryFields: [
+      // Sin nombre la base de datos pone «Client XXXX»: no se repite en la tarjeta
+      ...(card.name === 'Client' ? [] : [{ label: 'Client', value: card.name }]),
+      {
+        label: 'Recompensă',
+        value: left ? `Mai ai ${left === 1 ? '1 schimb' : `${left} schimburi`}` : 'Schimb gratuit!',
+        changeMessage: left ? '%@ până la cel gratuit' : 'Felicitări! %@',
+      },
+    ],
     backFields: [
       ...(card.plate ? [{ label: 'Număr de înmatriculare', value: card.plate }] : []),
       { label: 'Istoric', value: history.join('\n') || 'Încă nu există schimburi de ulei.' },
