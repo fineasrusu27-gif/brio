@@ -2,6 +2,7 @@
 //   GET  /cliente/CODIGO      lleva al cliente a la pantalla de «Añadir a Wallet»
 //   POST /api/alta            crea la tarjeta de un cliente nuevo desde el QR del mostrador
 //   POST /api/wallet/CODIGO   (panel) crea la tarjeta del Wallet o la pone al día
+//   DELETE /api/wallet/CODIGO (panel) elimina al cliente y anula su tarjeta del Wallet
 // La clave WALLETWALLET_KEY se guarda como secreto en Cloudflare. Sin ella se usa la tarjeta web.
 
 const PAID = 3
@@ -15,10 +16,16 @@ export default {
     if (section === 'cliente' && CODE.test(a?.toUpperCase()) && !url.searchParams.has('web')) return openCard(request, env, a.toUpperCase())
     if (section === 'api') {
       if (a === 'alta' && request.method === 'POST') return join(request, env, url.origin)
+      if (a === 'wallet' && CODE.test(b) && request.method === 'DELETE') return removeCustomer(request, env, b)
       if (a !== 'wallet' || !CODE.test(b) || request.method !== 'POST') return json({ error: 'No existe' }, 404)
       return syncCard(request, env, b, url.origin)
     }
     return env.ASSETS.fetch(request)
+  },
+  // Una consulta al día: Supabase pausa los proyectos gratuitos que pasan una semana sin uso
+  async scheduled(_event, env) {
+    const res = await supabase(env, 'rpc/get_card', null, { p_code: 'AAAAAAAA' })
+    if (!res.ok) throw new Error(`consulta diaria ${res.status}`)
   },
 }
 
@@ -69,6 +76,22 @@ async function join(request, env, origin) {
   return json({ code })
 }
 
+async function removeCustomer(request, env, code) {
+  const token = request.headers.get('authorization')
+  if (!token) return json({ error: 'NO_AUTORIZADO' }, 401)
+  let serial
+  try {
+    const res = await supabase(env, 'rpc/delete_customer', token, { p_code: code })
+    if (!res.ok) return json({ error: (await res.json()).message ?? '' }, 400)
+    serial = await res.json()
+  } catch { return json({ error: 'network' }, 502) }
+  // El cliente ya no existe: si el Wallet falla, su tarjeta queda sin efecto igualmente
+  if (serial && env.WALLETWALLET_KEY) {
+    try { await wallet(env, 'DELETE', `/${serial}`) } catch (e) { console.error('eliminar', serial, e.message) }
+  }
+  return json({ deleted: true })
+}
+
 async function syncCard(request, env, code, origin) {
   if (!env.WALLETWALLET_KEY) return json({ wallet: 'off' })
   const token = request.headers.get('authorization')
@@ -100,7 +123,7 @@ async function wallet(env, method, path, body) {
     method, headers: { authorization: `Bearer ${env.WALLETWALLET_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify(body),
   })
   if (!res.ok) throw new Error(`${method} ${res.status} ${(await res.text()).slice(0, 200)}`)
-  return res.json()
+  return res.json().catch(() => null)
 }
 
 /** Depende solo de la tarjeta: con los mismos datos el cuerpo es idéntico y no gasta operaciones. */

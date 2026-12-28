@@ -10,6 +10,7 @@ const KEY = 'mi-tarjeta'
 export const savedCard = {
   get: () => { try { return parseCode(localStorage.getItem(KEY) ?? '') } catch { return null } },
   set: (code: string) => { try { localStorage.setItem(KEY, code) } catch { /* navegación privada */ } },
+  clear: () => { try { localStorage.removeItem(KEY) } catch { /* navegación privada */ } },
 }
 
 const REFRESH_MS = 5000
@@ -33,13 +34,17 @@ export default function ClientCard() {
     if (found) void supabase.auth.getSession().then(({ data }) => { if (!data.session) savedCard.set(found) })
   }, [found])
 
+  // Si el taller la ha eliminado, este móvil la olvida para poder crear otra
+  const gone = card === null && code !== null && savedCard.get() === code
+  useEffect(() => { if (gone) savedCard.clear() }, [gone])
+
   if (card === undefined) return <main className="narrow">{error ? <LoadError message={error} retry={reload} /> : <Loading />}</main>
   if (card === null) {
     return (
       <main className="narrow center">
         <h1>Nu găsim acest card</h1>
         <p className="muted">Verifică linkul sau cere la service codul tău QR.</p>
-        <Link className="btn" to="/">Introdu codul</Link>
+        <Link className="btn" to="/">Creează un card nou</Link>
       </main>
     )
   }

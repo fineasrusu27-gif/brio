@@ -1,7 +1,7 @@
 // Recorre los flujos en un navegador real: panel en el móvil del mecánico, tarjeta en el del cliente.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -203,6 +203,32 @@ test('alta desde el QR del mostrador', async () => {
   await other.getByLabel(/Număr/).fill('')
   await other.getByRole('button', { name: 'Adaugă cardul în Wallet' }).click()
   await other.waitForURL('**/cliente/*')
+})
+
+test('descargar la lista y eliminar un cliente', async () => {
+  const page = await (await (await launch()).newContext(phone)).newPage()
+  await page.goto(WEB)
+  await page.getByLabel(/Nume/).fill('=1+1 "Test"')
+  await page.getByRole('button', { name: 'Adaugă cardul în Wallet' }).click()
+  await page.waitForURL('**/cliente/*')
+  const code = page.url().split('/').pop()
+  await page.goto(`${WEB}/admin/clientes`)
+  await login(page)
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descarcă lista de clienți' }).click()])
+  assert.match(file.suggestedFilename(), /^clienti-\d{4}-\d\d-\d\d\.csv$/)
+  const text = readFileSync(await file.path(), 'utf8')
+  assert.ok(text.includes(`"'=1+1 ""Test""";"";"${code}";"0";"Nu"`), text.slice(0, 400))
+
+  await page.goto(`${WEB}/admin/clientes/${code}`)
+  await page.getByRole('button', { name: 'Șterge clientul' }).click()
+  await shot(page, 'eliminar')
+  await page.getByRole('button', { name: 'Șterge', exact: true }).click()
+  await page.getByText('Client șters.').waitFor()
+  await page.waitForURL('**/admin/clientes')
+  await page.goto(`${WEB}/cliente/${code}`)
+  await page.getByText('Nu găsim acest card').waitFor()
+  await page.getByRole('link', { name: 'Creează un card nou' }).click()
+  await page.getByLabel(/Nume/).waitFor()
 })
 
 test('QR ajeno, cuenta sin permiso y tarjeta inexistente', async () => {

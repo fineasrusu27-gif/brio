@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import assert from 'node:assert/strict'
 import { randomUUID as uuid } from 'node:crypto'
 import { after, before, test } from 'node:test'
+import worker from '../worker/index.js'
 import { ANON, API, passes, provider, web } from './gateway.mjs'
 
 const SITE = 'http://localhost:55411'
@@ -51,6 +52,27 @@ test('la tarjeta del Wallet se crea, sigue los sellos y no gasta de más', async
   await sync(code)
   assert.equal(pass().body.secondaryFields[0].value, 'Mai ai 3 schimburi până la cel gratuit')
   assert.equal(await serialOf(code), serial, 'es siempre la misma tarjeta')
+})
+
+test('la consulta diaria llega a la base de datos', async () => {
+  await worker.scheduled({}, { SUPABASE_URL: API, SUPABASE_KEY: ANON })
+  await assert.rejects(worker.scheduled({}, { SUPABASE_URL: 'http://localhost:1', SUPABASE_KEY: ANON }))
+})
+
+test('eliminar borra todo y anula el Wallet, solo desde el taller', async () => {
+  const code = await create()
+  await stamp(code, 1, 0)
+  await sync(code)
+  const serial = await serialOf(code)
+  const remove = (t) => fetch(`${SITE}/api/wallet/${code}`, { method: 'DELETE', headers: t ? { authorization: `Bearer ${t}` } : {} })
+  assert.equal((await remove(null)).status, 401)
+  assert.equal((await remove(intruder)).status, 400)
+  assert.ok(passes.has(serial))
+  assert.equal((await remove(token)).status, 200)
+  assert.equal(passes.has(serial), false)
+  assert.equal(ok(await ana.rpc('get_card', { p_code: code })), null)
+  assert.deepEqual(ok(await ana.from('activity').select('*').eq('code', code)), [])
+  assert.match((await (await remove(token)).json()).error, /CLIENTE_NO_ENCONTRADO/)
 })
 
 test('solo el taller puede crear o actualizar tarjetas', async () => {

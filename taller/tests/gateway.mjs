@@ -38,6 +38,7 @@ export function provider() {
     for await (const c of req) text += c
     if (req.headers.authorization !== 'Bearer ww_live_prueba') return out(401, { error: 'Invalid API key' })
     const serial = req.url.match(/^\/api\/passes\/([\w-]+)$/)?.[1]
+    if (req.method === 'DELETE') return passes.delete(serial) ? out(200, { success: true }) : out(404, {})
     if (req.method === 'GET') return passes.has(serial) ? out(200, passes.get(serial)) : out(404, {})
     const body = JSON.parse(text)
     if (req.method === 'POST' && req.url === '/api/passes') {

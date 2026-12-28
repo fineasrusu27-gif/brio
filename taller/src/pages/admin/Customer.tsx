@@ -4,13 +4,13 @@ import { CustomerForm } from '../../components/CustomerForm'
 import { LoyaltyCard } from '../../components/LoyaltyCard'
 import { QrSheet } from '../../components/Qr'
 import { Icon, LoadError, Loading, Plate, Sheet, useToast } from '../../components/ui'
-import { addStamp, AppError, cardUrl, getCustomer, getHistory, redeemReward, syncWallet, WORKSHOP, type Customer } from '../../lib/api'
+import { addStamp, AppError, cardUrl, deleteCustomer, getCustomer, getHistory, redeemReward, syncWallet, WORKSHOP, type Customer } from '../../lib/api'
 import { isToday, PAID, parseCode, plural, showCode, showLog, showPlate, showTime, useLoad, useTitle } from '../../lib/util'
 
 export default function CustomerPage() {
   const code = parseCode(useParams().id ?? '')
   const justCreated = Boolean((useLocation().state as { qr?: boolean } | null)?.qr)
-  const [open, setOpen] = useState<'stamp' | 'redeem' | 'qr' | 'edit' | null>(justCreated ? 'qr' : null)
+  const [open, setOpen] = useState<'stamp' | 'redeem' | 'qr' | 'edit' | 'delete' | null>(justCreated ? 'qr' : null)
   const toast = useToast()
   const navigate = useNavigate()
   // El QR se abre solo al crear la tarjeta, no cada vez que se vuelve atrás
@@ -68,7 +68,10 @@ export default function CustomerPage() {
           </li>))}</ul>
           : <p className="muted">Nicio vizită deocamdată.</p>}
       </section>
+      <button className="link danger" onClick={() => setOpen('delete')}>Șterge clientul</button>
 
+      {open === 'delete' && <Delete c={c} onClose={() => setOpen(null)}
+        onDone={() => { toast('Client șters.'); navigate('/admin/clientes', { replace: true }) }} />}
       {(open === 'stamp' || open === 'redeem') && (
         <Confirm kind={open} c={c} onClose={() => setOpen(null)}
           onDone={async () => {
@@ -84,6 +87,32 @@ export default function CustomerPage() {
       {open === 'qr' && <QrSheet title={c.name} url={cardUrl(c.code)} caption={showCode(c.code)}
         hint="Scanează-l cu camera telefonului pentru a salva cardul." onClose={() => setOpen(null)} />}
     </>
+  )
+}
+
+function Delete({ c, onClose, onDone }: { c: Customer; onClose: () => void; onDone: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function remove() {
+    setBusy(true)
+    setError('')
+    try {
+      await deleteCustomer(c.code)
+      onDone()
+    } catch (e) {
+      setError((e as Error).message)
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet title="Ștergi clientul?" onClose={onClose} busy={busy}>
+      <p><strong>{c.name}</strong> va fi șters definitiv, împreună cu ștampilele, istoricul și cardul din Wallet. Acțiunea nu poate fi anulată.</p>
+      <p className="error" role="alert">{error}</p>
+      <div className="actions">
+        <button className="btn" onClick={onClose} disabled={busy} autoFocus>Anulează</button>
+        <button className="btn btn-danger" onClick={remove} disabled={busy}>{busy ? 'Se șterge…' : 'Șterge'}</button>
+      </div>
+    </Sheet>
   )
 }
 

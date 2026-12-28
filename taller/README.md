@@ -13,7 +13,7 @@ No comparte nada con Brío, la otra aplicación de este repositorio.
 6. `npm install` y `npm run build`. Publica `dist/` con https (sin https no hay cámara). Para Cloudflare: `npx wrangler deploy`. En otro alojamiento, redirige todas las rutas a `index.html`.
 
 Retirar el acceso a alguien: `update public.admins set active = false where name = 'Nombre';`
-Borrar un cliente con todo su historial: `delete from public.customers where code = 'ABCD2345';`
+Eliminar un cliente con todo su historial: panel → Clienți → su ficha → «Șterge clientul». Copia de seguridad: Clienți → «Descarcă lista de clienți».
 
 ## Altas
 

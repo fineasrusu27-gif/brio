@@ -96,6 +96,30 @@ export async function getDashboard() {
   return { customers, stampsThisMonth, pendingCount, pending: pending ?? [], used: used ?? [], recent: recent ?? [] }
 }
 
+async function all<T>(table: string, order: string): Promise<T[]> {
+  const rows: T[] = []
+  for (;;) {
+    const page = await run<T[] | null>(supabase.from(table).select('*').order(order).order('id').range(rows.length, rows.length + 999))
+    rows.push(...(page ?? []))
+    if ((page?.length ?? 0) < 1000) return rows
+  }
+}
+/** Todos los clientes con su historial, para la copia de seguridad. */
+export async function getBackup() {
+  const [customers, activity] = await Promise.all([all<Customer>('customer_overview', 'created_at'), all<Activity>('activity', 'at')])
+  return { customers, activity }
+}
+
+/** Elimina al cliente con su historial y anula su tarjeta del Wallet. */
+export async function deleteCustomer(code: string): Promise<void> {
+  const { data } = await supabase.auth.getSession()
+  let res: Response
+  try {
+    res = await fetch(`/api/wallet/${code}`, { method: 'DELETE', headers: { authorization: `Bearer ${data.session?.access_token}` } })
+  } catch { throw toError({ message: 'network' }) }
+  if (!res.ok) throw toError({ message: ((await res.json().catch(() => ({}))) as { error?: string }).error ?? '' })
+}
+
 /** Crea o pone al día la tarjeta del Wallet. Repetirla no tiene efecto si no ha cambiado nada. */
 export async function syncWallet(code: string): Promise<boolean> {
   const { data } = await supabase.auth.getSession()
