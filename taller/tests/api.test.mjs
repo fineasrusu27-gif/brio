@@ -87,6 +87,7 @@ test('sin ser administrador no se lee ni se escribe nada', async () => {
     assert.ok((await who.rpc('create_customer', { p_name: 'X', p_plate: '', p_operation: uuid() })).error)
     assert.ok((await who.rpc('update_customer', { p_code: code, p_name: 'X', p_plate: '' })).error)
     assert.ok(!(await who.rpc('search_customers', { p_query: '' })).data?.length)
+    assert.ok((await who.rpc('set_wallet', { p_code: code, p_serial: 'intruso-0001' })).error)
     assert.ok((await who.rpc('make_admin', { p_email: 'intruso@taller.test', p_name: 'X' })).error)
   }
   // Ni siquiera un administrador puede saltarse las funciones y tocar las tablas
@@ -106,7 +107,7 @@ test('la tarjeta pública enseña solo lo necesario', async () => {
   const code = await create('Lucía Romero', plate)
   ok(await stamp(ana, code, 1, 0))
   const card = ok(await anon.rpc('get_card', { p_code: code }))
-  assert.deepEqual(Object.keys(card).sort(), ['code', 'history', 'name', 'plate', 'stamps'])
+  assert.deepEqual(Object.keys(card).sort(), ['code', 'history', 'name', 'plate', 'stamps', 'wallet'])
   assert.equal(card.name, 'Lucía')
   assert.deepEqual(Object.keys(card.history[0]).sort(), ['at', 'kind'])
   assert.equal(ok(await anon.rpc('get_card', { p_code: 'AAAAAAAA' })), null)

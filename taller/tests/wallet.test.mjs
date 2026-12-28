@@ -1,0 +1,66 @@
+import { createClient } from '@supabase/supabase-js'
+import assert from 'node:assert/strict'
+import { randomUUID as uuid } from 'node:crypto'
+import { after, before, test } from 'node:test'
+import { ANON, API, passes, provider, web } from './gateway.mjs'
+
+const SITE = 'http://localhost:55411'
+const servers = []
+let ana, token, intruder
+const login = async (u) => {
+  const c = createClient(API, ANON, { auth: { persistSession: false, autoRefreshToken: false } })
+  const { data } = await c.auth.signInWithPassword({ email: `${u}@taller.test`, password: 'clave-de-prueba' })
+  return [c, data.session.access_token]
+}
+before(async () => {
+  servers.push(provider(), web('dist-test', { WALLETWALLET_KEY: 'ww_live_prueba', port: 55411 }), web('dist-test', { port: 55412 }))
+  ;[ana, token] = await login('ana')
+  ;[, intruder] = await login('intruso')
+})
+after(() => servers.forEach((s) => { s.closeAllConnections(); s.close() }))
+
+const ok = ({ data, error }) => { assert.ifError(error); return data }
+const sync = (code, t = token, site = SITE) => fetch(`${site}/api/wallet/${code}`, { method: 'POST', headers: t ? { authorization: `Bearer ${t}` } : {} })
+const open = (path) => fetch(SITE + path, { redirect: 'manual' })
+const create = async () => ok(await ana.rpc('create_customer', { p_name: 'Marta Díaz', p_plate: '', p_operation: uuid() }))
+const stamp = async (code, cycle, n) => ok(await ana.rpc('add_stamp', { p_code: code, p_operation: uuid(), p_cycle: cycle, p_stamps: n }))
+const serialOf = async (code) => ok(await ana.rpc('get_card', { p_code: code })).wallet
+
+test('la tarjeta del Wallet se crea, sigue los sellos y no gasta de más', async () => {
+  const code = await create()
+  assert.equal((await open(`/cliente/${code}`)).status, 200, 'sin Wallet todavía: tarjeta web')
+  assert.equal((await sync(code)).status, 200)
+  const serial = await serialOf(code)
+  const pass = () => passes.get(serial)
+  assert.equal(pass().body.barcodeValue, `http://localhost:55410/cliente/${code}`)
+  assert.equal(pass().body.secondaryFields[0].value, 'Te faltan 3 cambios para el gratis')
+
+  const r = await open(`/cliente/${code.toLowerCase()}`)
+  assert.equal(r.status, 302)
+  assert.equal(r.headers.get('location'), `https://pass.walletwallet.dev/p/${serial}?lang=es`)
+  assert.equal((await open(`/cliente/${code}?web`)).status, 200)
+
+  await sync(code)
+  assert.equal(pass().writes, 1, 'sin cambios no cuenta')
+  for (let n = 0; n < 3; n++) { await stamp(code, 1, n); await sync(code) }
+  assert.equal(pass().body.secondaryFields[0].value, 'Tu próximo cambio es gratis')
+  assert.equal(pass().body.primaryFields[0].value, '● ● ● ★ gratis')
+  ok(await ana.rpc('redeem_reward', { p_code: code, p_operation: uuid(), p_cycle: 1 }))
+  await sync(code)
+  assert.equal(pass().body.secondaryFields[0].value, 'Te faltan 3 cambios para el gratis')
+  assert.equal(await serialOf(code), serial, 'es siempre la misma tarjeta')
+})
+
+test('solo el taller puede crear o actualizar tarjetas', async () => {
+  const code = await create()
+  assert.equal((await sync(code, null)).status, 401)
+  assert.equal((await sync(code, intruder)).status, 403)
+  assert.equal((await sync(code, 'falso')).status, 403)
+  assert.equal(await serialOf(code), null)
+  assert.equal((await fetch(`${SITE}/api/otra`)).status, 404)
+})
+
+test('sin clave del Wallet todo sigue funcionando con la tarjeta web', async () => {
+  const code = await create()
+  assert.deepEqual(await (await sync(code, token, 'http://localhost:55412')).json(), { wallet: 'off' })
+})

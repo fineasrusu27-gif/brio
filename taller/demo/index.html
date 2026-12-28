@@ -214,6 +214,7 @@ const rpc = {
 // ── Peticiones con el formato de Supabase ──
 function handle(method, url, body, admin) {
   const u = new URL(url), q = u.searchParams, path = u.pathname
+  if (path.startsWith('/api/wallet/')) return { status: 200, body: { wallet: 'off' } }
   if (path === '/auth/v1/token') {
     const part = (o) => btoa(JSON.stringify(o)).replace(/=+$/, ''), exp = Math.floor(Date.now() / 1000) + 2592000
     return { status: 200, body: { access_token: `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: 'u-ana', role: 'authenticated', exp })}.demo`, refresh_token: 'demo', token_type: 'bearer', expires_in: 2592000, expires_at: exp, user: { id: 'u-ana', email: body?.email } } }
@@ -277,7 +278,8 @@ addEventListener('message', (e) => {
   if (m.type !== 'fetch') return
   const reply = handle(m.method, m.url, m.body, who === 'taller' ? 'Ana' : null)
   const u = new URL(m.url)
-  if (u.pathname.endsWith('/get_card')) {
+  if (u.pathname.startsWith('/api/wallet/')) { /* la demo no usa el Wallet */ }
+  else if (u.pathname.endsWith('/get_card')) {
     const now = JSON.stringify(reply.body)
     if (now !== lastCard) record(m.method, m.url, m.body, reply)
     lastCard = now

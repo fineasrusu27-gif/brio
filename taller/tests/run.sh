@@ -9,7 +9,7 @@ VITE_SUPABASE_URL=http://localhost:55400 VITE_SUPABASE_ANON_KEY=$(node tests/gat
 wait $b
 node -e "import('./tests/gateway.mjs').then((g) => g.api())" & g=$!
 export GATEWAY_UP=1
-node --test tests/api.test.mjs & a=$!
+node --test tests/api.test.mjs tests/wallet.test.mjs & a=$!
 code=0
 node --test --test-concurrency=4 tests/e2e.test.mjs || code=1
 wait $a || code=1

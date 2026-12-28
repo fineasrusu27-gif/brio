@@ -15,6 +15,12 @@ No comparte nada con Brío, la otra aplicación de este repositorio.
 Retirar el acceso a alguien: `update public.admins set active = false where name = 'Nombre';`
 Borrar un cliente con todo su historial: `delete from public.customers where code = 'ABCD2345';`
 
+## Wallet (opcional)
+
+El enlace de cada cliente (`/cliente/CODIGO`) lleva directo a «Añadir a Wallet» en iPhone y Android. Usa [WalletWallet](https://www.walletwallet.dev), que firma las tarjetas sin cuenta de Apple. Plan gratuito: 1.000 operaciones al mes entre tarjetas nuevas y cambios.
+
+Para activarlo, guarda su clave en Cloudflare: proyecto → Settings → Variables and Secrets → tipo **Secret**, nombre `WALLETWALLET_KEY`. Sin clave, el enlace abre la tarjeta web, que siempre está disponible en `/cliente/CODIGO?web`.
+
 ## Desarrollo
 
 - `npm run dev`: servidor local, con el `.env` de tu proyecto.

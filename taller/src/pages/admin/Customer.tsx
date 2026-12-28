@@ -4,7 +4,7 @@ import { CustomerForm } from '../../components/CustomerForm'
 import { LoyaltyCard } from '../../components/LoyaltyCard'
 import { QrSheet } from '../../components/Qr'
 import { Icon, LoadError, Loading, Plate, Sheet, useToast } from '../../components/ui'
-import { addStamp, AppError, cardUrl, getCustomer, getHistory, redeemReward, WORKSHOP, type Customer } from '../../lib/api'
+import { addStamp, AppError, cardUrl, getCustomer, getHistory, redeemReward, syncWallet, WORKSHOP, type Customer } from '../../lib/api'
 import { isToday, PAID, parseCode, plural, showCode, showLog, showPlate, showTime, useLoad, useTitle } from '../../lib/util'
 
 export default function CustomerPage() {
@@ -21,6 +21,18 @@ export default function CustomerPage() {
     return customer && { customer, history: history ?? [] }
   }, code ?? '')
   useTitle(`${data?.customer.name ?? 'Cliente'}. ${WORKSHOP}`)
+
+  // Cada cambio de la tarjeta (y cada vez que se abre la ficha) se lleva al Wallet
+  const loaded = data?.customer
+  const version = loaded && [loaded.code, loaded.cycle, loaded.stamps, loaded.name, loaded.plate].join('|')
+  useEffect(() => {
+    if (!version) return
+    let live = true
+    void syncWallet(version.split('|')[0]).then((ok) => {
+      if (!ok && live) toast('Guardado, pero la tarjeta del Wallet no se ha actualizado. Vuelve a abrir esta ficha para reintentarlo.', true)
+    })
+    return () => { live = false }
+  }, [version, toast])
 
   if (data === undefined) return error ? <LoadError message={error} retry={reload} /> : <Loading />
   if (data === null) return <div className="empty"><h1>No hay ningún cliente con ese código</h1><Link className="btn" to="/admin/clientes">Ver clientes</Link></div>
@@ -70,7 +82,7 @@ export default function CustomerPage() {
       {open === 'edit' && <CustomerForm customer={c} onClose={() => setOpen(null)}
         onDone={async () => { await reload(); setOpen(null); toast('Cambios guardados.') }} />}
       {open === 'qr' && <QrSheet title={c.name} url={cardUrl(c.code)} caption={showCode(c.code)}
-        hint="Escanéalo con la cámara del móvil para abrir la tarjeta." onClose={() => setOpen(null)} />}
+        hint="Escanéalo con la cámara del móvil para guardar la tarjeta." onClose={() => setOpen(null)} />}
     </>
   )
 }

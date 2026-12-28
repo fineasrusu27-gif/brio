@@ -81,6 +81,15 @@ export async function getDashboard() {
   return { customers, stampsThisMonth, pendingCount, pending: pending ?? [], used: used ?? [], recent: recent ?? [] }
 }
 
+/** Crea o pone al día la tarjeta del Wallet. Repetirla no tiene efecto si no ha cambiado nada. */
+export async function syncWallet(code: string): Promise<boolean> {
+  const { data } = await supabase.auth.getSession()
+  try {
+    const res = await fetch(`/api/wallet/${code}`, { method: 'POST', headers: { authorization: `Bearer ${data.session?.access_token}` } })
+    return res.ok
+  } catch { return false }
+}
+
 export const createCustomer = (name: string, plate: string, operation: string) =>
   run<string>(supabase.rpc('create_customer', { p_name: name, p_plate: plate, p_operation: operation }))
 export const updateCustomer = (code: string, name: string, plate: string) =>
