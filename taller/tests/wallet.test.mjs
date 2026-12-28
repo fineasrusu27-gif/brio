@@ -45,6 +45,10 @@ test('la tarjeta del Wallet se crea, sigue los sellos y no gasta de más', async
 
   await sync(code)
   assert.equal(pass().writes, 1, 'sin cambios no cuenta')
+  assert.equal(r.headers.get('x-wallet'), 'igual')
+  passes.set(serial, { writes: 1, body: { viejo: true } })
+  assert.equal((await open(`/cliente/${code}`)).headers.get('x-wallet'), 'actualizada')
+  assert.equal(pass().body.barcodeValue, `http://localhost:55410/cliente/${code}`)
   for (let n = 0; n < 3; n++) { await stamp(code, 1, n); await sync(code) }
   assert.equal(pass().body.secondaryFields.at(-1).value, 'Schimb gratuit!')
   assert.equal(pass().body.primaryFields[0].value.replace(/\s+/g, ''), '●●●★')

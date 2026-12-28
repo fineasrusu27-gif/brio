@@ -10,6 +10,8 @@ const PUBLIC = {
   SUPABASE_URL: 'https://htfpvguomrcdtdhqhemb.supabase.co',
   SUPABASE_KEY: 'sb_publishable_OQM9kew_7Kth47A15PaWHg_QfGtF6nb',
   WORKSHOP_NAME: 'Luca Zirbo',
+  // Dirección del QR de la tarjeta: siempre la misma, se entre por donde se entre
+  SITE: 'https://lucazirbo.pages.dev',
 }
 const PAID = 3
 const CODE = /^[A-HJ-NP-Z2-9]{8}$/
@@ -22,10 +24,10 @@ export default {
     const [, section, a, b] = url.pathname.split('/')
     if (section === 'cliente' && CODE.test(a?.toUpperCase()) && !url.searchParams.has('web')) return openCard(request, env, a.toUpperCase())
     if (section === 'api') {
-      if (a === 'alta' && request.method === 'POST') return join(request, env, url.origin)
+      if (a === 'alta' && request.method === 'POST') return join(request, env)
       if (a === 'wallet' && CODE.test(b) && request.method === 'DELETE') return removeCustomer(request, env, b)
       if (a !== 'wallet' || !CODE.test(b) || request.method !== 'POST') return json({ error: 'No existe' }, 404)
-      return syncCard(request, env, b, url.origin)
+      return syncCard(request, env, b)
     }
     return env.ASSETS.fetch(request)
   },
@@ -48,17 +50,20 @@ async function openCard(request, env, code) {
       const res = await supabase(env, 'rpc/get_card', null, { p_code: code })
       const card = res.ok ? await res.json() : null
       if (card?.wallet) {
+        // Se pone al día antes de enseñarla, por si cambió el diseño o falló un aviso. Sin cambios no gasta operaciones
+        const state = await wallet(env, 'PUT', `/${card.wallet}`, passBody(card, env))
+          .then((r) => (r?.unchanged ? 'igual' : 'actualizada'), (e) => { console.error('abrir', code, e.message); return `error ${e.message.slice(0, 8)}` })
         // Android va directo a Google Wallet; el resto, a la página de WalletWallet (que no existe en rumano)
         const to = /Android/i.test(request.headers.get('user-agent') ?? '')
           ? `https://api.walletwallet.dev/api/passes/${card.wallet}/google` : `https://pass.walletwallet.dev/p/${card.wallet}`
-        return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } })
+        return new Response(null, { status: 302, headers: { location: to, 'x-wallet': state, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } })
       }
     } catch { /* sin conexión con la base de datos: que lo explique la tarjeta web */ }
   }
   return env.ASSETS.fetch(request)
 }
 
-async function join(request, env, origin) {
+async function join(request, env) {
   const ip = request.headers.get('cf-connecting-ip') ?? ''
   if (env.SIGNUP_LIMIT && !(await env.SIGNUP_LIMIT.limit({ key: ip })).success) return json({ error: 'DEMASIADAS_ALTAS' }, 429)
   const { name, plate, operation } = await request.json().catch(() => ({}))
@@ -74,7 +79,7 @@ async function join(request, env, origin) {
     try {
       const card = await (await supabase(env, 'rpc/get_card', null, { p_code: code })).json()
       if (!card.wallet) {
-        const { serialNumber } = await wallet(env, 'POST', '', passBody(card, env, origin))
+        const { serialNumber } = await wallet(env, 'POST', '', passBody(card, env))
         const saved = await supabase(env, 'rpc/claim_wallet', null, { p_operation: operation, p_serial: serialNumber })
         if (!saved.ok) throw new Error(`claim_wallet ${saved.status}`)
       }
@@ -99,7 +104,7 @@ async function removeCustomer(request, env, code) {
   return json({ deleted: true })
 }
 
-async function syncCard(request, env, code, origin) {
+async function syncCard(request, env, code) {
   if (!env.WALLETWALLET_KEY) return json({ wallet: 'off' })
   const token = request.headers.get('authorization')
   if (!token) return json({ error: 'Sin sesión' }, 401)
@@ -111,7 +116,7 @@ async function syncCard(request, env, code, origin) {
     const res = await supabase(env, 'rpc/get_card', null, { p_code: code })
     if (!res.ok) throw new Error(`get_card ${res.status}`)
     const card = await res.json()
-    const pass = passBody(card, env, origin)
+    const pass = passBody(card, env)
     if (card.wallet) await wallet(env, 'PUT', `/${card.wallet}`, pass)
     else {
       const { serialNumber } = await wallet(env, 'POST', '', pass)
@@ -134,7 +139,7 @@ async function wallet(env, method, path, body) {
 }
 
 /** Depende solo de la tarjeta: con los mismos datos el cuerpo es idéntico y no gasta operaciones. */
-export function passBody(card, env, origin) {
+export function passBody(card, env) {
   const left = PAID - card.stamps
   const date = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Bucharest' })
   const history = card.history.slice(0, 8).map((h) => `${date.format(new Date(h.at))}: ${h.kind === 'stamp' ? 'schimb de ulei' : 'schimb gratuit'}`)
@@ -144,7 +149,7 @@ export function passBody(card, env, origin) {
     description: `Card pentru schimburi de ulei la ${env.WORKSHOP_NAME}`,
     colorPreset: 'dark',
     barcodeFormat: 'QR',
-    barcodeValue: `${origin}/cliente/${card.code}`,
+    barcodeValue: `${env.SITE}/cliente/${card.code}`,
     barcodeAltText: `${card.code.slice(0, 4)}-${card.code.slice(4)}`,
     // Arriba a la derecha es lo único que se ve con las tarjetas apiladas
     headerFields: [{ label: 'Ștampile', value: `${card.stamps} / ${PAID}` }],

@@ -56,7 +56,7 @@ export function provider() {
 
 /** Reparte como Cloudflare: /api y /cliente pasan por el Worker; el resto son archivos. */
 export function web(dir, vars = {}) {
-  const env = { SUPABASE_URL: API, SUPABASE_KEY: ANON, WORKSHOP_NAME: 'Taller Norte', WALLET_API: 'http://localhost:55420', ...vars }
+  const env = { SUPABASE_URL: API, SUPABASE_KEY: ANON, WORKSHOP_NAME: 'Taller Norte', SITE: WEB, WALLET_API: 'http://localhost:55420', ...vars }
   return http.createServer(async (req, res) => {
     if (/^\/(api|cliente)\//.test(req.url)) {
       let assets = false
