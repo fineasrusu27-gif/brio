@@ -1,0 +1,30 @@
+{
+  "name": "taller-fidelizacion",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "bash tests/run.sh",
+    "demo": "vite build --config demo/vite.config.ts && cp demo/index.html dist-demo/"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "qr-scanner": "^1.4.2",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

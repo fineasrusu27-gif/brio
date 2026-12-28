@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta del taller: demo</title>
+<meta name="claude:search" content="Demo interactiva de una tarjeta de fidelización digital para cambios de aceite. Dos móviles conectados, el del taller y el del cliente: se escanea el QR, se añaden sellos y se canjea el cambio gratis. Debajo se ven las llamadas a la API en directo, el modelo de datos y los permisos. Aspecto blanco, minimalista, con azul petróleo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111314;--muted:#5c6366;--line:#dfe4e5;--accent:#0b5563;--soft:#e8f0f1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}ol,ul{list-style:none}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.035em;font-weight:650;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;letter-spacing:-.03em;font-weight:650;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;letter-spacing:-.01em}
+.in{max-width:1180px;margin:0 auto;padding:0 20px}
+.lead{max-width:60ch;color:var(--muted);font-size:17px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;padding:0 16px;border:1px solid #c9cfd1;border-radius:10px;background:#fff;font-weight:500}
+button:hover{border-color:var(--muted)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,pre{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}code{overflow-wrap:anywhere}
+
+.top{padding:40px 0 28px}.top .in{display:grid;gap:12px}
+.stage{background:var(--accent);padding:28px 0 36px}
+.stage .in{display:grid;grid-template-columns:repeat(2,minmax(0,375px)) minmax(0,1fr);gap:24px 28px;align-items:start}
+.phone{display:grid;gap:10px}.phone b{color:#fff;font-weight:600}
+.phone iframe{display:block;width:100%;height:700px;border:0;border-radius:22px;background:#f7f8f8}
+.try{color:#fff;display:grid;gap:18px;align-content:start;padding-top:34px}
+.try h2{font-size:24px}.try ol{display:grid;gap:14px}
+.try li{padding-top:14px;border-top:1px solid #ffffff3d;color:#dbe8ea}.try li strong{display:block;color:#fff}
+.try button{justify-self:start;background:none;border-color:#ffffff80;color:#fff}.try button:hover{border-color:#fff}
+.try .note{font-size:14px;color:#c6d9dd}
+.switch{display:none}
+
+.band{padding:56px 0}.band .in{display:grid;gap:24px}.band header{display:grid;gap:8px}
+.tint{background:#f3f6f6}
+.api{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
+.tests{display:grid;gap:10px}.tests button{text-align:left;padding:12px 16px;display:grid;gap:2px}.tests span{font-weight:400;font-size:14px;color:var(--muted)}
+.log{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.log>p{padding:14px 16px;color:var(--muted);font-size:14px}
+.log ul{max-height:520px;overflow-y:auto}
+.log li{border-top:1px solid var(--line)}
+.log summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 16px;cursor:pointer;list-style:none}
+.log summary::-webkit-details-marker{display:none}.log summary:hover{background:#f7f9f9}
+.log summary code{grid-column:1/-1;color:var(--muted)}
+.st{font-size:14px;font-weight:600;color:var(--accent)}.st.bad{color:#a3262a}
+.log pre{margin:0;padding:4px 16px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.tables{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px}
+.tables section{padding:20px;display:grid;gap:12px;align-content:start}.tables section+section{border-left:1px solid var(--line)}
+.tables p{font-size:15px;color:var(--muted)}
+.tables li{padding:7px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.tables li code{display:block;color:var(--ink)}
+.fn{display:grid}.fn>div{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,2.2fr);gap:4px 24px;padding:14px 0;border-top:1px solid var(--line)}
+.fn>div:last-child{border-bottom:1px solid var(--line)}.fn code{font-weight:600}.fn em{font-style:normal;font-weight:600;color:var(--accent);font-size:15px}
+#say{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:12px 16px;border-radius:10px;background:var(--ink);color:#fff;font-size:15px}#say:empty{display:none}
+@media(max-width:1000px){.stage .in{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:center}.try{grid-column:1/-1;padding-top:0}.try ol{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.tables{grid-template-columns:repeat(2,minmax(0,1fr))}.tables section:nth-child(3){border-left:0}.tables section:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:680px){
+.top{padding:28px 0 20px}.stage{padding-top:16px}.stage .in{grid-template-columns:minmax(0,1fr)}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#ffffff24}
+.switch button{border:0;background:none;color:#fff}.switch [aria-pressed=true]{background:#fff;color:var(--accent);font-weight:600}
+.phone b{display:none}.phone iframe{height:min(700px,78svh)}
+.phone.off{position:absolute;visibility:hidden;width:calc(100% - 40px)}
+.api,.try ol,.tables{grid-template-columns:minmax(0,1fr)}.tables section+section{border-left:0;border-top:1px solid var(--line)}
+.fn>div{grid-template-columns:minmax(0,1fr)}.band{padding:44px 0}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <h1>Tarjeta digital de cambios de aceite</h1>
+  <p class="lead">Pruébala como si ya estuviera en marcha: lo que hagas en el móvil del taller aparece en el del cliente.</p>
+</div></div>
+
+<div class="stage"><div class="in">
+  <div class="switch" role="group" aria-label="Elegir móvil">
+    <button id="sw-taller" aria-pressed="true">Taller</button><button id="sw-cliente" aria-pressed="false">Cliente</button>
+  </div>
+  <div class="phone" id="p-taller"><b>Móvil del taller</b><iframe id="taller" title="Panel del taller"></iframe></div>
+  <div class="phone off" id="p-cliente"><b>Móvil del cliente</b><iframe id="cliente" title="Tarjeta del cliente"></iframe></div>
+  <div class="try">
+    <h2>Qué probar</h2>
+    <ol>
+      <li><strong>Escanea a Carmen</strong>Pulsa «ESCANEAR CLIENTE». La cámara simulada enfoca el QR del móvil del cliente.</li>
+      <li><strong>Añade dos sellos</strong>Ya tiene dos. Con el cuarto, su tarjeta cambia de color y avisa del premio.</li>
+      <li><strong>Canjea el cambio gratis</strong>La tarjeta vuelve a cero y el canje queda en el historial.</li>
+      <li><strong>Crea un cliente</strong>En «Clientes». El otro móvil pasa a mostrar la tarjeta del cliente que abras.</li>
+    </ol>
+    <button id="reset">Empezar de nuevo</button>
+    <p class="note">Los clientes son inventados y nada se guarda. Aquí no funcionan la cámara real, imprimir ni, según el navegador, compartir. Si cierras sesión, entra con cualquier correo y contraseña.</p>
+  </div>
+</div></div>
+
+<div class="band"><div class="in">
+  <header><h2>La API, en directo</h2>
+  <p class="lead">Cada pulsación en los móviles es una petición. Tócala para ver qué se envía y qué responde. En esta página contesta un servidor simulado; el definitivo será Supabase.</p></header>
+  <div class="api">
+    <div class="tests">
+      <h3>Intenta hacer trampa</h3>
+      <button data-t="anon">Añadir un sello sin iniciar sesión<span>Lo que haría un cliente con conocimientos técnicos</span></button>
+      <button data-t="repeat">Pulsar dos veces «Añadir sello»<span>La misma operación, enviada dos veces</span></button>
+      <button data-t="stale">Sellar desde dos móviles a la vez<span>El segundo trabaja con una ficha desfasada</span></button>
+      <button data-t="redeem">Canjear dos veces el mismo premio<span>Completa la tarjeta y lo intenta de nuevo</span></button>
+    </div>
+    <div class="log"><p>Peticiones, de la más reciente a la más antigua. La tarjeta del cliente se consulta cada 5 segundos; solo se anota si ha cambiado.</p><ul id="log"></ul></div>
+  </div>
+</div></div>
+
+<div class="band tint"><div class="in">
+  <header><h2>El modelo: cuatro tablas</h2>
+  <p class="lead">Nadie escribe en ellas directamente, ni siquiera el taller. Solo cambian a través de las funciones de la API.</p></header>
+  <div class="tables" id="tables" style="background:#fff"></div>
+</div></div>
+
+<div class="band"><div class="in">
+  <header><h2>Quién puede hacer qué</h2></header>
+  <div class="fn" id="fn"></div>
+</div></div>
+<div id="say" role="status"></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id)
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+const DAY = 864e5
+const ago = (d) => new Date(Date.now() - d * DAY).toISOString()
+const uuid = () => crypto.randomUUID()
+
+// ── Datos de ejemplo ──
+const seed = () => {
+  const db = { customers: [], stamps: [], rewards: [] }
+  const add = (code, name, plate, days, redeemed = []) => {
+    const c = { id: uuid(), code, name, plate, cycle: 1, created_at: ago(days[0] ?? 0), operation_id: uuid() }
+    db.customers.push(c)
+    days.forEach((d, i) => {
+      db.stamps.push({ id: uuid(), customer_id: c.id, cycle: c.cycle, position: i % 4 + 1, created_at: ago(d), admin: i % 3 ? 'Ana' : 'Luis', operation_id: uuid() })
+      if (i % 4 === 3) {
+        const r = { id: uuid(), customer_id: c.id, cycle: c.cycle, redeemed_at: null, admin: null, operation_id: null }
+        db.rewards.push(r)
+        const at = redeemed.shift()
+        if (at !== undefined) { Object.assign(r, { redeemed_at: ago(at), admin: 'Ana', operation_id: uuid() }); c.cycle++ }
+      }
+    })
+  }
+  add('CARMEN24', 'Carmen Ortega', '4821LKM', [212, 9.1])
+  add('PQ7H3MVX', 'Javier Molina', '7305JTB', [640, 455, 270, 21.2])
+  add('W4KD8RNE', 'Nuria Campos', '1198MFD', [910, 730, 540, 350, 40.3], [161.2])
+  add('T9BZ2GLA', 'Transportes Vega', '6640KCS', [95.1, 61.3, 5.2])
+  add('H6YU3CPF', 'Andrés Peña', null, [2.3])
+  return db
+}
+let db = seed()
+
+
+// ── Las mismas reglas que las funciones de la base de datos ──
+class Fail extends Error { constructor(m, status = 400) { super(m); this.status = status } }
+const stampsOf = (c, cycle = c.cycle) => db.stamps.filter((s) => s.customer_id === c.id && s.cycle === cycle)
+const find = (code) => { const c = db.customers.find((x) => x.code === code); if (!c) throw new Fail('CLIENTE_NO_ENCONTRADO'); return c }
+const clean = (p) => (p ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '') || null
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const overview = (c) => {
+  const all = db.stamps.filter((s) => s.customer_id === c.id), rs = db.rewards.filter((r) => r.customer_id === c.id)
+  return { id: c.id, code: c.code, name: c.name, plate: c.plate, cycle: c.cycle, created_at: c.created_at, stamps: stampsOf(c).length,
+    total_changes: all.length + rs.filter((r) => r.redeemed_at).length, last_stamp_at: all.map((s) => s.created_at).sort().pop() ?? null, reward_pending: rs.some((r) => !r.redeemed_at) }
+}
+const activity = () => {
+  const who = Object.fromEntries(db.customers.map((c) => [c.id, c]))
+  const row = (x, kind, at) => ({ id: x.id, kind, at, admin: x.admin, cycle: x.cycle, code: who[x.customer_id].code, customer: who[x.customer_id].name, plate: who[x.customer_id].plate })
+  return [...db.stamps.map((s) => row(s, 'stamp', s.created_at)), ...db.rewards.filter((r) => r.redeemed_at).map((r) => row(r, 'redeem', r.redeemed_at))].sort((a, b) => b.at.localeCompare(a.at))
+}
+const checkName = (n) => { n = (n ?? '').trim().replace(/\s+/g, ' '); if (!n || n.length > 80) throw new Fail('customers_name_check'); return n }
+const checkPlate = (p, self) => {
+  p = clean(p)
+  if (p && !/^[A-Z0-9]{2,12}$/.test(p)) throw new Fail('customers_plate_check')
+  if (p && db.customers.some((c) => c.plate === p && c !== self)) throw new Fail('customers_plate_key', 409)
+  return p
+}
+const rpc = {
+  get_card({ p_code }) {
+    const c = db.customers.find((x) => x.code === p_code.toUpperCase())
+    return c ? { code: c.code, name: c.name.split(' ')[0], plate: c.plate, stamps: stampsOf(c).length, history: activity().filter((a) => a.code === c.code).map(({ kind, at }) => ({ kind, at })) } : null
+  },
+  search_customers({ p_query, p_offset = 0 }) {
+    const q = fold(p_query.trim()), p = clean(p_query)
+    return db.customers.filter((c) => fold(c.name).includes(q) || (p && (c.plate?.includes(p) || c.code === p))).map(overview)
+      .sort((a, b) => (b.last_stamp_at ?? b.created_at).localeCompare(a.last_stamp_at ?? a.created_at)).slice(p_offset, p_offset + 50)
+  },
+  create_customer({ p_name, p_plate, p_operation }) {
+    const old = db.customers.find((c) => c.operation_id === p_operation)
+    if (old) return old.code
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    const code = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => abc[b & 31]).join('')
+    db.customers.push({ id: uuid(), code, name: checkName(p_name), plate: checkPlate(p_plate), cycle: 1, created_at: ago(0), operation_id: p_operation })
+    return code
+  },
+  update_customer({ p_code, p_name, p_plate }) { const c = find(p_code); Object.assign(c, { name: checkName(p_name), plate: checkPlate(p_plate, c) }) },
+  add_stamp({ p_code, p_operation, p_cycle, p_stamps }, admin) {
+    const c = find(p_code)
+    if (db.stamps.some((s) => s.operation_id === p_operation)) return
+    const n = stampsOf(c).length
+    if (c.cycle !== p_cycle || n !== p_stamps) throw new Fail('TARJETA_CAMBIADA')
+    if (n >= 4) throw new Fail('RECOMPENSA_PENDIENTE')
+    db.stamps.push({ id: uuid(), customer_id: c.id, cycle: c.cycle, position: n + 1, created_at: ago(0), admin, operation_id: p_operation })
+    if (n === 3) db.rewards.push({ id: uuid(), customer_id: c.id, cycle: c.cycle, redeemed_at: null, admin: null, operation_id: null })
+  },
+  redeem_reward({ p_code, p_operation, p_cycle }, admin) {
+    const c = find(p_code)
+    if (db.rewards.some((r) => r.operation_id === p_operation)) return
+    const r = db.rewards.find((x) => x.customer_id === c.id && x.cycle === p_cycle && !x.redeemed_at)
+    if (!r) throw new Fail('RECOMPENSA_NO_DISPONIBLE')
+    Object.assign(r, { redeemed_at: ago(0), admin, operation_id: p_operation })
+    c.cycle++
+  },
+}
+
+// ── Peticiones con el formato de Supabase ──
+function handle(method, url, body, admin) {
+  const u = new URL(url), q = u.searchParams, path = u.pathname
+  if (path === '/auth/v1/token') {
+    const part = (o) => btoa(JSON.stringify(o)).replace(/=+$/, ''), exp = Math.floor(Date.now() / 1000) + 2592000
+    return { status: 200, body: { access_token: `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: 'u-ana', role: 'authenticated', exp })}.demo`, refresh_token: 'demo', token_type: 'bearer', expires_in: 2592000, expires_at: exp, user: { id: 'u-ana', email: body?.email } } }
+  }
+  if (path === '/auth/v1/logout') return { status: 204 }
+  try {
+    const name = path.split('/').pop()
+    if (path.includes('/rpc/')) {
+      if (!admin && name !== 'get_card') throw new Fail(`permission denied for function ${name}`, 401)
+      const data = rpc[name](body, admin)
+      return data === undefined ? { status: 204 } : { status: 200, body: data }
+    }
+    if (!admin) throw new Fail(`permission denied for table ${name}`, 401)
+    let rows = { admins: () => [{ active: true }], customers: () => db.customers, stamps: () => db.stamps, rewards: () => db.rewards, customer_overview: () => db.customers.map(overview), activity }[name]()
+    for (const [k, v] of q) {
+      if (k === 'user_id' || k === 'select' || k === 'order' || k === 'limit') continue
+      const [op, val] = [v.slice(0, v.indexOf('.')), v.slice(v.indexOf('.') + 1)]
+      rows = rows.filter((r) => op === 'eq' ? String(r[k]) === val : op === 'gte' ? r[k] >= val : r[k] === null)
+    }
+    if (name === 'customer_overview') rows.sort((a, b) => (b.last_stamp_at ?? '').localeCompare(a.last_stamp_at ?? ''))
+    const total = rows.length
+    if (q.has('limit')) rows = rows.slice(0, +q.get('limit'))
+    return { status: 200, headers: { 'content-range': `*/${total}` }, body: rows }
+  } catch (e) {
+    if (!(e instanceof Fail)) throw e
+    return { status: e.status, body: { code: e.status === 401 ? '42501' : 'P0001', message: e.message } }
+  }
+}
+
+// ── Registro ──
+const SAYS = { add_stamp: 'Añadir sello', redeem_reward: 'Canjear cambio gratis', create_customer: 'Crear cliente', update_customer: 'Editar cliente', search_customers: 'Buscar clientes', get_card: 'El cliente ve su tarjeta',
+  customer_overview: 'Leer ficha', activity: 'Leer historial', admins: 'Comprobar que es administrador', customers: 'Contar clientes', stamps: 'Contar sellos del mes', rewards: 'Contar premios pendientes', token: 'Iniciar sesión', logout: 'Cerrar sesión' }
+let entries = [], n = 0
+function record(method, url, body, reply, title) {
+  const u = new URL(url), name = u.pathname.split('/').pop()
+  const hide = (o) => o && JSON.stringify(o, (k, v) => /password|token/.test(k) ? '…' : v, 2)
+  entries.unshift({ id: ++n, title: title ?? SAYS[name] ?? name, line: `${method} ${u.pathname}${decodeURIComponent(u.search)}`, sent: hide(body), status: reply.status, got: hide(reply.body) ?? (reply.status === 204 ? 'Hecho, sin contenido' : '') })
+  entries = entries.slice(0, 60)
+  const li = document.createElement('li'), e = entries[0]
+  const cut = e.got.length > 1500 ? e.got.slice(0, 1500) + '\n…' : e.got
+  li.innerHTML = `<details><summary><strong>${esc(e.title)}</strong><span class="st ${e.status >= 400 ? 'bad' : ''}">${e.status >= 400 ? 'Rechazada' : 'Correcta'} · ${e.status}</span><code>${esc(e.line)}</code></summary><pre>${e.sent ? `Se envía\n${esc(e.sent)}\n\n` : ''}Responde\n${esc(cut)}</pre></details>`
+  $('log').prepend(li)
+  while ($('log').children.length > 60) $('log').lastChild.remove()
+  return li
+}
+
+// ── Los dos móviles ──
+const frames = { taller: $('taller'), cliente: $('cliente') }
+const send = (who, m) => frames[who].contentWindow.postMessage(m, '*')
+let current = 'CARMEN24', lastCard = ''
+const cardUrl = () => `https://taller.example/cliente/${current}`
+let quiet
+function say(t) { $('say').textContent = t; clearTimeout(quiet); quiet = setTimeout(() => { $('say').textContent = '' }, 4000) }
+
+addEventListener('message', (e) => {
+  const who = Object.keys(frames).find((k) => frames[k].contentWindow === e.source)
+  if (!who) return
+  const m = e.data
+  if (m.type === 'ready' && who === 'taller') send('taller', { type: 'qr', url: cardUrl() })
+  if (m.type === 'print') say('Imprimir está desactivado en la demo.')
+  if (m.type !== 'fetch') return
+  const reply = handle(m.method, m.url, m.body, who === 'taller' ? 'Ana' : null)
+  const u = new URL(m.url)
+  if (u.pathname.endsWith('/get_card')) {
+    const now = JSON.stringify(reply.body)
+    if (now !== lastCard) record(m.method, m.url, m.body, reply)
+    lastCard = now
+  } else record(m.method, m.url, m.body, reply)
+  setTimeout(() => e.source.postMessage({ type: 'reply', id: m.id, reply }, '*'), 90)
+  // El móvil del cliente enseña la tarjeta del cliente que se abre en el panel
+  const opened = who === 'taller' && u.pathname.endsWith('/customer_overview') && u.searchParams.get('code')?.slice(3)
+  if (opened && opened !== current && db.customers.some((c) => c.code === opened)) {
+    current = opened
+    send('cliente', { type: 'go', path: `/cliente/${opened}` })
+    send('taller', { type: 'qr', url: cardUrl() })
+  }
+})
+
+function show(who) {
+  for (const k of ['taller', 'cliente']) { $(`p-${k}`).classList.toggle('off', k !== who); $(`sw-${k}`).setAttribute('aria-pressed', k === who) }
+}
+$('sw-taller').onclick = () => show('taller')
+$('sw-cliente').onclick = () => show('cliente')
+$('reset').onclick = () => {
+  db = seed(); current = 'CARMEN24'; lastCard = ''; $('log').textContent = ''
+  send('taller', { type: 'qr', url: cardUrl() })
+  send('taller', { type: 'go', path: '/admin' })
+  send('taller', { type: 'go', path: '/admin/dashboard' })
+  send('cliente', { type: 'go', path: '/' })
+  send('cliente', { type: 'go', path: '/cliente/CARMEN24' })
+}
+
+// ── Pruebas de la API, siempre sobre un cliente aparte para no alterar lo que se está probando ──
+const call = (fn, body, admin, title) => { const url = `https://demo.supabase.co/rest/v1/rpc/${fn}`; const r = handle('POST', url, body, admin); return record('POST', url, body, r, title) }
+const TESTS = {
+  anon: (c) => call('add_stamp', { p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: 0 }, null, 'Añadir sello sin sesión'),
+  repeat: (c) => { const b = { p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: 0 }; call('add_stamp', b, 'Ana', 'Primera pulsación'); call('add_stamp', b, 'Ana', 'Segunda pulsación, misma operación'); return call('get_card', { p_code: c }, null, 'Resultado: un solo sello') },
+  stale: (c) => { call('add_stamp', { p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: 0 }, 'Ana', 'Sello desde el móvil de Ana'); return call('add_stamp', { p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: 0 }, 'Luis', 'Sello desde el móvil de Luis') },
+  redeem: (c) => { for (let i = 0; i < 4; i++) rpc.add_stamp({ p_code: c, p_operation: uuid(), p_cycle: 1, p_stamps: i }, 'Ana'); call('redeem_reward', { p_code: c, p_operation: uuid(), p_cycle: 1 }, 'Ana', 'Primer canje'); return call('redeem_reward', { p_code: c, p_operation: uuid(), p_cycle: 1 }, 'Ana', 'Segundo canje') },
+}
+for (const b of document.querySelectorAll('[data-t]')) b.onclick = () => {
+  const keep = db
+  db = structuredClone(db)
+  const code = rpc.create_customer({ p_name: 'Cliente de prueba', p_plate: '', p_operation: uuid() })
+  const li = TESTS[b.dataset.t](code)
+  db = keep
+  li.querySelector('details').open = true
+  $('log').scrollTop = 0
+  if (innerWidth <= 680) $('log').parentElement.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
+}
+
+// ── Modelo y permisos ──
+$('tables').innerHTML = [
+  ['Clientes', 'customers', 'Una tarjeta por cliente.', [['code', 'código único, el que va en el QR'], ['name', 'nombre'], ['plate', 'matrícula, opcional y sin repetir'], ['cycle', 'número de tarjeta en curso']]],
+  ['Sellos', 'stamps', 'Uno por cada cambio de aceite pagado.', [['position', 'del 1 al 4, sin repetirse en la tarjeta'], ['created_at', 'fecha y hora'], ['created_by', 'quién lo añadió'], ['operation_id', 'evita duplicados']]],
+  ['Recompensas', 'rewards', 'Se crea sola con el cuarto sello.', [['unlocked_at', 'cuándo se consiguió'], ['redeemed_at', 'cuándo se canjeó'], ['redeemed_by', 'quién confirmó el canje'], ['cycle', 'una sola por tarjeta']]],
+  ['Administradores', 'admins', 'Quién puede entrar en el panel.', [['user_id', 'cuenta de acceso'], ['name', 'nombre que sale en el historial'], ['active', 'permite retirar el acceso']]],
+].map(([t, k, d, f]) => `<section><h3>${t} <code>${k}</code></h3><p>${d}</p><ul>${f.map(([a, b]) => `<li><code>${a}</code>${b}</li>`).join('')}</ul></section>`).join('')
+$('fn').innerHTML = [
+  ['get_card', 'Ver una tarjeta con su código: nombre de pila, matrícula, sellos e historial.', 'Quien tenga el código'],
+  ['search_customers', 'Buscar clientes por nombre, matrícula o código.', 'Solo el taller'],
+  ['create_customer', 'Dar de alta a un cliente y generar su código único.', 'Solo el taller'],
+  ['update_customer', 'Corregir el nombre o la matrícula.', 'Solo el taller'],
+  ['add_stamp', 'Añadir un sello. Con el cuarto se desbloquea el premio.', 'Solo el taller'],
+  ['redeem_reward', 'Canjear el premio una única vez y empezar otra tarjeta.', 'Solo el taller'],
+].map(([a, b, c]) => `<div><code>${a}</code><span>${b}</span><em>${c}</em></div>`).join('')
+
+// ── Arranque; si la página se actualiza, se conserva lo que se estaba probando ──
+const hot = window.claude?.hot
+hot?.snapshot?.(() => ({ db, current }))
+const start = (d) => {
+  if (d?.db) { db = d.db; current = d.current }
+  frames.taller.src = 'app.html#taller'
+  frames.cliente.src = 'app.html#cliente'
+  if (current !== 'CARMEN24') frames.cliente.onload = () => setTimeout(() => send('cliente', { type: 'go', path: `/cliente/${current}` }), 300)
+}
+hot?.ready ? hot.ready(start) : start({})
+}
+</script>
+</body>
+</html>

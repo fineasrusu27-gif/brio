@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-test
+dist-demo
+.env
+.env.*
+!.env.example
+.wrangler

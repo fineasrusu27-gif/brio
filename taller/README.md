@@ -1,0 +1,22 @@
+# Tarjeta de fidelización para taller
+
+Cuatro cambios de aceite pagados y el siguiente es gratis. React + Vite en el navegador; Supabase como base de datos, acceso y API.
+No comparte nada con Brío, la otra aplicación de este repositorio.
+
+## Puesta en marcha
+
+1. Crea un proyecto **nuevo** en Supabase (no uses el de Brío).
+2. En **SQL Editor**, ejecuta `supabase/migrations/20261228000000_fidelizacion.sql`.
+3. En **Authentication → Users**, crea el usuario del mecánico con correo y contraseña. Desactiva el registro público en la configuración de Authentication.
+4. En **SQL Editor**, dale acceso: `select private.make_admin('correo@taller.es', 'Nombre');`
+5. Copia `.env.example` como `.env` y rellénalo. Decide `VITE_PUBLIC_URL` antes de imprimir ningún QR: es la dirección que llevan dentro.
+6. `npm install` y `npm run build`. Publica `dist/` con https (sin https no hay cámara). Para Cloudflare: `npx wrangler deploy`. En otro alojamiento, redirige todas las rutas a `index.html`.
+
+Retirar el acceso a alguien: `update public.admins set active = false where name = 'Nombre';`
+Borrar un cliente con todo su historial: `delete from public.customers where code = 'ABCD2345';`
+
+## Desarrollo
+
+- `npm run dev`: servidor local, con el `.env` de tu proyecto.
+- `npm test`: levanta Postgres, Auth y la API de Supabase con Docker y prueba permisos, concurrencia y los flujos completos en Chromium con una cámara simulada. Necesita Docker, ffmpeg y Playwright.
+- `npm run demo`: genera en `dist-demo/` la demo interactiva, con un servidor simulado en el navegador.
