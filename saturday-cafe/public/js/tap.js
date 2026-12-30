@@ -18,5 +18,5 @@ let lab; const hidden = () => {
   lab.click();
 };
 /* Con el clic y no al apoyar el dedo: así no vibra al deslizar. Los lienzos de los juegos ya llevan la suya */
-if (canTap) document.addEventListener('click', e => { if (!e.isTrusted || !on() || e.target.className === 'hap') return; const b = e.target.closest?.(HIT); if (!b || b.tagName === 'CANVAS') return; try { canVib ? navigator.vibrate(35) : hidden(); } catch {} }, true);
+if (canTap) document.addEventListener('click', e => { if (!e.isTrusted || !on() || e.target.className === 'hap') return; const b = e.target.closest?.(HIT); if (!b || b.tagName === 'CANVAS') return; try { canVib ? navigator.vibrate(24) : hidden(); } catch {} }, true);
 if (iphone) { let due; const soon = () => { due ||= requestAnimationFrame(() => { due = 0; cover(); }); }; new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); subscribe(soon); soon(); }

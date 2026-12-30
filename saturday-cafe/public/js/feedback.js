@@ -1,11 +1,16 @@
-// «Deja tu feedback»: sale en medio, como la racha, al abrir la app mientras la petición esté abierta, y siempre desde los avisos. Nadie sabe quién escribe qué
+// «Deja tu feedback»: sale en medio, como la racha, al abrir la app mientras la petición esté abierta, y en pequeño en Inicio. Nadie sabe quién escribe qué
 import { html, useState, useEffect, toast, overlay, sheet, closeSheet, asis, ask, toDate, loc, Icon } from './lib.js';
 import { api } from './store.js';
 import { circle, refresh, say } from './social.js';
 import { Pop } from './streak.js';
 /* Una vez cada vez que se abre la app. Volver a ella tras un minuto fuera también es abrirla */
-let draft = '', shown = false, left = 0, show = () => {}; export const leaveFeedback = () => show();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') left = Date.now(); else if (left && Date.now() - left > 6e4) shown = false; });
+let draft = '', shown = false, hid = false, left = 0, show = () => {};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') left = Date.now(); else if (left && Date.now() - left > 6e4) shown = hid = false; });
+/* La pequeña de Inicio: se quita con la X y vuelve la próxima vez que se abre la app */
+export function VoiceNote() {
+  const [, tick] = useState(0); if (!circle.asking || hid) return null;
+  return html`<section class="notes" aria-label="Feedback"><div class="note1"><button class="grow by" onClick=${() => show()}><i class="face"><${Icon} n="chat" s=${18} /></i><span><b>Deja tu feedback</b><small>Es anónimo</small></span></button><button class="ib" aria-label="Quitar aviso" onClick=${() => { hid = true; tick(n => n + 1); }}><${Icon} n="close" s=${16} /></button></div></section>`;
+}
 export function VoicePop({ auto }) {
   const [on, set] = useState(false), [t, setT] = useState(draft), [busy, setB] = useState(false), [err, setE] = useState(''); show = () => { shown = true; setE(''); set(true); };
   /* Espera a que no haya nada más en pantalla: la intro y la racha van antes */

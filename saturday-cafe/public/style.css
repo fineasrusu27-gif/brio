@@ -345,3 +345,7 @@ body::before{content:"";position:fixed;z-index:15;inset:0 0 auto;height:calc(env
 .note1.vip{border-color:rgba(217,184,114,.55);background:linear-gradient(100deg,rgba(217,184,114,.2),rgba(217,184,114,.05))}.note1.vip small i{font-style:normal;color:#e6c987}
 /* Inicio: hoy en grande y los otros días en cuadraditos */
 .dayh,.days h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.03em}.feed>.dim{margin:0}.days{display:grid;gap:24px;min-width:0;max-width:520px;margin-top:10px}.days section{min-width:0}.strip{display:flex;gap:8px;margin:10px -22px 0;padding:0 22px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:22px}.strip::-webkit-scrollbar{display:none}.strip .cell{flex:0 0 min(30%,150px);scroll-snap-align:start}.strip .cell>.face{position:absolute;left:7px;top:7px;width:26px;height:26px;font-size:11px;z-index:1}
+/* Cambiar de página es al momento: nada entra deslizándose ni rebota, tampoco al bajar */
+[data-nav] .page,[data-nav] .page>*,.page :is(.shot,.post,.tile,.note1,.startc,.sq,.cell,.on),.page .faces button,.nav .blob em,.nav button[aria-current]:not(.mid) .i{animation:none}
+.page :is(.fact,.sec),.wk+.wk{animation:none!important}
+.nav .blob{transition-duration:.18s;transition-timing-function:ease-out}
