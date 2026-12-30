@@ -18,6 +18,7 @@ import { Ask } from './views/ask.js';
 import { NewsPill } from './news.js';
 import { StreakPop } from './streak.js';
 import { VoicePop } from './feedback.js';
+import './tap.js';
 import { Single, Friends, Person, Invite, Reports } from './views/wall.js';
 import { LEMA } from './lema.js';
 import { Codes } from './views/gifts.js';

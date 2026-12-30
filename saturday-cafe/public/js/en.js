@@ -1509,6 +1509,7 @@ Mi taza ideal|My ideal cup
 Lo que suelo buscar en una taza.|What I usually look for in a cup.
 Sonido en cada paso|Sound at each step
 Vibración en cada paso|Vibration at each step
+Vibración al tocar|Vibration on tap
 Animación al abrir|Opening animation
 Ver la animación|Play the animation
 Cuenta|Account
