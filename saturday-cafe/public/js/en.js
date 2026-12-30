@@ -506,6 +506,10 @@ Eliminar mensaje|Delete message
 Nuevo|New
 Feedback|Feedback
 Es anónimo|It’s anonymous
+Está en Inicio. Es anónimo.|It’s on Home. It’s anonymous.
+Se apaga en Perfil, en Ajustes.|Turn it off in Profile, under Settings.
+Todo más tranquilo|Everything calmer
+Las páginas cambian al momento, sin deslizarse.|Pages change instantly, without sliding.
 Feedback anónimo|Anonymous feedback
 1 mensaje nuevo|1 new message
 1 mensaje anónimo|1 anonymous message
