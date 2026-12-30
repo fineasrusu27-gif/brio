@@ -349,3 +349,5 @@ body::before{content:"";position:fixed;z-index:15;inset:0 0 auto;height:calc(env
 [data-nav] .page,[data-nav] .page>*,.page :is(.shot,.post,.tile,.note1,.startc,.sq,.cell,.on),.page .faces button,.nav .blob em,.nav button[aria-current]:not(.mid) .i{animation:none}
 .page :is(.fact,.sec),.wk+.wk{animation:none!important}
 .nav .blob{transition-duration:.18s;transition-timing-function:ease-out}
+/* El lema va arriba en todas las páginas: blanco y con la letra suelta, que en gris y apretada se veía borrosa */
+.banner{margin:0 0 4px;padding:4px 0;color:#fff;font-size:13px;font-weight:600;line-height:1.4;letter-spacing:0}

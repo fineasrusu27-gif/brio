@@ -16,7 +16,7 @@ export function Home() {
   const [, again] = useState(0); // al volver otro día, cambian la semana y la curiosidad
   useEffect(() => { const f = () => document.visibilityState === 'visible' && again(n => n + 1); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
   const P = prefs(), who = asis(myName().split(/\s+/)[0]), hi = tr(who ? `Hola, ${who}, ¿qué te preparas hoy?` : 'Hola, ¿qué te preparas hoy?'), cut = hi.indexOf(', ', who ? hi.indexOf(who) + who.length : 0) + 2; // el saludo, más apagado que la pregunta
-  const top = html`<p class="banner" lang="en">see you on saturday?</p><${Head} noBack><${Bell} /><//>`, h1 = html`<h1><span>${asis(hi.slice(0, cut))}</span>${asis(hi.slice(cut))}</h1>`;
+  const top = html`<${Head} noBack><${Bell} /><//>`, h1 = html`<h1><span>${asis(hi.slice(0, cut))}</span>${asis(hi.slice(cut))}</h1>`;
   /* Con cuentas, Inicio es el feed: subir una foto y ver las de los demás */
   if (social()) return html`${top}<${Word} /><section class="hola lite">${h1}<div class="twob"><${Snap} id="h-photo" cls="w" label="Subir foto"><${Icon} n="camera" s=${21} />Subir foto<//><button onClick=${() => go('recipes')}><${Icon} n="brew" s=${20} />Hacer café</button></div><${VoiceNote} /><${Notices} /></section><${Feed} />`;
   return html`${top}<section class="hola">${h1}<${Notices} /><${StartCard} /><${Ways} /></section>
