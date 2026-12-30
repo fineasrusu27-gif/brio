@@ -103,7 +103,9 @@ const clock = (req, env) => env.SAB_TEST && +req?.headers.get('x-sab-now') || Da
 export async function settle(db, now) {
   const { last } = sabado(now), { results } = await db.prepare(`SELECT DISTINCT day FROM sats WHERE open = 1 AND day <= ?`).bind(last).all();
   for (const { day } of results) {
-    const top = (await db.prepare(`SELECT p.id, p.user_id, COUNT(r.n) votes, COALESCE(AVG(r.n), 0) avg FROM sats s JOIN posts p ON p.id = s.post_id JOIN rates r ON r.post_id = p.id WHERE s.day = ? AND (SELECT COUNT(*) FROM reports x WHERE x.post_id = p.id) < ${HIDE_AT} AND NOT EXISTS (SELECT 1 FROM limits z WHERE z.user_id = p.user_id AND (json_extract(z.data, '$.out') = 1 OR json_extract(z.data, '$.hide') = 1)) GROUP BY p.id ORDER BY (avg * votes + 6) / (votes + 2) DESC, votes DESC, p.created LIMIT 3`).bind(day).all()).results;
+    const all = (await db.prepare(`SELECT p.id, p.user_id, COUNT(r.n) votes, COALESCE(AVG(r.n), 0) avg FROM sats s JOIN posts p ON p.id = s.post_id LEFT JOIN rates r ON r.post_id = p.id WHERE s.day = ? AND (SELECT COUNT(*) FROM reports x WHERE x.post_id = p.id) < ${HIDE_AT} AND NOT EXISTS (SELECT 1 FROM limits z WHERE z.user_id = p.user_id AND (json_extract(z.data, '$.out') = 1 OR json_extract(z.data, '$.hide') = 1)) GROUP BY p.id ORDER BY votes > 0 DESC, (avg * votes + 6) / (votes + 2) DESC, votes DESC, p.created LIMIT 500`).bind(day).all()).results, top = all.filter(x => x.votes).slice(0, 3);
+    /* La clasificación se queda como estaba al cerrar: las notas de después no la mueven */
+    await db.prepare(`INSERT OR IGNORE INTO settings VALUES (?, ?)`).bind('tab:' + day, JSON.stringify(all.map(x => [x.id, x.votes, Math.round(x.avg * 10) / 10]))).run();
     const r = await db.prepare(`INSERT OR IGNORE INTO settings VALUES (?, ?)`).bind('win:' + day, JSON.stringify(top.map(x => x.id))).run();
     await db.batch([...(r.meta.changes && top[0] && day === last ? [db.prepare(`DELETE FROM crowns`), db.prepare(`INSERT INTO crowns VALUES (?, ?)`).bind(top[0].user_id, atMadrid(day, CLOSE) + 7 * DAY)] : []), db.prepare(`UPDATE sats SET open = 0 WHERE day = ?`).bind(day)]);
   }
@@ -252,10 +254,11 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
     async 'GET sabado'(req, env, db) {
       const u = await auth(req, db), x = await sabNow(db, u.id, clock(req, env)), s = sabado(x.now), open = x.phase === 'hoy';
       const shots = async (where, ...a) => (await db.prepare(`SELECT * FROM (SELECT ${COLS} FROM sats e JOIN posts p ON p.id = e.post_id JOIN members m ON m.user_id = p.user_id WHERE ${where} AND ${SEEN}) ORDER BY mine DESC, (gave IS NOT NULL), created DESC LIMIT 60`).bind(u.id, ...a).all()).results.map(out);
-      const posts = x.phase === 'antes' || (open && !x.mine) ? [] : await shots(`e.day = ?2`, s.day), ids = JSON.parse(await setting(db, 'win:' + s.last) || '[]'), W = ids.length ? await shots(`p.id IN (?2, ?3, ?4)`, ids[0], ids[1] || '', ids[2] || '') : [];
+      const tab = open ? [] : JSON.parse(await setting(db, 'tab:' + s.last) || '[]'), at = p => { const i = tab.findIndex(t => t[0] === p.id); return i < 0 ? p : { ...p, pos: i + 1, votes: tab[i][1], avg: tab[i][2] }; };
+      const posts = x.phase === 'antes' || (open && !x.mine) ? [] : open ? await shots(`e.day = ?2`, s.day) : (await shots(`e.day = ?2 AND (p.user_id = ?1 OR p.id IN (SELECT value FROM json_each(?3)))`, s.last, JSON.stringify(tab.slice(0, 50).map(t => t[0])))).map(at).sort((a, b) => (a.pos || 1e3) - (b.pos || 1e3)), ids = JSON.parse(await setting(db, 'win:' + s.last) || '[]'), W = ids.length ? await shots(`p.id IN (?2, ?3, ?4)`, ids[0], ids[1] || '', ids[2] || '') : [];
       const faces = x.phase === 'hoy' ? (await db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('p.user_id')} FROM sats p JOIN members m ON m.user_id = p.user_id WHERE p.day = ?2 AND ${FOLLOW} LIMIT 6`).bind(u.id, s.day).all()).results.map(seen) : [];
       const days = (await db.prepare(`SELECT day FROM sats WHERE user_id = ? ORDER BY day DESC LIMIT 600`).bind(u.id).all()).results.map(r => r.day), own = JSON.parse(await setting(db, 'sab') || 'null');
-      return json({ ...x, posts, win: ids.map(i => W.find(p => p.id === i)).filter(Boolean), last: s.last, lt: sabOf(s.last, own), faces, run: inARow(days, s.day), total: days.length });
+      return json({ ...x, posts, win: ids.map(i => W.find(p => p.id === i)).filter(Boolean).map(at), of: tab.length, last: s.last, lt: sabOf(s.last, own), faces, run: inARow(days, s.day), total: days.length });
     },
     /* Avisos en este móvil */
     async 'GET push'(req, env, db) { await auth(req, db); return json({ key: (await keys(db)).pub }); },

@@ -1,7 +1,6 @@
 // Seguidores, muro e invitaciones: lo que se comparte vive en el servidor, no en la biblioteca de cada uno
 import { state, api, ls, subscribe, touch, prefs, setPrefs } from './store.js';
 import { toast, tr } from './lib.js';
-import { setReto } from './reto.js';
 import { setGames } from './games.js';
 export const circle = { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], plays: [], asking: null, voices: null, word: null, at: 0 };
 export const social = () => state.mode === 'server';
@@ -14,7 +13,7 @@ export const unread = () => (circle.notes || []).some(n => n.at > (prefs().heard
 let wait;
 /* Una respuesta que salió antes de empezar la partida no la conoce: no puede borrarla, ni bajar su marca */
 export const plus = (L = [], mine = []) => { const eq = (a, b) => a.game === b.game && a.day === b.day; return [...L.map(p => { const m = mine.find(x => eq(x, p)); return m?.pts > p.pts ? m : p; }), ...mine.filter(m => !L.some(p => eq(p, m)))]; };
-export const refresh = () => wait ||= api('circle').then(d => { d.plays = plus(d.plays, circle.plays); Object.assign(circle, d, { at: Date.now() }); setReto(d.reto); setGames(d.games); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
+export const refresh = () => wait ||= api('circle').then(d => { d.plays = plus(d.plays, circle.plays); Object.assign(circle, d, { at: Date.now() }); setGames(d.games); if (d.ai && !state.ai) { state.ai = true; state.locked = false; } touch(); return circle; }).finally(() => { wait = null; });
 export const WHY = { ocupado: 'Ese usuario ya está cogido.', 'usuario-mal': 'Entre 3 y 20 letras, números, puntos o guiones bajos.', nombre: 'Falta tu nombre.', persona: 'No se ha encontrado a esa persona.', codigo: 'Ese código no es correcto.', agotado: 'Ese código ya no tiene usos.', repetido: 'Ya tienes un código igual.', 'codigo-mal': 'Entre 5 y 20 letras o números.', premium: 'Eso es de Premium.', jugado: 'Ya has jugado hoy a este.', fuera: 'Hoy ese juego no está.', quitado: 'El CEO te ha quitado este permiso.', premio: 'Eso solo se consigue con un código.', 'sabado-no': 'Solo se puede el sábado, hasta las 21:00.', 'sabado-ya': 'Ya has subido la tuya este sábado.', usado: 'Ese código ya se ha usado en otras cuentas.', limite: 'Has llegado al tope de hoy. Prueba mañana.', red: 'No hay conexión.', usuario: 'Primero elige tu usuario.', vacio: 'Escribe algo o añade una foto.', propia: 'No puedes puntuar tu foto.', regalo: 'Elige qué regalas.', post: 'Esa publicación ya no está.', permiso: 'No puedes hacer eso.' };
 export const say = e => toast(WHY[e.code] || 'No ha salido bien. Vuelve a intentarlo.');
 export const link = () => `${location.origin}/?i=${circle.me?.code || ''}`;

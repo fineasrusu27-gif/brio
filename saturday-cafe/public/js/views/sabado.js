@@ -41,8 +41,12 @@ function Cup({ p, rate, open }) {
   const put = async n => { const was = s; set({ ...s, gave: n }); try { const x = await rate(p, n); Object.assign(p, x); set(x); } catch (e) { set(was); say(e); } };
   return html`<article class="sabp"><button onClick=${() => open?.(p)} disabled=${!open} aria-label=${`Foto de ${p.by.name}`}><img src=${src(p)} alt="" loading="lazy" /><span><${Face} p=${p.by} /><${Nm} p=${p.by} /></span></button>${p.mine ? html`<p class="dim">${s.votes ? `Tu foto · ${plural(s.votes, 'nota')}` : 'Tu foto'}</p>` : html`<${Stars5} v=${s.gave} onRate=${put} />`}</article>`;
 }
-/* Las tres mejores. La primera, en grande y con el marco de la semana */
-const Podium = ({ L, open }) => html`<div class="sabw">${L.map((p, i) => html`<button key=${p.id} class=${'pz' + (i + 1)} disabled=${!open} onClick=${() => open?.(p)} aria-label=${`${i + 1}: ${p.by.name}`}><img src=${src(p)} alt="" /><span>${i === 0 ? html`<${Face} p=${{ ...p.by, win: true }} />` : html`<em>${i + 1}</em>`}<b>${asis(p.mine ? tr('Tú') : p.by.name)}</b><u><${Icon} n="star" s=${13} fill />${dec(p.avg)}</u></span></button>`)}</div>`;
+/* El podio: tercera, segunda y primera se descubren en ese orden, solo la primera vez que se mira */
+const Stage = ({ L, open, show }) => html`<div class=${'pod' + (show ? ' show' : '')}>${[1, 0, 2].map(i => { const p = L[i]; return p ? html`<button key=${p.id} class=${'pl' + (i + 1)} onClick=${() => open(p)} aria-label=${`${i + 1}: ${p.by.name}, ${dec(p.avg)}`}>${i === 0 && html`<${Icon} n="crown" s=${26} fill />`}<img src=${src(p)} alt="" /><b>${asis(p.mine ? tr('Tú') : p.by.name)}</b><span class="step"><em>${i + 1}</em><u>${dec(p.avg)}<${Icon} n="star" s=${13} fill /></u><small>${plural(p.votes, 'voto')}</small></span></button>` : html`<i key=${i} />`; })}</div>`;
+/* La clasificación entera, con una barra por nota */
+const Table = ({ L, open }) => html`<ol class="tabl">${L.map(p => html`<li key=${p.id} class=${p.mine ? 'me' : ''}><button onClick=${() => open(p)}><em>${p.pos}</em><img src=${src(p)} alt="" loading="lazy" /><span><b>${asis(p.mine ? tr('Tú') : p.by.name)}</b>${p.votes ? html`<i class="nbar"><i style=${`width:${p.avg * 20}%`} /></i>` : html`<small>Sin votos</small>`}</span>${p.votes > 0 && html`<u>${dec(p.avg)}<small>${plural(p.votes, 'voto')}</small></u>`}</button></li>`)}</ol>`;
+const Mine = ({ p, of }) => html`<p class="yours"><img src=${src(p)} alt="" /><span><small>Tu puesto</small><b>${`${p.pos}.º de ${of}`}</b></span>${p.votes > 0 && html`<u>${dec(p.avg)}<${Icon} n="star" s=${18} fill /></u>`}</p>`;
+const SHOWN = 'sc.podio', fresh = d => { if (d.trial) return true; if (ls.get(SHOWN) === d.last) return false; ls.set(SHOWN, d.last); return true; };
 /* Tazas de mentira, desenfocadas: las fotos de verdad no salen del servidor hasta que se sube la propia */
 const BLUR = [['#7a4a26', '#f1efe9'], ['#5b3216', '#8d8983'], ['#8b5a30', '#dcd6cc'], ['#6a3d1d', '#e8e2d8'], ['#80502b', '#a8a49d'], ['#4d2b14', '#f1efe9']].map(([a, c], i) => crema(i % 2 ? heart(200, 205, 2) : leaf, a, c));
 const Locked = ({ n }) => html`<div class="sabl" aria-label="Fotos tapadas"><div aria-hidden="true">${BLUR.slice(0, Math.min(6, Math.max(3, n))).map(x => html`<img src=${x} alt="" />`)}</div><p><${Icon} n="lock" s=${22} /><b>Sube la tuya para verlas</b></p></div>`;
@@ -58,17 +62,18 @@ function Ping() {
 
 /* Lo mismo para el sábado de verdad y para la prueba: cambia de dónde salen los datos */
 function Body({ d, now, rate, open, snap, ping }) {
-  const { phase } = d, mineIn = !!d.mine, others = d.posts.filter(p => !p.mine), me = d.posts.find(p => p.mine), won = d.win[0]?.mine;
+  const { phase } = d, mineIn = !!d.mine, others = d.posts.filter(p => !p.mine), me = d.posts.find(p => p.mine), won = d.win[0]?.mine, rank = phase === 'noche' ? d.posts.filter(p => p.pos) : [], [show] = useState(() => phase === 'noche' && d.win.length > 0 && fresh(d));
   return html`<section class="sab1"><small><i>Novedad especial</i><span>El Sábado</span></small><h1>${tr(d.t)}</h1>
     ${phase === 'antes' ? html`<p>Este sábado, todos el mismo café.</p><${Clock} ms=${d.opens - now} /><p class="dim">para empezar</p>` : phase === 'hoy' ? html`<p>${mineIn ? 'Ya estás dentro. Puntúa las demás.' : 'Es hoy. Haz el tuyo y sube la foto.'}</p><${Clock} ms=${d.closes - now} /><p class="dim">para cerrar</p>${!mineIn && snap}` : html`<p>${won ? 'Has ganado tú. El marco es tuyo toda la semana.' : d.win.length ? 'Estas son las que más han gustado.' : d.n ? 'Este sábado no ha habido votos.' : 'Este sábado no ha habido fotos.'}</p>`}
     ${phase === 'hoy' && d.n > 0 && html`<p class="sabg">${d.faces.length > 0 && html`<span>${d.faces.slice(0, 5).map(p => html`<${Face} key=${p.pid} p=${p} />`)}</span>`}<b>${d.n === 1 ? '1 persona ya está' : `${d.n} personas ya están`}</b></p>`}</section>
-    ${phase === 'noche' && d.win.length > 0 && html`<${Podium} L=${d.win} open=${open} />`}
+    ${phase === 'noche' && d.win.length > 0 && html`<${Stage} L=${d.win} open=${open} show=${show} />`}${phase === 'noche' && me?.pos && html`<${Mine} p=${me} of=${d.of} />`}
     ${d.run > 0 && html`<p class="sabr"><b>${d.run}</b><span>${d.run === 1 ? 'sábado seguido' : 'sábados seguidos'}</span></p>`}
     ${phase === 'hoy' && !mineIn && d.n > 0 && html`<${Locked} n=${d.n} />`}
-    ${phase !== 'antes' && d.posts.length > 0 && html`<${Section} title=${phase === 'hoy' ? 'Las de hoy' : 'Todas'}>${phase === 'hoy' && !others.length && html`<p class="dim">De momento solo está la tuya. Vuelve en un rato.</p>`}<div class="sabs">${[...others, ...(me ? [me] : [])].map(p => html`<${Cup} key=${p.id} p=${p} rate=${rate} open=${open} />`)}</div><//>`}
+    ${phase === 'hoy' && d.posts.length > 0 && html`<${Section} title="Las de hoy">${!others.length && html`<p class="dim">De momento solo está la tuya. Vuelve en un rato.</p>`}<div class="sabs">${[...others, ...(me ? [me] : [])].map(p => html`<${Cup} key=${p.id} p=${p} rate=${rate} open=${open} />`)}</div><//>`}
+    ${rank.length > 0 && html`<${Section} title="Ranking"><${Table} L=${rank} open=${open} /><//>`}
     ${phase === 'noche' && html`<div class="sabn"><b>${`El próximo: ${low(d.tn)}`}</b><p>El sábado que viene, otra vez todos juntos.</p></div>`}
     ${ping}
-    ${phase === 'antes' && d.win.length > 0 && html`<${Section} title="El sábado pasado"><${Podium} L=${d.win} open=${open} /><//>`}
+    ${phase === 'antes' && d.win.length > 0 && html`<${Section} title="El sábado pasado"><${Stage} L=${d.win} open=${open} /><//>`}
     <${Section} title="Cómo funciona"><ol class="how">${how.map(([t, x]) => html`<li key=${t}><b>${t}</b> <span>${x}</span></li>`)}</ol><//>`;
 }
 export function Sabado({ id }) { return id === 'prueba' ? html`<${Trial} />` : html`<${Live} />`; }
@@ -89,12 +94,12 @@ const fake = () => PEOPLE.map((by, i) => ({ id: 'sab-' + i, by, src: crema(...CU
 const STEPS = [['antes', 'Viernes'], ['hoy', 'Sábado'], ['noche', 'Noche']];
 function Trial() {
   const [k, setK] = useState('antes'), [inn, setIn] = useState(false), [P] = useState(fake), t = circle.sab?.tn || SABS[0][0], tn = SABS[(SABS.findIndex(x => x[0] === t) + 1) % SABS.length][0], H = 36e5, now = Date.now();
-  const me = { id: 'sab-yo', by: mine(), src: crema(leaf + heart(200, 142, .5), '#7a4a26', '#fff', '#111'), votes: k === 'noche' ? 12 : 0, avg: k === 'noche' ? 4.3 : 0, gave: 0, mine: true }, posts = k === 'antes' || (k === 'hoy' && !inn) ? [] : [...P, ...(inn ? [me] : [])];
-  const d = { phase: k, t, tn, opens: now + 6 * H, closes: now + 5 * H + 12 * 6e4, n: P.length + (inn ? 1 : 0), mine: inn && me.id, posts, faces: PEOPLE, win: k === 'hoy' ? [] : P.slice(0, 3), run: inn || k !== 'hoy' ? 4 : 3 };
-  const rate = async (p, n) => { const sum = p.avg * p.votes - p.gave, votes = p.votes + (n ? 1 : 0) - (p.gave ? 1 : 0); return { votes, avg: Math.round((sum + n) / votes * 10) / 10, gave: n }; }, [a, b] = pushText({ antes: 'vie', hoy: 'sab', noche: 'fin' }[k], t, lang === 'en');
+  const me = { id: 'sab-yo', by: mine(), src: crema(leaf + heart(200, 142, .5), '#7a4a26', '#fff', '#111'), votes: k === 'noche' ? 12 : 0, avg: k === 'noche' ? 4.3 : 0, gave: 0, mine: true }, all = [...P, ...(inn ? [me] : [])], W = p => (p.avg * p.votes + 6) / (p.votes + 2), ranked = [...all].sort((a, b) => W(b) - W(a)).map((p, i) => ({ ...p, pos: i + 1 })), posts = k === 'antes' || (k === 'hoy' && !inn) ? [] : k === 'noche' ? ranked : all; // las notas puestas en «Sábado» cuentan por la noche
+  const d = { phase: k, t, tn, opens: now + 6 * H, closes: now + 5 * H + 12 * 6e4, n: P.length + (inn ? 1 : 0), mine: inn && me.id, posts, faces: PEOPLE, win: k === 'hoy' ? [] : (k === 'noche' ? ranked : P).slice(0, 3), of: all.length, trial: true, run: inn || k !== 'hoy' ? 4 : 3 };
+  const rate = async (p, n) => { const sum = p.avg * p.votes - p.gave, votes = p.votes + (n ? 1 : 0) - (p.gave ? 1 : 0); return { votes, avg: Math.round((sum + n) / votes * 10) / 10, gave: n }; }, look = p => sheet(asis(p.mine ? tr('Tú') : p.by.name), () => html`<img class="shot0" src=${src(p)} alt="" />`), [a, b] = pushText({ antes: 'vie', hoy: 'sab', noche: 'fin' }[k], t, lang === 'en');
   return html`<${Head} up=${['sabado']} /><div class="demo"><span>Prueba con gente inventada. Solo la ves tú.</span></div><div class="seg sabt" role="group" aria-label="Momento">${STEPS.map(([x, n]) => html`<button aria-pressed=${k === x} onClick=${() => { setK(x); scrollTo(0, 0); }}>${n}</button>`)}</div>
     <div class="sabm" aria-label="Así llega al móvil"><img src="icon-192.png" alt="" /><span><b>${asis(a)}</b><small>${asis(b)}</small></span><time>${`${PUSHES[{ antes: 'vie', hoy: 'sab', noche: 'fin' }[k]][1]}:00`}</time></div>
-    <${Body} key=${k} d=${d} now=${now} rate=${rate} snap=${html`<button class="btn" onClick=${() => { setIn(true); toast('Ya estás dentro'); }}><${Icon} n="camera" s=${19} />SUBIR UNA DE MENTIRA</button>`} />`;
+    <${Body} key=${k} d=${d} now=${now} rate=${rate} open=${look} snap=${html`<button class="btn" onClick=${() => { setIn(true); toast('Ya estás dentro'); }}><${Icon} n="camera" s=${19} />SUBIR UNA DE MENTIRA</button>`} />`;
 }
 
 /* Qué café toca el próximo sábado: lo elige quien lleva la app */

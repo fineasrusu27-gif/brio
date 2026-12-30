@@ -1,10 +1,9 @@
-// Personas, avisos a una sola y el reto de la semana: solo para quien lleva la app
+// Personas y avisos a una sola: solo para quien lleva la app
 import { html, useState, useEffect, useRef, sheet, closeSheet, toast, asis, debounce, Icon } from '../lib.js';
 import { api } from '../store.js';
 import { Head, Empty, Chips } from '../ui.js';
 import { circle, refresh, say } from '../social.js';
 import { Face, Nm } from '../face.js';
-import { retoOf, RETOS } from '../reto.js';
 import { ago } from './wall.js';
 import { openManage } from './manage.js';
 export const Who = ({ p, onClick }) => html`<button class="row" onClick=${onClick || (() => openManage(p))}><${Face} p=${p} /><span class="grow"><${Nm} p=${p} /><small>${p.handle ? asis('@' + p.handle) : 'Sin usuario todavía'}</small></span><span class="right">${asis(ago(p.since))}</span></button>`;
@@ -22,8 +21,3 @@ function Tell({ p }) {
   return html`<form onSubmit=${run}><div class="field"><label for="tl-t">Solo lo verá esta persona, en sus avisos</label><textarea id="tl-t" rows="3" maxlength="200" placeholder="¡Gracias por entrar! ¿Qué te parece?" value=${t} onInput=${e => set(e.target.value)} /></div><div class="stack gap"><button class="btn" disabled=${busy || !t.trim()}>MANDAR</button></div></form>`;
 }
 export const openTell = p => sheet(asis(p.name), () => html`<${Tell} p=${p} />`);
-function Challenge({ done }) {
-  const mine = circle.reto?.t || '', [t, set] = useState(mine), put = async v => { try { await api('settings', { reto: v }); await refresh(); closeSheet(); done(); toast(v ? 'Reto cambiado' : 'Vuelve el reto de siempre'); } catch (e) { say(e); } };
-  return html`<form onSubmit=${e => { e.preventDefault(); put(t); }}><p class="dim">Vale para esta semana. El lunes sigue el orden de siempre.</p><${Chips} label="Ideas" multi=${false} items=${RETOS} value=${t} onChange=${v => set(v || '')} /><div class="field" style="margin-top:20px"><label for="rt-t">O escribe el tuyo</label><input id="rt-t" autocomplete="off" maxlength="30" placeholder=${retoOf()} value=${t} onInput=${e => set(e.target.value)} /></div><div class="stack gap"><button class="btn" disabled=${!t.trim() || t === mine}>GUARDAR</button>${mine && html`<button type="button" class="txt center" onClick=${() => put('')}>Volver al de siempre</button>`}</div></form>`;
-}
-export const openReto = done => sheet('Reto de la semana', () => html`<${Challenge} done=${done} />`);
