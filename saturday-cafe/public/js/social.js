@@ -3,7 +3,7 @@ import { state, api, ls, subscribe, touch, prefs, setPrefs } from './store.js';
 import { toast, tr } from './lib.js';
 import { setReto } from './reto.js';
 import { setGames } from './games.js';
-export const circle = { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], plays: [], word: null, at: 0 };
+export const circle = { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], plays: [], asking: null, voices: null, word: null, at: 0 };
 export const social = () => state.mode === 'server';
 /* Un aviso se borra una hora después de verlo. `saw` guarda cuándo se vio cada uno; los de antes de `heard` sin fecha se dan por vistos hace tiempo */
 const HOUR = 36e5;
@@ -33,7 +33,7 @@ export const gift = () => ls.get(KG), giftDone = () => ls.set(KG, null), giftLin
 let who = '';
 subscribe(() => {
   const id = state.user?.id || ''; if (!state.ready || !social() || id === who) return; who = id;
-  Object.assign(circle, { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], plays: [], word: null, at: 0 }); if (!id) return;
+  Object.assign(circle, { me: null, friends: [], following: [], fans: [], asks: [], sent: [], blocked: [], notes: [], shots: [], plays: [], asking: null, voices: null, word: null, at: 0 }); if (!id) return;
   const code = invite(); inviteDone(); // quien ya tenía cuenta y abre un enlace, sigue a quien se lo mandó
   (code ? api('friend', { code, act: 'add' }).then(d => { if (d.relation === 'sent') toast('Solicitud enviada'); else if (d.relation === 'follow') toast(`Sigues a ${d.name}`); else if (d.relation === 'friend') toast('Ya sois amigos'); }, () => {}) : Promise.resolve()).then(refresh).catch(() => {});
 });

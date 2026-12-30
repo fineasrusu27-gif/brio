@@ -6,13 +6,14 @@ import { openManage } from './views/manage.js';
 import { Face } from './face.js';
 import { coffeeTitle, coffeeOf, way } from './shared.js';
 import { act, ago } from './views/wall.js';
+import { openVoices } from './feedback.js';
 import { openRecap, monthOf } from './recap.js';
 const seen = () => prefs().seen || [], hide = (...ks) => setPrefs({ seen: [...seen().filter(x => !ks.includes(x)), ...ks].slice(-60) });
 const noteText = n => n.kind === 'comment' || n.kind === 'msg' ? asis(n.text) : { new: 'Cuenta nueva', like: 'Le gusta lo que has compartido', friend: 'Ha aceptado tu solicitud', follow: 'Ha empezado a seguirte', pals: 'También te sigue: ya sois amigos', joined: 'Ha entrado con tu enlace', gift: 'Te ha hecho un regalo', rate: `Le da un ${dec(+n.text || 0)} a tu foto` }[n.kind], open = n => n.kind === 'new' ? openManage(n.by) : n.kind === 'msg' ? sheet(asis(n.by.name), () => html`<p style="white-space:pre-wrap">${asis(n.text)}</p>`) : n.kind === 'gift' ? go('codes') : n.post ? go('post', n.post) : go('person', n.by.pid);
 const Ask = ({ p }) => html`<div class="note1"><button class="grow by" onClick=${() => { closeSheet(); go('person', p.pid); }}><${Face} p=${p} /><span><b>${asis(p.name)}</b><small>Quiere seguirte</small></span></button><button class="pillb" aria-label=${`Aceptar a ${p.name}`} onClick=${() => act(p, 'accept', 'Ya te sigue')}>Aceptar</button><button class="ib" aria-label=${`Rechazar a ${p.name}`} onClick=${() => act(p, 'drop')}><${Icon} n="close" s=${16} /></button></div>`;
 /* Lo que la app sabe sin preguntar a nadie: una taza sin nota, un café en su punto, el mes que se cierra */
 function own() {
-  const L = [], now = Date.now(), b = brews()[0], d = new Date(); if (b && !b.rating && !b.tags?.length && now - b.at < 2 * 864e5) L.push({ k: 'taza:' + b.id, ic: 'journal', t: '¿Cómo quedó tu café?', s: asis(coffeeTitle(coffeeOf(get('recipe', b.recipeId) || b)) || b.coffeeName || way(b)), run: () => go('cup', b.id) });
+  const L = [], v = circle.voices; if (v?.n) L.push({ k: 'voz:' + v.all, ic: 'chat', t: plural(v.n, 'mensaje nuevo', 'mensajes nuevos'), s: 'Feedback anónimo', run: () => openVoices() }); const now = Date.now(), b = brews()[0], d = new Date(); if (b && !b.rating && !b.tags?.length && now - b.at < 2 * 864e5) L.push({ k: 'taza:' + b.id, ic: 'journal', t: '¿Cómo quedó tu café?', s: asis(coffeeTitle(coffeeOf(get('recipe', b.recipeId) || b)) || b.coffeeName || way(b)), run: () => go('cup', b.id) });
   for (const c of list('coffee')) { const t = toDate(c.roastDate), n = t && Math.floor((now - t) / 864e5); if (!c.finished && n >= 10 && n <= 21) L.push({ k: 'punto:' + c.id, ic: 'bean', t: 'Está en su mejor momento', s: asis(coffeeTitle(c)), run: () => go('coffee', c.id) }); }
   if (d.getDate() <= 5) { const p = new Date(d.getFullYear(), d.getMonth() - 1, 1), ym = today(p).slice(0, 7); if (monthOf(ym).cups) L.push({ k: 'mes:' + ym, ic: 'share', t: 'Tu mes ya está listo', s: asis(p.toLocaleDateString(loc, { month: 'long' })), run: () => openRecap(ym) }); } return L;
 }
@@ -34,4 +35,4 @@ function All() {
 /* Lo que quien lleva la app quiere decir a todos */
 export const Word = () => { const w = circle.word, k = 'dice:' + w?.id; return w && !seen().includes(k) && html`<section class="word1" aria-label="Mensaje del CEO"><p>${asis(w.text)}</p><button class="ib" aria-label="Quitar mensaje" onClick=${() => hide(k)}><${Icon} n="close" s=${16} /></button></section>`; };
 export const openNotices = () => sheet('Avisos', () => html`<${All} />`);
-export const Bell = () => { const on = unread() || circle.asks.length > 0; return social() && html`<button class="ib ppl" aria-label=${on ? 'Avisos, hay nuevos' : 'Avisos'} onClick=${openNotices}><${Icon} n="bell" />${on && html`<i class="dot" />`}</button>`; };
+export const Bell = () => { const on = unread() || circle.voices?.n > 0 || circle.asks.length > 0; return social() && html`<button class="ib ppl" aria-label=${on ? 'Avisos, hay nuevos' : 'Avisos'} onClick=${openNotices}><${Icon} n="bell" />${on && html`<i class="dot" />`}</button>`; };

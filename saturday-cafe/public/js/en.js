@@ -488,6 +488,27 @@ Siempre|All time
 Cuándo|When
 JUGAR|PLAY
 Cargando…|Loading…
+Deja tu feedback|Leave your feedback
+Un cambio, una idea o algo que no te guste. Lo que quieras sobre la app.|A change, an idea or something you don’t like. Anything about the app.
+Tu feedback|Your feedback
+Me gustaría que…|I’d like it if…
+Es anónimo: tu nombre no se guarda ni se envía.|It’s anonymous: your name isn’t saved or sent.
+ENVIAR|SEND
+Gracias. Ha llegado sin tu nombre.|Thanks. It arrived without your name.
+Ya has mandado varios. Prueba más tarde.|You’ve already sent a few. Try again later.
+Ya se ha cerrado. Gracias igualmente.|This has closed. Thanks anyway.
+No se ha enviado. Vuelve a intentarlo.|It wasn’t sent. Try again.
+¿Eliminar este mensaje?|Delete this message?
+No se puede recuperar.|You can’t get it back.
+Todavía no ha escrito nadie.|No one has written yet.
+Todavía no ha escrito nadie|No one has written yet
+No se sabe quién ha escrito cada uno.|There’s no way to tell who wrote each one.
+Eliminar mensaje|Delete message
+Nuevo|New
+Feedback|Feedback
+Feedback anónimo|Anonymous feedback
+1 mensaje nuevo|1 new message
+1 mensaje anónimo|1 anonymous message
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
 Los hace el CEO y te llegan con un código.|The CEO makes them and you get them with a code.
@@ -1957,6 +1978,6 @@ export const rules = [
   [/^La versión anterior te gustó más, así que parto de ella \((v\d+)\)\.$/, 'You liked the previous version more, so I’m starting from it ($1).'],
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
-  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^(\d+) cuentas nuevas$/, '$1 new accounts'], [/^(\d+) hoy$/, '$1 today'], [/^Mirar 1 denuncia$/, 'Check 1 report'], [/^Mirar (\d+) denuncias$/, 'Check $1 reports'], [/^Parece (.+)\. Todavía no hay recetas para eso\.$/, 'Looks like $1. There are no recipes for that yet.'], [/^¡Nuevo récord: (\d+)!$/, 'New best: $1!'], [/^Has hecho (\d+)\. Tu récord, (\d+)\.$/, 'You got $1. Your best, $2.'], [/^Récord: (\d+)$/, 'Best: $1'], [/^Puntos: (\d+)$/, 'Points: $1'], [/^Aciertos: (\d+)$/, 'Correct: $1'], [/^(\d+) de 10$/, '$1 of 10'], [/^Hoy toca: (.+)$/, 'Today’s game: $1'], [/^Hoy: (.+)$/, 'Today: $1'], [/^Ahora sale: (.+)$/, 'Now showing: $1'], [/^(\d+) puntos$/, '$1 points'], [/^Intentos: (\d+)$/, 'Tries: $1'], [/^Palabras: (\d+)$/, 'Words: $1'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
+  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^(\d+) cuentas nuevas$/, '$1 new accounts'], [/^(\d+) hoy$/, '$1 today'], [/^Mirar 1 denuncia$/, 'Check 1 report'], [/^Mirar (\d+) denuncias$/, 'Check $1 reports'], [/^Parece (.+)\. Todavía no hay recetas para eso\.$/, 'Looks like $1. There are no recipes for that yet.'], [/^¡Nuevo récord: (\d+)!$/, 'New best: $1!'], [/^Has hecho (\d+)\. Tu récord, (\d+)\.$/, 'You got $1. Your best, $2.'], [/^Récord: (\d+)$/, 'Best: $1'], [/^Puntos: (\d+)$/, 'Points: $1'], [/^Aciertos: (\d+)$/, 'Correct: $1'], [/^(\d+) de 10$/, '$1 of 10'], [/^Hoy toca: (.+)$/, 'Today’s game: $1'], [/^Hoy: (.+)$/, 'Today: $1'], [/^Ahora sale: (.+)$/, 'Now showing: $1'], [/^(\d+) puntos$/, '$1 points'], [/^Intentos: (\d+)$/, 'Tries: $1'], [/^Palabras: (\d+)$/, 'Words: $1'], [/^(\d+) mensajes nuevos$/, '$1 new messages'], [/^(\d+) mensajes anónimos$/, '$1 anonymous messages'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
   [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Hoy es (.+)$/, 'Today is $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^Borrar lo que ha subido \((\d+)\)$/, 'Delete what they’ve uploaded ($1)'], [/^Puntuar la foto de (.+)$/, 'Rate $1’s photo'], [/^Ver la foto de (.+)$/, 'See $1’s photo'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un ([\d.,]+) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
 ];

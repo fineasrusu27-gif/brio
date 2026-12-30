@@ -35,6 +35,7 @@ export const SOCIAL_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS plays (user_id TEXT NOT NULL, day INTEGER NOT NULL, game TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, pts INTEGER NOT NULL DEFAULT 0, began INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day, game)) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS plays_day ON plays (day)`,
+  `CREATE TABLE IF NOT EXISTS voices (id TEXT PRIMARY KEY, text TEXT NOT NULL, day TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`, // anónimo: ni quién ni a qué hora
   `CREATE TABLE IF NOT EXISTS closed (user_id TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS gift_uses (code TEXT NOT NULL, user_id TEXT NOT NULL, PRIMARY KEY (code, user_id)) WITHOUT ROWID`,
 ];
@@ -85,6 +86,8 @@ export async function invited(db, u, code) { // al crear la cuenta desde un enla
 const event = (db, to, by, kind, ref = '') => db.prepare(`INSERT OR IGNORE INTO events SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?1 != ?2`).bind(to, by, kind, ref, Date.now());
 /* Lo que quien lleva la app decide para todos: registro cerrado («paused») el reto de una semana («reto») y los juegos («games»). «quiet:id», sin avisos de cuentas nuevas */
 const setting = (db, k) => db.prepare(`SELECT v FROM settings WHERE k = ?`).bind(k).first('v'), setTo = (db, k, v) => v ? db.prepare(`INSERT OR REPLACE INTO settings VALUES (?, ?)`).bind(k, v) : db.prepare(`DELETE FROM settings WHERE k = ?`).bind(k);
+/* Hasta cuándo se pide feedback. La fecha hace también de nombre de cada petición */
+const asking = env => Date.parse(env.FEEDBACK_UNTIL) > Date.now() ? env.FEEDBACK_UNTIL : null, wrote = new Map();
 export const paused = async db => !!await setting(db, 'paused');
 const reto = async db => { const r = JSON.parse(await setting(db, 'reto') || 'null'); return r?.week === weekOf() ? r : null; };
 /* Cuenta nueva: aviso privado para quien lleva la app. Si entró con su enlace, ya le llega ese aviso */
@@ -149,7 +152,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const u = await auth(req, db), { m, count: n, waiting, ai } = await perks(db, u);
       const { results } = await db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('m.user_id')}, f.state, (f.a = ?1) mine, EXISTS (SELECT 1 FROM friends y WHERE y.a = f.b AND y.b = f.a AND y.state = 'ok') back FROM friends f JOIN members m ON m.user_id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR (f.b = ?1 AND f.state != 'block') ORDER BY m.name COLLATE NOCASE LIMIT 3000`).bind(u.id).all(), of = f => results.filter(f).map(seen);
       const shots = (await db.prepare(`SELECT id, photo, created FROM posts WHERE user_id = ? AND photo IS NOT NULL ORDER BY created DESC LIMIT 400`).bind(u.id).all()).results, word = await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first();
-      const news = await notes(db, u.id, 8); return json({ me: { ...await tally(db, m), pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: (await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(u.id).first('photo')) || null, frame: fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(u.id).first('frame'), m.owner), items: await owned(db, m), closed: !!await db.prepare(`SELECT 1 x FROM closed WHERE user_id = ?`).bind(u.id).first(), code: m.code, owner: !!m.owner, ...(m.owner && { tag: await tagOf(db, u.id) }), count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok' && r.mine && r.back), following: of(r => r.state === 'ok' && r.mine && !r.back), fans: of(r => r.state === 'ok' && !r.mine && !r.back), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, reto: await reto(db), games: JSON.parse(await setting(db, 'games') || 'null'), plays: (await db.prepare(`SELECT day, game, n, pts FROM plays WHERE user_id = ? AND day >= ?`).bind(u.id, Math.floor(Date.now() / DAY) - 1).all()).results, shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
+      const news = await notes(db, u.id, 8); return json({ me: { ...await tally(db, m), pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: (await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(u.id).first('photo')) || null, frame: fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(u.id).first('frame'), m.owner), items: await owned(db, m), closed: !!await db.prepare(`SELECT 1 x FROM closed WHERE user_id = ?`).bind(u.id).first(), code: m.code, owner: !!m.owner, ...(m.owner && { tag: await tagOf(db, u.id) }), count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok' && r.mine && r.back), following: of(r => r.state === 'ok' && r.mine && !r.back), fans: of(r => r.state === 'ok' && !r.mine && !r.back), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, reto: await reto(db), games: JSON.parse(await setting(db, 'games') || 'null'), plays: (await db.prepare(`SELECT day, game, n, pts FROM plays WHERE user_id = ? AND day >= ?`).bind(u.id, Math.floor(Date.now() / DAY) - 1).all()).results, asking: asking(env), ...(m.owner && { voices: await db.prepare(`SELECT COUNT(*) "all", COALESCE(SUM(seen = 0), 0) n FROM voices`).first() }), shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
     },
     async 'POST member'(req, env, db) {
       const u = await auth(req, db), d = await body(req), m = await member(db, u), handle = str(d.handle, 30).toLowerCase().replace(/^@/, ''), name = str(d.name, 40);
@@ -352,7 +355,7 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
     /* El panel de quien lleva la app */
     async 'GET panel'(req, env, db) {
       const u = await boss(req, db), now = Date.now(), wk = now - 7 * DAY;
-      const x = await db.prepare(`SELECT (SELECT COUNT(*) FROM users) people, (SELECT COUNT(*) FROM users WHERE created > ?1) fresh, (SELECT COUNT(*) FROM users WHERE created > ?3) today, (SELECT COUNT(*) FROM posts WHERE photo IS NOT NULL AND created > ?1) photos, (SELECT COUNT(*) FROM rates WHERE created > ?1) rates, (SELECT COUNT(*) FROM members WHERE owner = 1 OR ai_until > ?2) premium, (SELECT COUNT(DISTINCT r.post_id) FROM reports r) reports`).bind(wk, now, now - DAY).first(); return json({ ...x, last: await people(db, u.id, {}, 4), reto: await reto(db), paused: await paused(db), quiet: !!await setting(db, 'quiet:' + u.id), word: await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first() });
+      const x = await db.prepare(`SELECT (SELECT COUNT(*) FROM users) people, (SELECT COUNT(*) FROM users WHERE created > ?1) fresh, (SELECT COUNT(*) FROM users WHERE created > ?3) today, (SELECT COUNT(*) FROM posts WHERE photo IS NOT NULL AND created > ?1) photos, (SELECT COUNT(*) FROM rates WHERE created > ?1) rates, (SELECT COUNT(*) FROM members WHERE owner = 1 OR ai_until > ?2) premium, (SELECT COUNT(DISTINCT r.post_id) FROM reports r) reports, (SELECT COUNT(*) FROM voices) voices`).bind(wk, now, now - DAY).first(); return json({ ...x, last: await people(db, u.id, {}, 4), reto: await reto(db), paused: await paused(db), quiet: !!await setting(db, 'quiet:' + u.id), word: await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first() });
     },
     async 'POST give'(req, env, db) { // regalar sin código, a una persona concreta
       const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), items = pick(d.items); if (!items.length) throw new Fail(400, 'regalo'); await count(db, 'gift:' + u.id, 100, DAY);
@@ -369,6 +372,16 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), text = str(d.text, 200); if (!text) throw new Fail(400, 'vacio'); await count(db, 'tell:' + u.id, 200, DAY);
       await db.batch([db.prepare(`DELETE FROM events WHERE user_id = ? AND by_id = ? AND kind = 'msg' AND ref = ?`).bind(p.user_id, u.id, text), event(db, p.user_id, u.id, 'msg', text)]); return json({ ok: true, name: p.name });
     },
+    /* Feedback anónimo. No se guarda quién escribe, ni la hora, ni se apunta en los contadores: el tope por persona solo vive en memoria */
+    async 'POST feedback'(req, env, db) {
+      const u = await auth(req, db), text = str((await body(req, 1e4)).text, 1000); if (!asking(env)) throw new Fail(403, 'cerrado'); if (!text) throw new Fail(400, 'vacio');
+      const n = (wrote.get(u.id) || 0) + 1; if (n > 5) throw new Fail(429, 'limite'); await count(db, 'feedback', 500, DAY); if (wrote.size > 5000) wrote.clear(); wrote.set(u.id, n);
+      await db.prepare(`INSERT INTO voices (id, text, day) VALUES (?, ?, ?)`).bind(short(12), text, new Date().toISOString().slice(0, 10)).run(); return json({ ok: true });
+    },
+    async 'GET feedback'(req, env, db) {
+      await boss(req, db); const { results } = await db.prepare(`SELECT id, text, day, seen = 0 fresh FROM voices ORDER BY day DESC, id LIMIT 500`).all(); await db.prepare(`UPDATE voices SET seen = 1 WHERE seen = 0`).run(); return json({ voices: results.map(v => ({ ...v, fresh: !!v.fresh })) });
+    },
+    async 'DELETE feedback'(req, env, db, id) { await boss(req, db); await db.prepare(`DELETE FROM voices WHERE id = ?`).bind(id || '').run(); return json({ ok: true }); },
     async 'POST word'(req, env, db) { // un mensaje para todos en Inicio; vacío lo quita
       await boss(req, db); const text = str((await body(req)).text, 200); await db.batch([db.prepare(`DELETE FROM bulletin`), ...(text ? [db.prepare(`INSERT INTO bulletin VALUES (?, ?, ?)`).bind(short(10), text, Date.now())] : [])]); return json({ ok: true });
     },

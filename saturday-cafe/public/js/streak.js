@@ -15,18 +15,23 @@ export function streak(D = opened(), T = today()) {
 }
 let show = () => {}; export const openStreak = () => show();
 export const StreakPill = () => { const { n } = streak(); return prefs().hStreak !== false && n > 0 && html`<button class="fire" onClick=${openStreak}><b>${n}</b>${n === 1 ? 'día de racha' : 'días de racha'}</button>`; };
+/* La tarjeta del centro. Con `keep`, tocar fuera no la cierra: hay algo escrito */
+export function Pop({ label, cls = '', close, keep, children }) {
+  const box = useRef(), bye = useRef(); bye.current = close;
+  useEffect(() => { const prev = document.activeElement, k = e => { if (e.key === 'Escape') bye.current(); if (e.key === 'Tab') { const f = [...box.current.querySelectorAll('button:not(:disabled),textarea')], a = document.activeElement; if (e.shiftKey ? a === f[0] || a === box.current : a === f.at(-1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0).focus(); } } }; box.current.focus(); addEventListener('keydown', k); return () => { removeEventListener('keydown', k); prev?.focus?.({ preventScroll: true }); }; }, []);
+  return html`<div class=${'pop ' + cls} onClick=${e => e.target === e.currentTarget && !keep && close()}><div class="popc" role="dialog" aria-modal="true" aria-label=${label} tabindex="-1" ref=${box}>${children}</div></div>`;
+}
 export function StreakPop() {
-  const [on, set] = useState(false), box = useRef(), close = () => { ls.set(K, today()); set(false); };
+  const [on, set] = useState(false), close = () => { ls.set(K, today()); set(false); };
   useEffect(() => {
     show = () => set(true); let w;
-    const look = () => { clearInterval(w); if (document.visibilityState !== 'visible' || ls.get(K) === today()) return; w = setInterval(() => { if (document.querySelector('.intro') || overlay.sheet) return; clearInterval(w); if (!ls.get('sc.gift') && prefs().hStreak !== false && streak().n > 1) set(true); }, 250); };
+    const look = () => { clearInterval(w); if (document.visibilityState !== 'visible' || ls.get(K) === today()) return; w = setInterval(() => { if (document.querySelector('.intro,.pop') || overlay.sheet) return; clearInterval(w); if (!ls.get('sc.gift') && prefs().hStreak !== false && streak().n > 1) set(true); }, 250); };
     look(); document.addEventListener('visibilitychange', look); return () => { clearInterval(w); document.removeEventListener('visibilitychange', look); };
   }, []);
-  useEffect(() => { if (!on) return; const prev = document.activeElement, k = e => { if (e.key === 'Escape') close(); if (e.key === 'Tab') { const f = [...box.current.querySelectorAll('button')], a = document.activeElement; if (e.shiftKey ? a === f[0] || a === box.current : a === f.at(-1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0).focus(); } } }; box.current.focus(); addEventListener('keydown', k); return () => { removeEventListener('keydown', k); prev?.focus?.({ preventScroll: true }); }; }, [on]);
   if (!on) return null;
   const s = streak();
-  return html`<div class="pop" onClick=${e => e.target === e.currentTarget && close()}><div class="popc" role="dialog" aria-modal="true" aria-label="Tu racha" tabindex="-1" ref=${box}>
+  return html`<${Pop} label="Tu racha" close=${close}>
     ${s.hoy && html`<svg class="okay" viewBox="0 0 64 64" role="img" aria-label="Hoy ya cuenta"><circle cx="32" cy="32" r="30" pathLength="1" /><path d="M20 33l8.500 8.500L45 24" pathLength="1" /></svg>`}
     <div class="popn" key=${s.n}><b>${s.n}</b><span>${s.n === 1 ? 'día seguido' : 'días seguidos'}</span></div>
-    <div class="stack gap"><button class="btn soft" onClick=${close}>SEGUIR</button></div></div></div>`;
+    <div class="stack gap"><button class="btn soft" onClick=${close}>SEGUIR</button></div><//>`;
 }

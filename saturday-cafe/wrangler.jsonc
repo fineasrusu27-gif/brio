@@ -10,12 +10,15 @@
   "ai": { "binding": "AI" },
   // Conserva lo que se añada a mano en el panel de Cloudflare
   "keep_vars": true,
-  "observability": { "enabled": true },
+  // Solo errores: sin registro de cada visita, para que el feedback sea anónimo de verdad
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "vars": {
     "MODEL": "claude-opus-5-6",
     // Topes de consultas a la IA por día: por persona y en total
     "AI_DAILY_USER": "40",
     "AI_DAILY_TOTAL": "300",
+    // «Deja tu feedback» sale a todos hasta esta fecha. Para volver a pedirlo, basta con otra
+    "FEEDBACK_UNTIL": "2027-01-01T21:27:00Z",
     // Huella (SHA-256) del código de quien lleva la app. El código no se guarda en ningún sitio
     "OWNER_HASH": "63b31c6c354a40b8da4c13eaf4d6a7024ef2e3499378bc0d170d1118ea42b6b8"
   }
