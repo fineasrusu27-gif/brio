@@ -517,6 +517,74 @@ Las páginas cambian al momento, sin deslizarse.|Pages change instantly, without
 Feedback anónimo|Anonymous feedback
 1 mensaje nuevo|1 new message
 1 mensaje anónimo|1 anonymous message
+El Sábado|The Saturday
+Cada semana, un café. Lo hacemos todos el mismo día.|One coffee a week. We all make it on the same day.
+VER EL SÁBADO|SEE THE SATURDAY
+Para ver las de los demás, primero sube la tuya.|To see everyone else’s, post yours first.
+Haz el café que toca y sube la foto antes de las 21:00.|Make that week’s coffee and post the photo before 21:00.
+Puntúa|Rate
+Salen las tres mejores. Quien gana lleva un marco especial.|The top three come out. The winner wears a special frame.
+Novedad especial|Special
+Cómo funciona|How it works
+Este sábado, todos el mismo café.|This Saturday, everyone makes the same coffee.
+Ya estás dentro. Puntúa las demás.|You’re in. Rate the others.
+Es hoy. Sube la tuya para ver las demás.|It’s today. Post yours to see the others.
+Ya hay resultado. Mira las mejores.|Results are in. See the best ones.
+Ver el resultado|See the results
+día|day
+días|days
+para empezar|until it starts
+para cerrar|until it closes
+Es hoy. Haz el tuyo y sube la foto.|It’s today. Make yours and post the photo.
+Has ganado tú. El marco es tuyo toda la semana.|You won. The frame is yours all week.
+Estas son las que más han gustado.|These are the ones people liked most.
+Este sábado no ha habido votos.|There were no votes this Saturday.
+Este sábado no ha habido fotos.|There were no photos this Saturday.
+1 persona ya está|1 person is in
+sábado seguido|Saturday in a row
+sábados seguidos|Saturdays in a row
+Fotos tapadas|Hidden photos
+Sube la tuya para verlas|Post yours to see them
+Las de hoy|Today’s
+De momento solo está la tuya. Vuelve en un rato.|Yours is the only one so far. Come back in a while.
+El sábado que viene, otra vez todos juntos.|Next Saturday, all together again.
+El sábado pasado|Last Saturday
+El viernes|On Friday
+Te recordamos qué café toca.|We remind you which coffee it is.
+El sábado|On Saturday
+Haz el tuyo y sube la foto antes de las 21:00.|Make yours and post the photo before 21:00.
+Por la noche|At night
+Salen las tres mejores. Quien gana lleva un marco especial toda la semana.|The top three come out. The winner wears a special frame all week.
+Te avisaremos cada sábado|We’ll remind you every Saturday
+¿Te avisamos?|Want a reminder?
+En el iPhone, primero añade la app a tu pantalla de inicio: toca Compartir y luego «Añadir a pantalla de inicio». Ábrela desde ahí y vuelve aquí.|On iPhone, add the app to your Home Screen first: tap Share, then “Add to Home Screen”. Open it from there and come back here.
+Los avisos están bloqueados|Notifications are blocked
+Actívalos en los ajustes del móvil, en Notificaciones.|Turn them on in your phone’s settings, under Notifications.
+Te avisamos cada sábado|Reminders on every Saturday
+Avisarme cada sábado|Remind me every Saturday
+Subir mi foto del sábado|Post my Saturday photo
+SUBIR LA MÍA|POST MINE
+Ver una prueba|See a preview
+Prueba con gente inventada. Solo la ves tú.|Preview with made-up people. Only you see it.
+Momento|Moment
+Viernes|Friday
+Sábado|Saturday
+Noche|Night
+Así llega al móvil|How it looks on the phone
+SUBIR UNA DE MENTIRA|POST A FAKE ONE
+Qué café hacemos todos el sábado|Which coffee we all make on Saturday
+Café cambiado|Coffee changed
+Vuelve el orden de siempre|Back to the usual order
+Volver al orden de siempre|Back to the usual order
+Tu cuenta es privada: la verán tus seguidores.|Your account is private: your followers will see it.
+La verán quienes suban la suya.|People who post theirs will see it.
+Ya estás dentro|You’re in
+Solo se puede el sábado, hasta las 21:00.|Only on Saturday, until 21:00.
+Ya has subido la tuya este sábado.|You’ve already posted yours this Saturday.
+Latte art|Latte art
+Café con hielo|Iced coffee
+Tu taza favorita|Your favourite cup
+No se ha podido cargar.|Couldn’t load.
 Los marcos solo se regalan|Frames are only ever gifts
 No se compran ni se eligen.|You can’t buy or pick them.
 Los hace el CEO y te llegan con un código.|The CEO makes them and you get them with a code.
@@ -1987,6 +2055,6 @@ export const rules = [
   [/^La versión anterior te gustó más, así que parto de ella \((v\d+)\)\.$/, 'You liked the previous version more, so I’m starting from it ($1).'],
   [/^Apunta el café de hoy y serán (\d+)\.$/, 'Log today’s coffee and make it $1.'], [/^Tu mejor racha: (.+)$/, 'Your best streak: $1'], [/^(.+) te invita a Saturday Cafe\.$/, '$1 invites you to Saturday Cafe.'], [/^1 amigo$/, '1 friend'], [/^(\d+) amigos$/, '$1 friends'], [/^(\d+) de 10 amigos$/, '$1 of 10 friends'],
   [/^Te faltan (\d+) para un año$/, '$1 to go for a year'], [/^Te faltan (\d+) para tenerla siempre$/, '$1 to go to keep it forever'], [/^Activa hasta el$/, 'Active until'], [/^Hay (\d+) amigos que aún no han apuntado su primer café\.$/, '$1 friends haven’t logged their first coffee yet.'], [/^Amigos, (\d+) solicitud(?:es)?$/, 'Friends, $1 requests'], [/^1 denuncia$/, '1 report'], [/^(\d+) denuncias$/, '$1 reports'],
-  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^(\d+) cuentas nuevas$/, '$1 new accounts'], [/^(\d+) hoy$/, '$1 today'], [/^Mirar 1 denuncia$/, 'Check 1 report'], [/^Mirar (\d+) denuncias$/, 'Check $1 reports'], [/^Parece (.+)\. Todavía no hay recetas para eso\.$/, 'Looks like $1. There are no recipes for that yet.'], [/^¡Nuevo récord: (\d+)!$/, 'New best: $1!'], [/^Has hecho (\d+)\. Tu récord, (\d+)\.$/, 'You got $1. Your best, $2.'], [/^Récord: (\d+)$/, 'Best: $1'], [/^Puntos: (\d+)$/, 'Points: $1'], [/^Aciertos: (\d+)$/, 'Correct: $1'], [/^(\d+) de 10$/, '$1 of 10'], [/^Hoy toca: (.+)$/, 'Today’s game: $1'], [/^Hoy: (.+)$/, 'Today: $1'], [/^Ahora sale: (.+)$/, 'Now showing: $1'], [/^(\d+) puntos$/, '$1 points'], [/^Intentos: (\d+)$/, 'Tries: $1'], [/^Palabras: (\d+)$/, 'Words: $1'], [/^(\d+) mensajes nuevos$/, '$1 new messages'], [/^(\d+) mensajes anónimos$/, '$1 anonymous messages'], [/^Feedback: (\d+) sin leer$/, 'Feedback: $1 unread'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
+  [/^Comentar, (\d+)$/, 'Comment, $1'], [/^Ver los (\d+) comentarios$/, 'See all $1 comments'], [/^1 persona en común$/, '1 person in common'], [/^(\d+) personas en común$/, '$1 people in common'], [/^(\d+) cuentas nuevas$/, '$1 new accounts'], [/^(\d+) hoy$/, '$1 today'], [/^Mirar 1 denuncia$/, 'Check 1 report'], [/^Mirar (\d+) denuncias$/, 'Check $1 reports'], [/^Parece (.+)\. Todavía no hay recetas para eso\.$/, 'Looks like $1. There are no recipes for that yet.'], [/^¡Nuevo récord: (\d+)!$/, 'New best: $1!'], [/^Has hecho (\d+)\. Tu récord, (\d+)\.$/, 'You got $1. Your best, $2.'], [/^Récord: (\d+)$/, 'Best: $1'], [/^Puntos: (\d+)$/, 'Points: $1'], [/^Aciertos: (\d+)$/, 'Correct: $1'], [/^(\d+) de 10$/, '$1 of 10'], [/^Hoy toca: (.+)$/, 'Today’s game: $1'], [/^Hoy: (.+)$/, 'Today: $1'], [/^Ahora sale: (.+)$/, 'Now showing: $1'], [/^(\d+) puntos$/, '$1 points'], [/^Intentos: (\d+)$/, 'Tries: $1'], [/^Palabras: (\d+)$/, 'Words: $1'], [/^(\d+) mensajes nuevos$/, '$1 new messages'], [/^(\d+) mensajes anónimos$/, '$1 anonymous messages'], [/^Feedback: (\d+) sin leer$/, 'Feedback: $1 unread'], [/^(\d+) personas ya están$/, '$1 people are in'], [/^Queda 1 día$/, '1 day left'], [/^Quedan (\d+) días$/, '$1 days left'], [/^Quedan? (\d+) (h|min)$/, '$1 $2 left'], [/^El próximo: (.+)$/, 'Next: $1'], [/^Próximo: (.+)$/, 'Next: $1'], [/^Tu foto · (.+)$/, 'Your photo · $1'], [/^(\d): (.+)$/, '$1: $2'], [/^Seguir a (.+)$/, 'Follow $1'], [/^Dejar de seguir a (.+)$/, 'Unfollow $1'], [/^Sigues a (.+)$/, 'You follow $1'], [/^1 solicitud de amistad$/, '1 friend request'], [/^(\d+) solicitudes de amistad$/, '$1 friend requests'], [/^Foto de hoy de (.+)$/, 'Today’s photo by $1'], [/^Ver a (.+)$/, 'See $1'], [/^Opciones del comentario de (.+)$/, 'Options for $1’s comment'], [/^Me gusta, (\d+)$/, 'Like, $1'], [/^¿Bloquear a (.+)\?$/, 'Block $1?'], [/^Bloquear a (.+)$/, 'Block $1'], [/^Foto de (.+)$/, 'Photo by $1'], [/^Añadir a (.+)$/, 'Add $1'], [/^Aceptar a (.+)$/, 'Accept $1'], [/^Rechazar a (.+)$/, 'Decline $1'], [/^Opciones de (.+)$/, 'Options for $1'], [/^Cancelar solicitud a (.+)$/, 'Cancel request to $1'],
   [/^1 foto$/, '1 photo'], [/^(\d+) fotos$/, '$1 photos'], [/^(\d+) días de racha$/, '$1-day streak'], [/^Hoy es (.+)$/, 'Today is $1'], [/^([\d.,]+) de 5$/, '$1 out of 5'], [/^Borrar lo que ha subido \((\d+)\)$/, 'Delete what they’ve uploaded ($1)'], [/^Puntuar la foto de (.+)$/, 'Rate $1’s photo'], [/^Ver la foto de (.+)$/, 'See $1’s photo'], [/^Quedan (\d+) días$/, '$1 days left'], [/^(\d+) notas$/, '$1 ratings'], [/^Dar (\d) de 5$/, 'Give $1 out of 5'], [/^Reto: (.+)$/, 'Challenge: $1'], [/^Le da un ([\d.,]+) a tu foto$/, 'Gave your photo a $1'], [/^Regalado a (.+)$/, 'Given to $1'], [/^Tu foto del (.+)$/, 'Your photo from $1'],
 ];

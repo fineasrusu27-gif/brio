@@ -12,7 +12,10 @@
   "keep_vars": true,
   // Solo errores: sin registro de cada visita, para que el feedback sea anónimo de verdad
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  // El Sábado: viernes y sábado, cada tres minutos, por si hay que avisar al móvil o cerrar el resultado
+  "triggers": { "crons": ["*/3 * * * FRI,SAT"] },
   "vars": {
+    "SITE": "https://saturday-cafe.fineasrusu27.workers.dev",
     "MODEL": "claude-opus-5-6",
     // Topes de consultas a la IA por día: por persona y en total
     "AI_DAILY_USER": "40",

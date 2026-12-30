@@ -4,6 +4,7 @@ import { myName } from '../face.js';
 import { factOf } from '../facts.js';
 import { Ways } from './brew.js';
 import { PlayCard } from './play.js';
+import { SabCard } from './sabado.js';
 import { VoiceNote } from '../feedback.js';
 import { Bell, Notices, Word } from '../notices.js';
 import { StartCard } from './start.js';
@@ -18,7 +19,7 @@ export function Home() {
   const P = prefs(), who = asis(myName().split(/\s+/)[0]), hi = tr(who ? `Hola, ${who}, ¿qué te preparas hoy?` : 'Hola, ¿qué te preparas hoy?'), cut = hi.indexOf(', ', who ? hi.indexOf(who) + who.length : 0) + 2; // el saludo, más apagado que la pregunta
   const top = html`<${Head} noBack><${Bell} /><//>`, h1 = html`<h1><span>${asis(hi.slice(0, cut))}</span>${asis(hi.slice(cut))}</h1>`;
   /* Con cuentas, Inicio es el feed: subir una foto y ver las de los demás */
-  if (social()) return html`${top}<${Word} /><section class="hola lite">${h1}<div class="twob"><${Snap} id="h-photo" cls="w" label="Subir foto"><${Icon} n="camera" s=${21} />Subir foto<//><button onClick=${() => go('recipes')}><${Icon} n="brew" s=${20} />Hacer café</button></div><${VoiceNote} /><${Notices} /></section><${Feed} />`;
+  if (social()) return html`${top}<${Word} /><section class="hola lite">${h1}<div class="twob"><${Snap} id="h-photo" cls="w" label="Subir foto"><${Icon} n="camera" s=${21} />Subir foto<//><button onClick=${() => go('recipes')}><${Icon} n="brew" s=${20} />Hacer café</button></div><${VoiceNote} /><${Notices} /></section><${SabCard} /><${Feed} />`;
   return html`${top}<section class="hola">${h1}<${Notices} /><${StartCard} /><${Ways} /></section>
     <div class="slims">${P.hCoffees !== false && html`<${MyCoffees} />`}${P.hGame !== false && html`<${PlayCard} />`}</div><${Fact} />`;
 }

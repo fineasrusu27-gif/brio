@@ -1,7 +1,8 @@
 // API de Saturday Cafe: cuentas, sincronización, fotos, IA y búsqueda de cafeterías.
 import Anthropic from '@anthropic-ai/sdk';
 import { prompt, KINDS, PHOTO } from '../public/js/prompts.js';
-import { SOCIAL_SCHEMA, socialRoutes, perks, invited, forget, seesPhoto, limitsOf, welcome, paused } from './social.js';
+import { SOCIAL_SCHEMA, socialRoutes, perks, invited, forget, seesPhoto, limitsOf, welcome, paused, settle } from './social.js';
+import { deliver } from './push.js';
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, salt TEXT NOT NULL, pass TEXT NOT NULL, recovery TEXT NOT NULL, created INTEGER NOT NULL)`,
@@ -198,6 +199,8 @@ async function claude(env, { kind, data, image }) {
 }
 
 export default {
+  /* Viernes y sábado, cada tres minutos: cierra el sábado cuando toca y manda los avisos */
+  async scheduled(ev, env) { ready ||= env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))).catch(e => { ready = null; throw e; }); await ready; const now = env.SAB_TEST && ev.scheduledTime || Date.now(); await settle(env.DB, now); await deliver(env.DB, now, env.SITE); },
   async fetch(req, env) {
     const url = new URL(req.url), [, api, name, id] = url.pathname.split('/');
     if (api !== 'api') return env.ASSETS.fetch(req);

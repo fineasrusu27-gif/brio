@@ -83,3 +83,8 @@ Preact y htm, Inter (OFL), Natural Earth (dominio público), cafeterías de Open
 `public/js/views/gear.js`: cambiar el equipo de una sola receta, con una foto que lee la IA (`gear` en `prompts.js`) o a mano. No toca Mi equipo. Un molino prestado viaja en el id de la receta (`cat:` u `otro:`, ver `lent` en `data.js`); si no está en el catálogo, la app no da un número de molienda.
 
 `public/js/views/start.js`: una foto de la bolsa o unos toques (origen, proceso, tueste), el método, y sale la receta. El café no se guarda en la colección: sus datos viajan dentro de la receta, en `about`. Sin acceso a la IA, la receta la calcula `engine.js`.
+
+## El Sábado
+Cada sábado todo el mundo hace el mismo café. `public/js/sabado.js` tiene el calendario, siempre con la hora de Madrid: abre el sábado a las 00:00 y cierra a las 21:00. Hasta que se sube la propia foto, el servidor no manda ninguna de las demás, ni en el feed ni en los perfiles. Al cerrar se guarda una sola vez el resultado (las tres mejores) y quien gana lleva el marco blanco una semana. El café de cada semana sale de una lista y se puede cambiar en Panel de CEO → El Sábado; ahí está también la prueba con gente inventada (`#sabado-prueba`).
+
+Avisos al móvil: `src/push.js`. Las claves se crean solas y se guardan en la base de datos. Un cron (viernes y sábado, cada tres minutos) manda tres: viernes 18:00, sábado 10:00 y al salir el resultado. En iPhone solo llegan si la app está en la pantalla de inicio. `SAB_TEST` y `PUSH_TEST` son solo para `test/sabado.mjs`.

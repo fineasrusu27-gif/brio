@@ -22,7 +22,7 @@ export function NewsPill() {
   const [on, set] = useState(null), hide = () => { set(null); mark(); };
   /* Si nadie la toca se va sola, pero vuelve la próxima vez: solo se da por vista al abrirla o cerrarla. Antes van la racha y el feedback */
   /* En una cuenta recién creada no hay nada «nuevo»: se da por visto */
-  useEffect(() => { if (out || last() >= V) return; const t0 = Date.now(), wait = setInterval(() => { if (document.querySelector('.intro,.pop') || overlay.sheet || Date.now() - t0 < 6e3 && pending()) return; clearInterval(wait); out = true; const l = last(); if (!l) mark(); else if (l < V) set(NEWS.filter(n => n[0] > l)); }, 900); return () => clearInterval(wait); }, []);
+  useEffect(() => { if (out || last() >= V) return; const t0 = Date.now(), wait = setInterval(() => { if (document.querySelector('.intro,.pop') || overlay.sheet || Date.now() - t0 < 6e3 && pending() || document.querySelector('.sabo')) return; clearInterval(wait); out = true; const l = last(); if (!l) mark(); else if (l < V) set(NEWS.filter(n => n[0] > l)); }, 900); return () => clearInterval(wait); }, []);
   useEffect(() => { if (!on) return; const t = setTimeout(() => set(null), 12e3); return () => clearTimeout(t); }, [on]);
   return on && html`<div class="newsp" role="status"><button onClick=${() => { hide(); show(on); }}><i /><span><b>Novedades</b><small>Mira qué hay nuevo en la app</small></span></button><button class="ib" aria-label="Cerrar novedades" onClick=${hide}><${Icon} n="close" s=${18} /></button></div>`;
 }

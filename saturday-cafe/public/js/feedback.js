@@ -12,7 +12,8 @@ export function VoiceNote() {
   return html`<section class="notes" aria-label="Feedback"><div class="note1"><button class="grow by" onClick=${() => show()}><i class="face"><${Icon} n="chat" s=${18} /></i><span><b>Deja tu feedback</b><small>Es anónimo</small></span></button><button class="ib" aria-label="Quitar aviso" onClick=${() => { hid = true; tick(n => n + 1); }}><${Icon} n="close" s=${16} /></button></div></section>`;
 }
 /* ¿Está por salir la tarjeta? Mientras no se sepa, también cuenta */
-export const pending = () => social() && !shown && (!circle.at || !!circle.asking);
+let hold = false; export const wait1 = v => { hold = v; shown = true; }; // hay otro anuncio en el centro: esta vez la tarjeta no sale, para no juntar dos
+export const pending = () => hold || social() && !shown && (!circle.at || !!circle.asking);
 export function VoicePop({ auto }) {
   const [on, set] = useState(false), [t, setT] = useState(draft), [busy, setB] = useState(false), [err, setE] = useState(''); show = () => { shown = true; setE(''); set(true); };
   /* Espera a que no haya nada más en pantalla: la intro y la racha van antes */

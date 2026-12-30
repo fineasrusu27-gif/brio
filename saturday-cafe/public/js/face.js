@@ -9,9 +9,9 @@ export const myFace = () => prefs().card?.face ?? circle.me?.face ?? '';
 export const myName = () => asis((prefs().name || state.user?.name || '').trim());
 export const myFrame = () => { const f = fit(prefs().card?.frame ?? circle.me?.frame ?? '', !circle.me || circle.me.owner); return !f || !circle.me || circle.me.owner || circle.me.items?.includes(f) ? f : ''; };
 export function Face({ p, big }) {
-  const me = p.pid && p.pid === circle.me?.pid, id = me ? myFace() : p.face, fr = p.frame ?? (me ? myFrame() : ''), [bad, set] = useState(false), x = lookOf(fr); useEffect(() => set(false), [id]);
+  const me = p.pid && p.pid === circle.me?.pid, id = me ? myFace() : p.face, win = !(me ? circle.me?.owner : p.boss) && (p.win ?? (me && circle.me?.win)), fr = win ? 'win' : p.frame ?? (me ? myFrame() : ''), [bad, set] = useState(false), x = win ? { frame: true, win, metal: 'pearl', w: 1, m: 1, g: 1 } : lookOf(fr); useEffect(() => set(false), [id]);
   const inner = id && !bad ? html`<img src=${photoUrl(id)} alt="" onError=${() => set(true)} />` : asis((p.name || '?').trim()[0].toUpperCase());
-  return html`<i class=${`face f-${tint(p.pid || 'yo')}` + (big ? ' big' : '') + (x?.frame ? ` framed k-${x.boss ? 'boss' : 'ring'} mt-${x.metal} w${x.w} m${x.m} g${x.g}` : '')} aria-hidden="true">${x?.frame ? html`<em>${inner}</em>` : inner}</i>`;
+  return html`<i class=${`face f-${tint(p.pid || 'yo')}` + (big ? ' big' : '') + (x?.frame ? ` framed k-${x.win ? 'win' : x.boss ? 'boss' : 'ring'} mt-${x.metal} w${x.w} m${x.m} g${x.g}` : '')} aria-hidden="true">${x?.frame ? html`<em>${inner}</em>` : inner}</i>`;
 }
 export const mine = () => ({ pid: circle.me?.pid, name: myName() || circle.me?.name, face: myFace(), frame: myFrame(), boss: !!circle.me?.owner, tag: circle.me?.tag });
 /* La etiqueta de quien lleva la app: su texto y su estilo los elige en el panel */
