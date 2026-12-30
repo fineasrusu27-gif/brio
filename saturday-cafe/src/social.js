@@ -298,6 +298,11 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const u = await auth(req, db), d = await body(req); await count(db, 'owner:' + u.id, 10, DAY); await member(db, u);
       if (!isOwner(env, await sha(normCode(d.code)))) throw new Fail(401, 'codigo'); await crown(db, u); return json({ ok: true });
     },
+    /* ¿Sigue valiendo este regalo? Se mira antes de enseñar la caja y no gasta nada */
+    async 'POST gift-look'(req, env, db) {
+      const u = await auth(req, db), code = normCode(str((await body(req)).code, 60)); await count(db, 'look:' + u.id, 10, DAY); const g = await db.prepare(`SELECT uses, (SELECT COUNT(*) FROM gift_uses WHERE code = ?1) used, EXISTS (SELECT 1 FROM gift_uses WHERE code = ?1 AND user_id = ?2) mine FROM gifts WHERE code = ?1`).bind(code, u.id).first();
+      return json({ ok: !!g && (!g.uses || !!g.mine || g.used < g.uses) });
+    },
     /* Un solo sitio para todos los códigos: el de quien lleva la app o uno de regalo */
     async 'POST code'(req, env, db) {
       const u = await auth(req, db), code = normCode(str((await body(req)).code, 60)); await count(db, 'owner:' + u.id, 10, DAY); const m = await member(db, u);

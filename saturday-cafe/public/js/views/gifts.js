@@ -37,13 +37,15 @@ export function Won({ got, trial }) {
 }
 /* La caja cerrada. Se abre al tocarla */
 export function GiftBox({ code, trial }) {
-  const [got, set] = useState(null), [err, setE] = useState(''), [busy, setB] = useState(false);
-  const open = async () => { setB(true); const wait = new Promise(r => setTimeout(r, 750)); try { const d = trial ? { items: trial } : await api('code', { code }); if (!trial) { giftDone(); await refresh(); } await wait; set(d); } catch (x) { if (x.code !== 'red') giftDone(); setE(WHY[x.code] || 'No ha salido bien. Vuelve a intentarlo.'); setB(false); } };
+  const [got, set] = useState(null), [err, setE] = useState(''), [busy, setB] = useState(false), [dead, setD] = useState(false);
+  const open = async () => { setB(true); const wait = new Promise(r => setTimeout(r, 750)); try { const d = trial ? { items: trial } : await api('code', { code }); if (!trial) { giftDone(); await refresh(); } await wait; set(d); } catch (x) { if (x.code !== 'red') { giftDone(); setD(true); } setE(WHY[x.code] || 'No ha salido bien. Vuelve a intentarlo.'); setB(false); } };
   if (got) return html`<div class="unbox"><${Won} got=${got} trial=${trial} /></div>`;
-  return html`<div class=${'giftb' + (busy ? ' go' : '')}><button class="gbox" aria-label="Abrir el regalo" disabled=${busy} onClick=${open}><i class="lid"><i /></i><i class="bod" /></button><p class="dim">Solo se consigue así: no está en ningún otro sitio de la app.</p>${err && html`<p class="err" role="alert">${err}</p>`}<div class="stack gap"><button class="btn" disabled=${busy} onClick=${open}>ABRIR</button></div></div>`;
+  return html`<div class=${'giftb' + (busy ? ' go' : '')}><button class="gbox" aria-label="Abrir el regalo" disabled=${busy || dead} onClick=${open}><i class="lid"><i /></i><i class="bod" /></button><p class="dim">Solo se consigue así: no está en ningún otro sitio de la app.</p>${err && html`<p class="err" role="alert">${err}</p>`}<div class="stack gap">${dead ? html`<button class="btn" onClick=${closeSheet}>CERRAR</button>` : html`<button class="btn" disabled=${busy} onClick=${open}>ABRIR</button>`}</div></div>`;
 }
 let shown = '';
-subscribe(() => { const c = gift(); if (!c || !state.ready || !state.user || !social() || !circle.me || shown === c) return; shown = c; sheet('Tienes un regalo', () => html`<${GiftBox} code=${c} />`); });
+subscribe(() => { const c = gift(); if (!c || !state.ready || !state.user || !social() || !circle.me || shown === c) return; shown = c;
+  /* Un enlace viejo puede llevar un código que ya no existe: entonces no hay caja que enseñar. Si no se puede mirar, se enseña igual */
+  api('gift-look', { code: c }).then(d => d.ok, () => true).then(ok => { if (!state.user || gift() !== c) return; if (ok) return sheet('Tienes un regalo', () => html`<${GiftBox} code=${c} />`); giftDone(); toast('Ese regalo ya no está disponible.'); }); });
 export const openCode = () => go('codes');
 export function Codes() {
   const [v, set] = useState(''), [err, setE] = useState(''), [busy, setB] = useState(false), [f, setF] = useState(mine().frame || ''), [c, setC] = useState(prefs().card?.cover || ''); useEffect(() => { refresh().catch(() => {}); }, []);

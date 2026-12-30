@@ -506,6 +506,10 @@ Eliminar mensaje|Delete message
 Nuevo|New
 Feedback|Feedback
 Es anónimo|It’s anonymous
+Ese regalo ya no está disponible.|That gift is no longer available.
+Para el CEO|For the CEO
+Para ti|For you
+Saturday Cafe, ir a Inicio|Saturday Cafe, go to Home
 Está en Inicio. Es anónimo.|It’s on Home. It’s anonymous.
 Se apaga en Perfil, en Ajustes.|Turn it off in Profile, under Settings.
 Todo más tranquilo|Everything calmer

@@ -7,8 +7,10 @@ import { useErrorBoundary } from '../vendor/preact.js';
 export { Art, Stain } from './art.js';
 export const Cups = () => html`<svg class="cups" viewBox=${BOX} aria-hidden="true"><path d=${SHAPE} fill="currentColor" fill-rule="evenodd" /></svg>`;
 
-export const Wordmark = ({ line }) => html`<p class=${'wm' + (line ? ' line' : '')} aria-label="Saturday Cafe">SATURDAY <span>CAFE</span></p>`;
-export const Head = ({ title, up = ['home'], children, sub, noBack, me }) => html`<header class="head"><div class="bar">${noBack ? html`<${Wordmark} line />` : html`<button class="ib" aria-label="Volver" onClick=${() => back(...up)}><${Icon} n="back" /></button><${Wordmark} line />`}<div class="acts">${children}${noBack && !me && html`<${Me} />`}</div></div>${title && html`<h1>${title}</h1>`}${sub && html`<p class="sub">${sub}</p>`}</header>`;
+export const Wordmark = ({ line, onClick }) => html`<p class=${'wm' + (line ? ' line' : '')} onClick=${onClick} aria-label="Saturday Cafe">SATURDAY <span>CAFE</span></p>`;
+/* El logo de arriba lleva a Inicio */
+const Logo = () => html`<button class="wm line" aria-label="Saturday Cafe, ir a Inicio" onClick=${() => go('home', '', false, 'left')}>SATURDAY <span>CAFE</span></button>`;
+export const Head = ({ title, up = ['home'], children, sub, noBack, me }) => html`<header class="head"><div class="bar">${noBack ? html`<${Logo} />` : html`<button class="ib" aria-label="Volver" onClick=${() => back(...up)}><${Icon} n="back" /></button><${Logo} />`}<div class="acts">${children}${noBack && !me && html`<${Me} />`}</div></div>${title && html`<h1>${title}</h1>`}${sub && html`<p class="sub">${sub}</p>`}</header>`;
 export const Section = ({ title, action, onAction, children, cls = '' }) => html`<section class=${'sec ' + cls}>${title && html`<div class="sech"><h2>${title}</h2>${action && html`<button class="txt" onClick=${onAction}>${action}</button>`}</div>`}${children}</section>`;
 export const Row = ({ title, sub, right, onClick, photo, lead }) => html`<button class="row" onClick=${onClick}>${lead}${photo && html`<img src=${photoUrl(photo)} alt="" loading="lazy" />`}<span class="grow"><b>${title}</b>${sub && html`<small>${sub}</small>`}</span>${right != null && html`<span class="right">${right}</span>`}</button>`;
 export const Empty = ({ title, text, action, onAction, art }) => html`<div class="empty">${art}<h3>${title}</h3><p>${text}</p>${action && html`<button class="btn line" onClick=${onAction}>${action}</button>`}</div>`;

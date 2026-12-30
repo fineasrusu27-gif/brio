@@ -349,5 +349,8 @@ body::before{content:"";position:fixed;z-index:15;inset:0 0 auto;height:calc(env
 [data-nav] .page,[data-nav] .page>*,.page :is(.shot,.post,.tile,.note1,.startc,.sq,.cell,.on),.page .faces button,.nav .blob em,.nav button[aria-current]:not(.mid) .i{animation:none}
 .page :is(.fact,.sec),.wk+.wk{animation:none!important}
 .nav .blob{transition-duration:.18s;transition-timing-function:ease-out}
-/* El lema va arriba en todas las páginas: blanco y con la letra suelta, que en gris y apretada se veía borrosa */
-.banner{margin:0 0 4px;padding:4px 0;color:#fff;font-size:13px;font-weight:600;line-height:1.4;letter-spacing:0}
+/* El lema va arriba en todas las páginas: en blanco, que en gris se veía borroso. Al tocarlo se estira y vuelve */
+.banner{margin:0 0 4px;padding:4px 0;color:#fff;font-size:13px;font-weight:600;line-height:1.4;letter-spacing:-.06em;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none}
+button.wm{position:relative}button.wm::after{content:"";position:absolute;inset:-14px -6px}.nav .wm{cursor:pointer}
+.avh{margin:4px 0 10px;font-size:15px;font-weight:600;color:var(--mid)}.note1 .face u{position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid #141414}
+.note1 .face:has(u){position:relative;overflow:visible}
