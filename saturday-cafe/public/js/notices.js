@@ -6,7 +6,7 @@ import { openManage } from './views/manage.js';
 import { Face } from './face.js';
 import { coffeeTitle, coffeeOf, way } from './shared.js';
 import { act, ago } from './views/wall.js';
-import { openVoices } from './feedback.js';
+import { openVoices, leaveFeedback } from './feedback.js';
 import { openRecap, monthOf } from './recap.js';
 const seen = () => prefs().seen || [], hide = (...ks) => setPrefs({ seen: [...seen().filter(x => !ks.includes(x)), ...ks].slice(-60) });
 const noteText = n => n.kind === 'comment' || n.kind === 'msg' ? asis(n.text) : { new: 'Cuenta nueva', like: 'Le gusta lo que has compartido', friend: 'Ha aceptado tu solicitud', follow: 'Ha empezado a seguirte', pals: 'También te sigue: ya sois amigos', joined: 'Ha entrado con tu enlace', gift: 'Te ha hecho un regalo', rate: `Le da un ${dec(+n.text || 0)} a tu foto` }[n.kind], open = n => n.kind === 'new' ? openManage(n.by) : n.kind === 'msg' ? sheet(asis(n.by.name), () => html`<p style="white-space:pre-wrap">${asis(n.text)}</p>`) : n.kind === 'gift' ? go('codes') : n.post ? go('post', n.post) : go('person', n.by.pid);
@@ -30,7 +30,7 @@ export function Notices() {
 }
 function All() {
   const [d, set] = useState(circle.notes || null), [O] = useState(() => own().filter(x => !old(x.k))); useEffect(() => { api('activity').then(x => { set(x.notes); see([...x.notes.filter(n => !gone(n)).map(keyOf), ...O.map(x => x.k)], Math.max(circle.heard || 0, x.notes[0]?.at || 0)); }, e => { say(e); closeSheet(); }); }, []); const L = joinNew((d || []).filter(n => !gone(n)));
-  return html`<div class="notes">${circle.asks.map(p => html`<${Ask} key=${p.pid} p=${p} />`)}${O.map(x => lineOwn(x, closeSheet))}${L.map(n => lineOf(n, closeSheet, null, true))}</div>${d && (L.length || circle.asks.length || O.length ? html`<p class="hint">Se borran una hora después de verlos.</p>` : html`<p class="dim">No tienes avisos nuevos. Aquí salen tus solicitudes, notas y comentarios.</p>`)}`;
+  return html`<div class="notes">${circle.asks.map(p => html`<${Ask} key=${p.pid} p=${p} />`)}${O.map(x => lineOwn(x, closeSheet))}${L.map(n => lineOf(n, closeSheet, null, true))}</div>${d && (L.length || circle.asks.length || O.length ? html`<p class="hint">Se borran una hora después de verlos.</p>` : html`<p class="dim">No tienes avisos nuevos. Aquí salen tus solicitudes, notas y comentarios.</p>`)}<div class="stack gap"><button class="btn line" onClick=${() => { closeSheet(); leaveFeedback(); }}>Deja tu feedback</button>${circle.me?.owner && html`<button class="txt center" onClick=${() => openVoices()}>${circle.voices?.n ? `Leer el feedback (${circle.voices.n})` : 'Leer el feedback'}</button>`}</div>`;
 }
 /* Lo que quien lleva la app quiere decir a todos */
 export const Word = () => { const w = circle.word, k = 'dice:' + w?.id; return w && !seen().includes(k) && html`<section class="word1" aria-label="Mensaje del CEO"><p>${asis(w.text)}</p><button class="ib" aria-label="Quitar mensaje" onClick=${() => hide(k)}><${Icon} n="close" s=${16} /></button></section>`; };

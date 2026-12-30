@@ -87,7 +87,7 @@ const event = (db, to, by, kind, ref = '') => db.prepare(`INSERT OR IGNORE INTO 
 /* Lo que quien lleva la app decide para todos: registro cerrado («paused») el reto de una semana («reto») y los juegos («games»). «quiet:id», sin avisos de cuentas nuevas */
 const setting = (db, k) => db.prepare(`SELECT v FROM settings WHERE k = ?`).bind(k).first('v'), setTo = (db, k, v) => v ? db.prepare(`INSERT OR REPLACE INTO settings VALUES (?, ?)`).bind(k, v) : db.prepare(`DELETE FROM settings WHERE k = ?`).bind(k);
 /* Hasta cuándo se pide feedback. La fecha hace también de nombre de cada petición */
-const asking = env => Date.parse(env.FEEDBACK_UNTIL) > Date.now() ? env.FEEDBACK_UNTIL : null, wrote = new Map();
+const asking = env => Date.parse(env.FEEDBACK_UNTIL) > Date.now() ? env.FEEDBACK_UNTIL : null;
 export const paused = async db => !!await setting(db, 'paused');
 const reto = async db => { const r = JSON.parse(await setting(db, 'reto') || 'null'); return r?.week === weekOf() ? r : null; };
 /* Cuenta nueva: aviso privado para quien lleva la app. Si entró con su enlace, ya le llega ese aviso */
@@ -372,14 +372,14 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       const u = await boss(req, db), d = await body(req), p = await other(db, u.id, d), text = str(d.text, 200); if (!text) throw new Fail(400, 'vacio'); await count(db, 'tell:' + u.id, 200, DAY);
       await db.batch([db.prepare(`DELETE FROM events WHERE user_id = ? AND by_id = ? AND kind = 'msg' AND ref = ?`).bind(p.user_id, u.id, text), event(db, p.user_id, u.id, 'msg', text)]); return json({ ok: true, name: p.name });
     },
-    /* Feedback anónimo. No se guarda quién escribe, ni la hora, ni se apunta en los contadores: el tope por persona solo vive en memoria */
+    /* Feedback anónimo. No se guarda quién escribe, ni la hora, y cada persona manda los que quiera */
     async 'POST feedback'(req, env, db) {
-      const u = await auth(req, db), text = str((await body(req, 1e4)).text, 1000); if (!asking(env)) throw new Fail(403, 'cerrado'); if (!text) throw new Fail(400, 'vacio');
-      const n = (wrote.get(u.id) || 0) + 1; if (n > 5) throw new Fail(429, 'limite'); await count(db, 'feedback', 500, DAY); if (wrote.size > 5000) wrote.clear(); wrote.set(u.id, n);
+      await auth(req, db); const text = str((await body(req, 1e4)).text, 1000); if (!text) throw new Fail(400, 'vacio');
+      await count(db, 'feedback', 5000, DAY); // entre todos, solo por si alguien lo hace con un programa
       await db.prepare(`INSERT INTO voices (id, text, day) VALUES (?, ?, ?)`).bind(short(12), text, new Date().toISOString().slice(0, 10)).run(); return json({ ok: true });
     },
     async 'GET feedback'(req, env, db) {
-      await boss(req, db); const { results } = await db.prepare(`SELECT id, text, day, seen = 0 fresh FROM voices ORDER BY day DESC, id LIMIT 500`).all(); await db.prepare(`UPDATE voices SET seen = 1 WHERE seen = 0`).run(); return json({ voices: results.map(v => ({ ...v, fresh: !!v.fresh })) });
+      await boss(req, db); const { results } = await db.prepare(`SELECT id, text, day, seen = 0 fresh FROM voices ORDER BY day DESC, id LIMIT 5000`).all(); await db.prepare(`UPDATE voices SET seen = 1 WHERE seen = 0`).run(); return json({ voices: results.map(v => ({ ...v, fresh: !!v.fresh })) });
     },
     async 'DELETE feedback'(req, env, db, id) { await boss(req, db); await db.prepare(`DELETE FROM voices WHERE id = ?`).bind(id || '').run(); return json({ ok: true }); },
     async 'POST word'(req, env, db) { // un mensaje para todos en Inicio; vacío lo quita

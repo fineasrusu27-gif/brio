@@ -1,18 +1,17 @@
-// «Deja tu feedback»: sale en medio, como la racha, mientras la petición esté abierta. Nadie sabe quién escribe qué
-import { html, useState, useEffect, today, toast, overlay, sheet, closeSheet, asis, ask, toDate, loc, Icon } from './lib.js';
-import { ls, api } from './store.js';
+// «Deja tu feedback»: sale en medio, como la racha, al abrir la app mientras la petición esté abierta, y siempre desde los avisos. Nadie sabe quién escribe qué
+import { html, useState, useEffect, toast, overlay, sheet, closeSheet, asis, ask, toDate, loc, Icon } from './lib.js';
+import { api } from './store.js';
 import { circle, refresh, say } from './social.js';
 import { Pop } from './streak.js';
-/* Solo en este móvil: ni siquiera en tu cuenta queda apuntado que hayas escrito */
-const K = 'sc.voz', was = () => { const x = ls.get(K); return x?.id === circle.asking ? x : null; };
-const due = () => circle.asking && !was()?.sent && was()?.day !== today();
-let draft = '';
-export function VoicePop() {
-  const [on, set] = useState(false), [t, setT] = useState(draft), [busy, setB] = useState(false), [err, setE] = useState('');
+/* Una vez cada vez que se abre la app. Volver a ella tras un minuto fuera también es abrirla */
+let draft = '', shown = false, left = 0, show = () => {}; export const leaveFeedback = () => show();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') left = Date.now(); else if (left && Date.now() - left > 6e4) shown = false; });
+export function VoicePop({ auto }) {
+  const [on, set] = useState(false), [t, setT] = useState(draft), [busy, setB] = useState(false), [err, setE] = useState(''); show = () => { shown = true; setE(''); set(true); };
   /* Espera a que no haya nada más en pantalla: la intro y la racha van antes */
-  useEffect(() => { if (on) return; let calm = 0; const w = setInterval(() => { if (!due() || document.visibilityState !== 'visible' || overlay.sheet || document.querySelector('.intro,.pop,.newsp')) { calm = 0; return; } if (++calm > 3) set(true); }, 300); return () => clearInterval(w); }, [on]);
-  const put = x => { draft = x; setT(x); }, close = () => { ls.set(K, { id: circle.asking, day: today() }); set(false); };
-  const send = async e => { e.preventDefault(); if (busy || !t.trim()) return; setB(true); setE(''); try { await api('feedback', { text: t }); ls.set(K, { id: circle.asking, sent: true }); put(''); set(false); toast('Gracias. Ha llegado sin tu nombre.'); } catch (x) { setE(x.code === 'limite' ? 'Ya has mandado varios. Prueba más tarde.' : x.code === 'cerrado' ? 'Ya se ha cerrado. Gracias igualmente.' : 'No se ha enviado. Vuelve a intentarlo.'); } setB(false); };
+  useEffect(() => { if (on || !auto) return; let calm = 0; const w = setInterval(() => { if (shown || !circle.asking || document.visibilityState !== 'visible' || overlay.sheet || document.querySelector('.intro,.pop,.newsp')) { calm = 0; return; } if (++calm > 3) show(); }, 300); return () => clearInterval(w); }, [on, auto]);
+  const put = x => { draft = x; setT(x); }, close = () => set(false);
+  const send = async e => { e.preventDefault(); if (busy || !t.trim()) return; setB(true); setE(''); try { await api('feedback', { text: t }); put(''); set(false); toast('Gracias. Ha llegado sin tu nombre.'); } catch (x) { setE(x.code === 'limite' ? 'Hoy han llegado muchísimos. Prueba mañana.' : 'No se ha enviado. Vuelve a intentarlo.'); } setB(false); };
   return on && html`<${Pop} label="Deja tu feedback" cls="fdbk" close=${close} keep=${!!t.trim()}><form onSubmit=${send}><h2>Deja tu feedback</h2><p>Un cambio, una idea o algo que no te guste. Lo que quieras sobre la app.</p>
     <div class="field"><textarea rows="4" maxlength="1000" aria-label="Tu feedback" placeholder="Me gustaría que…" value=${t} onInput=${e => put(e.target.value)} /></div><small>Es anónimo: tu nombre no se guarda ni se envía.</small>${err && html`<p class="err" role="alert">${err}</p>`}
     <div class="stack gap"><button class="btn soft" disabled=${busy || !t.trim()}>ENVIAR</button><button type="button" class="txt center" onClick=${close}>Ahora no</button></div></form><//>`;

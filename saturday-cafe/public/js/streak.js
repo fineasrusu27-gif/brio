@@ -19,6 +19,8 @@ export const StreakPill = () => { const { n } = streak(); return prefs().hStreak
 export function Pop({ label, cls = '', close, keep, children }) {
   const box = useRef(), bye = useRef(); bye.current = close;
   useEffect(() => { const prev = document.activeElement, k = e => { if (e.key === 'Escape') bye.current(); if (e.key === 'Tab') { const f = [...box.current.querySelectorAll('button:not(:disabled),textarea')], a = document.activeElement; if (e.shiftKey ? a === f[0] || a === box.current : a === f.at(-1)) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0).focus(); } } }; box.current.focus(); addEventListener('keydown', k); return () => { removeEventListener('keydown', k); prev?.focus?.({ preventScroll: true }); }; }, []);
+  /* Con el teclado abierto, el centro es el de lo que queda a la vista */
+  useEffect(() => { const v = window.visualViewport, el = box.current.parentNode; if (!v) return; const f = () => { const k = innerHeight - v.height > 120; el.style.height = k ? v.height + 'px' : ''; el.style.top = k ? v.offsetTop + 'px' : ''; el.style.bottom = k ? 'auto' : ''; box.current.style.maxHeight = k ? v.height - 16 + 'px' : ''; }; v.addEventListener('resize', f); v.addEventListener('scroll', f); return () => { v.removeEventListener('resize', f); v.removeEventListener('scroll', f); }; }, []);
   return html`<div class=${'pop ' + cls} onClick=${e => e.target === e.currentTarget && !keep && close()}><div class="popc" role="dialog" aria-modal="true" aria-label=${label} tabindex="-1" ref=${box}>${children}</div></div>`;
 }
 export function StreakPop() {
