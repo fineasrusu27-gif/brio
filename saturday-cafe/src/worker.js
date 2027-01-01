@@ -19,6 +19,12 @@ const SCHEMA = [
 const KIND = new Set(['coffee', 'recipe', 'brew', 'tasting', 'place', 'grinder', 'method', 'collection', 'prefs', 'day', 'stamp', 'visit']);
 const DAY = 864e5, SESSION = 180 * DAY, MAX_DOCS = 20000, MAX_PHOTOS = 1500;
 let ready;
+/* Las tablas se crean solas. Con una huella guardada, un servidor que arranca solo mira si ya están al día */
+const MARK = String(SCHEMA.join(';').split('').reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0) | 0, 7));
+async function tables(db) {
+  if (await db.prepare(`SELECT v FROM settings WHERE k = 'schema'`).first('v').catch(() => '') === MARK) return;
+  await db.batch([...SCHEMA.map(s => db.prepare(s)), db.prepare(`INSERT OR REPLACE INTO settings VALUES ('schema', ?)`).bind(MARK)]);
+}
 class Fail extends Error { constructor(status, code) { super(code); this.status = status; } }
 const json = (d, status = 200, h = {}) => new Response(JSON.stringify(d), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...h } });
 const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -200,14 +206,14 @@ async function claude(env, { kind, data, image }) {
 
 export default {
   /* Viernes y sábado, cada tres minutos: cierra el sábado cuando toca y manda los avisos */
-  async scheduled(ev, env) { ready ||= env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))).catch(e => { ready = null; throw e; }); await ready; const now = env.SAB_TEST && ev.scheduledTime || Date.now(); await settle(env.DB, now); await deliver(env.DB, now, env.SITE); },
+  async scheduled(ev, env) { await (ready ||= tables(env.DB).catch(e => { ready = null; throw e; })); const now = env.SAB_TEST && ev.scheduledTime || Date.now(); await settle(env.DB, now); await deliver(env.DB, now, env.SITE); },
   async fetch(req, env) {
     const url = new URL(req.url), [, api, name, id] = url.pathname.split('/');
     if (api !== 'api') return env.ASSETS.fetch(req);
     try {
       const h = routes[`${req.method} ${name}`]; if (!h) throw new Fail(404, 'ruta');
       const o = req.headers.get('origin'); if (req.method !== 'GET' && o !== url.origin) throw new Fail(403, 'origen');
-      ready ||= env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))).catch(e => { ready = null; throw e; }); await ready;
+      await (ready ||= tables(env.DB).catch(e => { ready = null; throw e; }));
       return await h(req, env, env.DB, id);
     } catch (e) {
       if (e instanceof Fail) return json({ error: e.message }, e.status);

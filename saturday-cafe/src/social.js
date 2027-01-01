@@ -77,11 +77,11 @@ const REAL = `EXISTS (SELECT 1 FROM docs d WHERE d.user_id = invites.user_id AND
 /* Permisos que quien lleva la app le ha quitado a una persona: post, talk, rate, ai, hide (no sale en Todos) y out (no puede entrar) */
 export const LIMITS = ['post', 'talk', 'rate', 'ai', 'hide', 'out'];
 export const limitsOf = async (db, id) => JSON.parse(await db.prepare(`SELECT data FROM limits WHERE user_id = ?`).bind(id).first('data') || '{}');
-export async function perks(db, u) { const r = await perks0(db, u); return r.ai && !r.m.owner && (await limitsOf(db, u.id)).ai ? { ...r, ai: false } : r; }
+export async function perks(db, u) { const [r, l] = await Promise.all([perks0(db, u), limitsOf(db, u.id)]); return r.ai && !r.m.owner && l.ai ? { ...r, ai: false } : r; }
 async function perks0(db, u) {
-  const m = await member(db, u), now = Date.now();
-  await db.prepare(`UPDATE invites SET ok = 1 WHERE by_id = ? AND ok = 0 AND ${REAL}`).bind(u.id).run();
-  const c = await db.prepare(`SELECT COALESCE(SUM(ok), 0) n, COUNT(*) t FROM invites WHERE by_id = ?`).bind(u.id).first();
+  /* Solo se escribe si alguna invitación acaba de contar: escribir en cada visita hacía lenta la app */
+  const [m, c] = await Promise.all([member(db, u), db.prepare(`SELECT COALESCE(SUM(ok), 0) n, COUNT(*) t, COALESCE(SUM(ok = 0 AND ${REAL}), 0) due FROM invites WHERE by_id = ?`).bind(u.id).first()]), now = Date.now();
+  if (c.due) { await db.prepare(`UPDATE invites SET ok = 1 WHERE by_id = ? AND ok = 0 AND ${REAL}`).bind(u.id).run(); c.n += c.due; }
   if (c.n >= LIFE_AT && m.ai_until < FOREVER) m.ai_until = FOREVER; else if (c.n >= YEAR_AT && !m.year) { m.year = 1; m.ai_until = Math.max(m.ai_until, now + 365 * DAY); } else return { m, count: c.n, waiting: c.t - c.n, ai: !!m.owner || m.ai_until > now };
   await db.prepare(`UPDATE members SET year = 1, ai_until = MAX(ai_until, ?) WHERE user_id = ?`).bind(m.ai_until, u.id).run();
   return { m, count: c.n, waiting: c.t - c.n, ai: true };
@@ -100,8 +100,9 @@ const asking = env => Date.parse(env.FEEDBACK_UNTIL) > Date.now() ? env.FEEDBACK
 /* La hora del servidor. Solo en las pruebas (SAB_TEST) se puede mover, para ver cada momento del sábado */
 const clock = (req, env) => env.SAB_TEST && +req?.headers.get('x-sab-now') || Date.now();
 /* Al cerrar un sábado se guarda el resultado, una sola vez: las tres mejores, y un marco especial de una semana para la primera */
+let closed = ''; // el último sábado que este servidor ya ha visto cerrado: no hace falta volver a mirarlo
 export async function settle(db, now) {
-  const { last } = sabado(now), { results } = await db.prepare(`SELECT DISTINCT day FROM sats WHERE open = 1 AND day <= ?`).bind(last).all();
+  const { last } = sabado(now); if (closed === last) return; const { results } = await db.prepare(`SELECT DISTINCT day FROM sats WHERE open = 1 AND day <= ?`).bind(last).all();
   for (const { day } of results) {
     const all = (await db.prepare(`SELECT p.id, p.user_id, COUNT(r.n) votes, COALESCE(AVG(r.n), 0) avg FROM sats s JOIN posts p ON p.id = s.post_id LEFT JOIN rates r ON r.post_id = p.id WHERE s.day = ? AND (SELECT COUNT(*) FROM reports x WHERE x.post_id = p.id) < ${HIDE_AT} AND NOT EXISTS (SELECT 1 FROM limits z WHERE z.user_id = p.user_id AND (json_extract(z.data, '$.out') = 1 OR json_extract(z.data, '$.hide') = 1)) GROUP BY p.id ORDER BY votes > 0 DESC, (avg * votes + 6) / (votes + 2) DESC, votes DESC, p.created LIMIT 500`).bind(day).all()).results, top = all.filter(x => x.votes).slice(0, 3);
     /* La clasificación se queda como estaba al cerrar: las notas de después no la mueven */
@@ -109,10 +110,11 @@ export async function settle(db, now) {
     const r = await db.prepare(`INSERT OR IGNORE INTO settings VALUES (?, ?)`).bind('win:' + day, JSON.stringify(top.map(x => x.id))).run();
     await db.batch([...(r.meta.changes && top[0] && day === last ? [db.prepare(`DELETE FROM crowns`), db.prepare(`INSERT INTO crowns VALUES (?, ?)`).bind(top[0].user_id, atMadrid(day, CLOSE) + 7 * DAY)] : []), db.prepare(`UPDATE sats SET open = 0 WHERE day = ?`).bind(day)]);
   }
+  closed = last;
 }
 /* Lo justo para la tarjeta de Inicio */
 const sabNow = async (db, uid, now) => {
-  await settle(db, now); const s = sabado(now), own = JSON.parse(await setting(db, 'sab') || 'null'), day = s.phase === 'noche' ? s.last : s.day, x = await db.prepare(`SELECT COUNT(*) n, MAX(CASE WHEN user_id = ?2 THEN post_id END) mine FROM sats WHERE day = ?1`).bind(day, uid).first();
+  await settle(db, now); const s = sabado(now), day = s.phase === 'noche' ? s.last : s.day, [mine, x] = await Promise.all([setting(db, 'sab'), db.prepare(`SELECT COUNT(*) n, MAX(CASE WHEN user_id = ?2 THEN post_id END) mine FROM sats WHERE day = ?1`).bind(day, uid).first()]), own = JSON.parse(mine || 'null');
   return { day: s.day, next: s.next, phase: s.phase, opens: s.opens, closes: s.closes, now, t: sabOf(s.day, own), tn: sabOf(s.next, own), n: x.n, mine: x.mine || null };
 };
 export const paused = async db => !!await setting(db, 'paused');
@@ -140,7 +142,7 @@ const out = r => ({ id: r.id, text: r.text, recipe: r.recipe ? JSON.parse(r.reci
 const say = r => ({ id: r.id, post: r.post_id, text: r.text, at: r.created, by: seen(r), mine: !!r.mine, ...(r.flags && { flags: r.flags }) });
 const NOTES = `SELECT n.kind, n.ref, n.at, n.text, m.pid, m.handle, m.name, ${FACE('n.who')} FROM (SELECT 'comment' kind, c.post_id ref, c.created at, c.text text, c.user_id who FROM comments c JOIN posts p ON p.id = c.post_id WHERE p.user_id = ?1 AND c.user_id != ?1 AND ${HEARD}
   UNION ALL SELECT e.kind, CASE e.kind WHEN 'msg' THEN '' ELSE e.ref END, e.created, CASE e.kind WHEN 'msg' THEN e.ref ELSE COALESCE((SELECT CAST(r.n AS TEXT) FROM rates r WHERE e.kind = 'rate' AND r.post_id = e.ref AND r.user_id = e.by_id), '') END, e.by_id FROM events e WHERE e.user_id = ?1 AND NOT EXISTS (SELECT 1 FROM friends f WHERE f.state = 'block' AND ((f.a = ?1 AND f.b = e.by_id) OR (f.b = ?1 AND f.a = e.by_id)))) n JOIN members m ON m.user_id = n.who ORDER BY n.at DESC LIMIT ?2`;
-const notes = async (db, uid, n) => (await db.prepare(NOTES).bind(uid, n).all()).results.map(r => ({ kind: r.kind, post: r.ref, text: r.text, at: r.at, by: seen(r) }));
+const note = r => ({ kind: r.kind, post: r.ref, text: r.text, at: r.at, by: seen(r) }), notes = async (db, uid, n) => (await db.prepare(NOTES).bind(uid, n).all()).results.map(note);
 /* Buscar sin que importen las tildes ni las mayúsculas */
 const bare = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), PLAIN = `LOWER(${[...'áàâãäéèêíïóôõöúüñçÁÀÂÃÄÉÈÊÍÏÓÔÕÖÚÜÑÇ'].reduce((a, x) => `REPLACE(${a}, '${x}', '${bare(x)}')`, 'm.name')})`;
 const MUTUAL = `(SELECT COUNT(*) FROM friends x JOIN friends y ON y.a = x.b AND y.b = m.user_id AND y.state = 'ok' WHERE x.a = ?1 AND x.state = 'ok') mutual`;
@@ -176,10 +178,12 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
   const crown = async (db, u) => { if (!(await db.prepare(`UPDATE members SET owner = 1 WHERE user_id = ?1 AND (owner = 1 OR (SELECT COUNT(*) FROM members WHERE owner = 1) < ${OWNERS})`).bind(u.id).run()).meta.changes) throw new Fail(409, 'usado'); };
   return {
     async 'GET circle'(req, env, db) {
-      const u = await auth(req, db), { m, count: n, waiting, ai } = await perks(db, u);
-      const { results } = await db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('m.user_id')}, f.state, (f.a = ?1) mine, EXISTS (SELECT 1 FROM friends y WHERE y.a = f.b AND y.b = f.a AND y.state = 'ok') back FROM friends f JOIN members m ON m.user_id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR (f.b = ?1 AND f.state != 'block') ORDER BY m.name COLLATE NOCASE LIMIT 3000`).bind(u.id).all(), of = f => results.filter(f).map(seen);
-      const shots = (await db.prepare(`SELECT id, photo, created FROM posts WHERE user_id = ? AND photo IS NOT NULL ORDER BY created DESC LIMIT 400`).bind(u.id).all()).results, word = await db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`).first();
-      const news = await notes(db, u.id, 8); return json({ me: { ...await tally(db, m), pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: (await db.prepare(`SELECT photo FROM profiles WHERE user_id = ?`).bind(u.id).first('photo')) || null, frame: fit(await db.prepare(`SELECT frame FROM looks WHERE user_id = ?`).bind(u.id).first('frame'), m.owner), items: await owned(db, m), closed: !!await db.prepare(`SELECT 1 x FROM closed WHERE user_id = ?`).bind(u.id).first(), code: m.code, owner: !!m.owner, ...(await db.prepare(`SELECT 1 x FROM crowns WHERE user_id = ? AND until > unixepoch() * 1000`).bind(u.id).first() && { win: true }), ...(m.owner && { tag: await tagOf(db, u.id) }), count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok' && r.mine && r.back), following: of(r => r.state === 'ok' && r.mine && !r.back), fans: of(r => r.state === 'ok' && !r.mine && !r.back), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, reto: await reto(db), games: JSON.parse(await setting(db, 'games') || 'null'), sab: await sabNow(db, u.id, clock(req, env)), plays: (await db.prepare(`SELECT day, game, n, pts FROM plays WHERE user_id = ? AND day >= ?`).bind(u.id, Math.floor(Date.now() / DAY) - 1).all()).results, asking: asking(env), ...(m.owner && { voices: await db.prepare(`SELECT COUNT(*) "all", COALESCE(SUM(seen = 0), 0) n FROM voices`).first() }), shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
+      const u = await auth(req, db), q = (s, ...v) => db.prepare(s).bind(...v), one = r => r.results[0];
+      /* Todo de una vez: en fila, cada consulta espera a la anterior y abrir la app se hace eterno */
+      const [{ m, count: n, waiting, ai }, sab, [{ results }, { results: shots }, W, N, pf, lk, cl, cr, st, pl]] = await Promise.all([perks(db, u), sabNow(db, u.id, clock(req, env)), db.batch([db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('m.user_id')}, f.state, (f.a = ?1) mine, EXISTS (SELECT 1 FROM friends y WHERE y.a = f.b AND y.b = f.a AND y.state = 'ok') back FROM friends f JOIN members m ON m.user_id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR (f.b = ?1 AND f.state != 'block') ORDER BY m.name COLLATE NOCASE LIMIT 3000`).bind(u.id),
+        q(`SELECT id, photo, created FROM posts WHERE user_id = ? AND photo IS NOT NULL ORDER BY created DESC LIMIT 400`, u.id), db.prepare(`SELECT id, text, created at FROM bulletin ORDER BY created DESC LIMIT 1`), q(NOTES, u.id, 8), q(`SELECT photo FROM profiles WHERE user_id = ?`, u.id), q(`SELECT frame FROM looks WHERE user_id = ?`, u.id), q(`SELECT 1 x FROM closed WHERE user_id = ?`, u.id), q(`SELECT 1 x FROM crowns WHERE user_id = ? AND until > unixepoch() * 1000`, u.id), db.prepare(`SELECT k, v FROM settings WHERE k IN ('reto', 'games')`), q(`SELECT day, game, n, pts FROM plays WHERE user_id = ? AND day >= ?`, u.id, Math.floor(Date.now() / DAY) - 1)])]);
+      const of = f => results.filter(f).map(seen), word = one(W) || null, news = N.results.map(note), set = k => JSON.parse(st.results.find(x => x.k === k)?.v || 'null'), rt = set('reto');
+      const [score, items, tag, voices] = await Promise.all([tally(db, m), owned(db, m), m.owner && tagOf(db, u.id), m.owner && db.prepare(`SELECT COUNT(*) "all", COALESCE(SUM(seen = 0), 0) n FROM voices`).first()]); return json({ me: { ...score, pid: m.pid, handle: m.handle, name: m.name, bio: m.bio, face: one(pf)?.photo || null, frame: fit(one(lk)?.frame ?? null, m.owner), items, closed: !!one(cl), code: m.code, owner: !!m.owner, ...(one(cr) && { win: true }), ...(m.owner && { tag }), count: n, waiting, forever: m.ai_until >= FOREVER, until: m.ai_until }, ai: ai && !!env.ANTHROPIC_API_KEY, friends: of(r => r.state === 'ok' && r.mine && r.back), following: of(r => r.state === 'ok' && r.mine && !r.back), fans: of(r => r.state === 'ok' && !r.mine && !r.back), asks: of(r => r.state === 'ask' && !r.mine), sent: of(r => r.state === 'ask' && r.mine), blocked: of(r => r.state === 'block'), notes: news, heard: news[0]?.at || 0, word, reto: rt?.week === weekOf() ? rt : null, games: set('games'), sab, plays: pl.results, asking: asking(env), ...(m.owner && { voices }), shots: shots.map((x, i) => i < 30 ? { id: x.id, photo: x.photo, at: x.created } : { at: x.created }) });
     },
     async 'POST member'(req, env, db) {
       const u = await auth(req, db), d = await body(req), m = await member(db, u), handle = str(d.handle, 30).toLowerCase().replace(/^@/, ''), name = str(d.name, 40);
@@ -254,11 +258,11 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
     async 'GET sabado'(req, env, db) {
       const u = await auth(req, db), x = await sabNow(db, u.id, clock(req, env)), s = sabado(x.now), open = x.phase === 'hoy';
       const shots = async (where, ...a) => (await db.prepare(`SELECT * FROM (SELECT ${COLS} FROM sats e JOIN posts p ON p.id = e.post_id JOIN members m ON m.user_id = p.user_id WHERE ${where} AND ${SEEN}) ORDER BY mine DESC, (gave IS NOT NULL), created DESC LIMIT 60`).bind(u.id, ...a).all()).results.map(out);
-      const tab = open ? [] : JSON.parse(await setting(db, 'tab:' + s.last) || '[]'), at = p => { const i = tab.findIndex(t => t[0] === p.id); return i < 0 ? p : { ...p, pos: i + 1, votes: tab[i][1], avg: tab[i][2] }; };
-      const posts = x.phase === 'antes' || (open && !x.mine) ? [] : open ? await shots(`e.day = ?2`, s.day) : (await shots(`e.day = ?2 AND (p.user_id = ?1 OR p.id IN (SELECT value FROM json_each(?3)))`, s.last, JSON.stringify(tab.slice(0, 50).map(t => t[0])))).map(at).sort((a, b) => (a.pos || 1e3) - (b.pos || 1e3)), ids = JSON.parse(await setting(db, 'win:' + s.last) || '[]'), W = ids.length ? await shots(`p.id IN (?2, ?3, ?4)`, ids[0], ids[1] || '', ids[2] || '') : [];
-      const faces = x.phase === 'hoy' ? (await db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('p.user_id')} FROM sats p JOIN members m ON m.user_id = p.user_id WHERE p.day = ?2 AND ${FOLLOW} LIMIT 6`).bind(u.id, s.day).all()).results.map(seen) : [];
-      const days = (await db.prepare(`SELECT day FROM sats WHERE user_id = ? ORDER BY day DESC LIMIT 600`).bind(u.id).all()).results.map(r => r.day), own = JSON.parse(await setting(db, 'sab') || 'null');
-      return json({ ...x, posts, win: ids.map(i => W.find(p => p.id === i)).filter(Boolean).map(at), of: tab.length, last: s.last, lt: sabOf(s.last, own), faces, run: inARow(days, s.day), total: days.length });
+      /* Otra vez, todo a la vez: primero los ajustes y luego las fotos */
+      const [kept, days, F] = await Promise.all([db.prepare(`SELECT k, v FROM settings WHERE k IN ('sab', ?1, ?2)`).bind('tab:' + s.last, 'win:' + s.last).all(), db.prepare(`SELECT day FROM sats WHERE user_id = ? ORDER BY day DESC LIMIT 600`).bind(u.id).all(), open ? db.prepare(`SELECT m.pid, m.handle, m.name, ${FACE('p.user_id')} FROM sats p JOIN members m ON m.user_id = p.user_id WHERE p.day = ?2 AND ${FOLLOW} LIMIT 6`).bind(u.id, s.day).all() : { results: [] }]);
+      const get = k => JSON.parse(kept.results.find(r => r.k === k)?.v || 'null'), tab = open ? [] : get('tab:' + s.last) || [], ids = get('win:' + s.last) || [], own = get('sab'), had = days.results.map(r => r.day), at = p => { const i = tab.findIndex(t => t[0] === p.id); return i < 0 ? p : { ...p, pos: i + 1, votes: tab[i][1], avg: tab[i][2] }; };
+      const [posts, W] = await Promise.all([x.phase === 'antes' || (open && !x.mine) ? [] : open ? shots(`e.day = ?2`, s.day) : shots(`e.day = ?2 AND (p.user_id = ?1 OR p.id IN (SELECT value FROM json_each(?3)))`, s.last, JSON.stringify(tab.slice(0, 50).map(t => t[0]))).then(L => L.map(at).sort((a, b) => (a.pos || 1e3) - (b.pos || 1e3))), ids.length ? shots(`p.id IN (?2, ?3, ?4)`, ids[0], ids[1] || '', ids[2] || '') : []]);
+      return json({ ...x, posts, win: ids.map(i => W.find(p => p.id === i)).filter(Boolean).map(at), of: tab.length, last: s.last, lt: sabOf(s.last, own), faces: F.results.map(seen), run: inARow(had, s.day), total: had.length });
     },
     /* Avisos en este móvil */
     async 'GET push'(req, env, db) { await auth(req, db); return json({ key: (await keys(db)).pub }); },
