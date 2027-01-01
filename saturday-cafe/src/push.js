@@ -34,6 +34,6 @@ export async function deliver(db, now, site) {
   if (p.k === 'fin' && !await db.prepare(`SELECT 1 x FROM settings WHERE k = ? AND v != '[]'`).bind('win:' + p.day).first()) return 0; // sin ganador no hay nada que avisar
   /* Se apuntan antes de mandar: si algo falla a medias, mejor que falte uno a que llegue dos veces */
   const { results } = await db.prepare(`UPDATE pushes SET sent = ?1 WHERE endpoint IN (SELECT endpoint FROM pushes WHERE sent != ?1 LIMIT 40) RETURNING *`).bind(mark).all();
-  const ok = await Promise.all(results.map(s => { const [title, body] = pushText(p.k, t, s.lang === 'en'); return send(db, s, { title, body, url: './#sabado', tag: 'sabado' }, site); })), bad = results.filter((_, i) => !ok[i]);
+  const ok = await Promise.all(results.map(s => { const [title, body] = pushText(p.k, t, s.lang); return send(db, s, { title, body, url: './#sabado', tag: 'sabado' }, site); })), bad = results.filter((_, i) => !ok[i]);
   if (bad.length) await db.batch(bad.map(s => db.prepare(`DELETE FROM pushes WHERE endpoint = ?`).bind(s.endpoint))); return results.length;
 }

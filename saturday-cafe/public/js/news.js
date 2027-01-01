@@ -4,6 +4,7 @@ import { pending } from './feedback.js';
 import { prefs, setPrefs, ls } from './store.js';
 /* Lo último, arriba. Cada una lleva su versión, y cada vez que se actualiza la app sube. Las de hace tiempo se quitan */
 const NEWS = [
+  ['2027-01-01a', 'También en rumano', 'Se cambia en Perfil, en Ajustes.'],
   ['2026-12-31h', 'Deja tu feedback', 'Está en Inicio. Es anónimo.'],
   ['2026-12-31h', 'Vibración al tocar', 'Se apaga en Perfil, en Ajustes.'],
   ['2026-12-31h', 'Todo más tranquilo', 'Las páginas cambian al momento, sin deslizarse.'],

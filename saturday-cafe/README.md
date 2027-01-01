@@ -92,3 +92,7 @@ Quien lleva la app puede ver quién ha puntuado sus fotos y cambiar o quitar esa
 Velocidad: cada consulta a la base es un viaje; en las rutas que se piden al abrir (`circle`, `sabado`) van juntas con `batch` o `Promise.all`, y no se escribe si no hay nada que cambiar.
 
 Avisos al móvil: `src/push.js`. Las claves se crean solas y se guardan en la base de datos. Un cron (viernes y sábado, cada tres minutos) manda tres: viernes 18:00, sábado 10:00 y al salir el resultado. En iPhone solo llegan si la app está en la pantalla de inicio. `SAB_TEST` y `PUSH_TEST` son solo para `test/sabado.mjs`.
+
+## Idiomas
+
+Los textos se escriben en español. Las traducciones están en `public/js/en.js` y `public/js/ro.js`, con las mismas líneas: un texto nuevo necesita la suya en los dos (`test/rumano.test.mjs` avisa si falta). La lista de idiomas es `LANGS`, en `public/js/i18n.js`.

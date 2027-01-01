@@ -33,9 +33,10 @@ pressure y preinf: si quien la usa puede ajustar la presión y la preinfusión e
 sure: "si" solo si el modelo se reconoce sin dudas. other: nombre del aparato si hace café pero no es nada de lo anterior, como una de cápsulas, una italiana o una de goteo; si no, "".`,
   scan: `Lee la etiqueta de este paquete de café y devuelve los datos. Copia solo lo que se ve; deja vacío ("" , [] o null) lo que no aparezca. País, proceso, variedades y notas en español. process: Lavado, Natural, Honey, Anaeróbico, Co-fermentado u otro. roast: Claro, Medio claro, Medio, Medio oscuro, Oscuro o "". roastDate en AAAA-MM-DD solo si la fecha es completa. weight en gramos. altitude en metros.`,
 };
+const IDIOMA = { en: 'inglés: escribe todos los textos de la respuesta en inglés británico', ro: 'rumano: escribe todos los textos de la respuesta en rumano, con sus tildes y tratando de tú' };
 export function prompt(kind, data) {
   const user = PHOTO.includes(kind) ? kind === 'gear' ? 'Esta es la foto del equipo.' : 'Esta es la foto del paquete.' : `<datos>\n${JSON.stringify(data, null, 1).replaceAll('<', '\\u003c')}\n</datos>`;
-  return { system: ROLE + '\n\n' + TASK[kind] + (data?.idioma === 'en' ? '\n\nLa persona usa la app en inglés: escribe todos los textos de la respuesta en inglés británico, natural y sencillo.' : ''), user, schema: SCHEMAS[kind] };
+  return { system: ROLE + '\n\n' + TASK[kind] + (IDIOMA[data?.idioma] ? `\n\nLa persona usa la app en ${IDIOMA[data.idioma]}, natural y sencillo.` : ''), user, schema: SCHEMAS[kind] };
 }
 const pick = (o, ks) => Object.fromEntries(ks.filter(k => o?.[k] != null && o[k] !== '' && !(Array.isArray(o[k]) && !o[k].length)).map(k => [k, o[k]]));
 export const coffeeFacts = c => pick(c, ['name', 'roaster', 'country', 'region', 'farm', 'varieties', 'altitude', 'process', 'roast', 'roastDate', 'notes', 'profile', 'acidity', 'sweetness', 'body', 'intensity', 'water', 'waterTds']);

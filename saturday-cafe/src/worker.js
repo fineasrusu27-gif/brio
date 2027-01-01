@@ -150,7 +150,7 @@ const routes = {
     const u = await auth(req, db); if (!env.AI && !env.VOICE_URL) throw new Fail(503, 'sin-voz'); if (!(await perks(db, u)).ai) throw new Fail(403, 'sin-acceso');
     const { audio, lang } = await body(req, 3e6); if (typeof audio !== 'string' || !/^[A-Za-z0-9+/]{400,2900000}={0,2}$/.test(audio)) throw new Fail(400, 'audio');
     const day = new Date().toISOString().slice(0, 10); await count(db, `voz:${u.id}:${day}`, 60, DAY); await count(db, `voz:${day}`, 400, DAY);
-    const d = { audio, language: lang === 'en' ? 'en' : 'es' }; let r; try { r = env.VOICE_URL ? await fetch(env.VOICE_URL, { method: 'POST', body: JSON.stringify(d) }).then(x => x.json()) : await env.AI.run('@cf/openai/whisper-large-v3-turbo', d); } catch (e) { console.error('voz', e.message); throw new Fail(502, 'voz'); }
+    const d = { audio, language: ['en', 'ro'].includes(lang) ? lang : 'es' }; let r; try { r = env.VOICE_URL ? await fetch(env.VOICE_URL, { method: 'POST', body: JSON.stringify(d) }).then(x => x.json()) : await env.AI.run('@cf/openai/whisper-large-v3-turbo', d); } catch (e) { console.error('voz', e.message); throw new Fail(502, 'voz'); }
     return json({ text: String(r?.text ?? r?.segments?.map(x => x.text).join(' ') ?? '').trim().slice(0, 600) });
   },
   /* Cafeterías de una ciudad, de OpenStreetMap. Solo salen las coordenadas de la ciudad y, si lo hay, el nombre buscado. */

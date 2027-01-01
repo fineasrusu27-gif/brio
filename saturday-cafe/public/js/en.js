@@ -1,5 +1,7 @@
 // Inglés: «texto en español|texto en inglés». Las frases con datos dentro van en `rules`.
 const T = `
+También en rumano|Now in Romanian too
+Se cambia en Perfil, en Ajustes.|Change it in Profile, under Settings.
 Más|More
 Empezar|Start
 Dime qué café tienes y te digo cómo hacerlo|Tell me what coffee you have and I’ll tell you how to brew it

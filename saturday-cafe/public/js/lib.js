@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from '../vendor/preact.js';
-import { html, loc, lang, tr, asis, applyLang, langSet, pick } from './i18n.js';
-export { lang, loc, tr, asis, applyLang, langSet, pick };
+import { html, loc, lang, LANGS, tr, asis, applyLang, langSet, pick } from './i18n.js';
+export { lang, LANGS, loc, tr, asis, applyLang, langSet, pick };
 export { html, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect };
 export { mmss, dec, num, clamp } from './engine.js';
 export const uid = () => Date.now().toString(36) + [...crypto.getRandomValues(new Uint8Array(6))].map(b => (b % 36).toString(36)).join('');

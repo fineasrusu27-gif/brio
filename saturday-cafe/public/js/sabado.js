@@ -1,8 +1,8 @@
 // El Sábado: qué café toca, cuándo abre y cuándo cierra. Lo usan la app y el servidor, con la misma hora para todos (la de Madrid)
 export const CLOSE = 21, ZONE = 'Europe/Madrid', H = 36e5;
 /* En español y en inglés: los avisos del móvil los escribe el servidor */
-export const SABS = [['Cortado', 'Cortado'], ['Latte art', 'Latte art'], ['Filtro', 'Filter'], ['Espresso', 'Espresso'], ['Café con leche', 'Latte'], ['Café con hielo', 'Iced coffee'], ['Cappuccino', 'Cappuccino'], ['Tu taza favorita', 'Your favourite cup']];
-export const sabName = (t, en) => en ? SABS.find(x => x[0] === t)?.[1] || t : t;
+export const SABS = [['Cortado', 'Cortado', 'Cortado'], ['Latte art', 'Latte art', 'Latte art'], ['Filtro', 'Filter', 'Filtru'], ['Espresso', 'Espresso', 'Espresso'], ['Café con leche', 'Latte', 'Cafea cu lapte'], ['Café con hielo', 'Iced coffee', 'Cafea cu gheață'], ['Cappuccino', 'Cappuccino', 'Cappuccino'], ['Tu taza favorita', 'Your favourite cup', 'Ceașca ta preferată']];
+export const sabName = (t, l) => SABS.find(x => x[0] === t)?.[{ en: 1, ro: 2 }[l] || 0] || t;
 const F = new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 /* La fecha y la hora de Madrid en ese momento, y al revés */
 export const madrid = t => { const p = Object.fromEntries(F.formatToParts(t).map(x => [x.type, x.value])), date = `${p.year}-${p.month}-${p.day}`; return { date, hour: +p.hour, min: +p.minute, dow: new Date(date + 'T00:00Z').getUTCDay() }; };
@@ -22,6 +22,9 @@ export const PUSHES = { vie: [5, 18], sab: [6, 10], fin: [6, 21] };
 export function pushAt(t = Date.now()) {
   const m = madrid(t), k = Object.keys(PUSHES).find(k => PUSHES[k][0] === m.dow && m.hour >= PUSHES[k][1] && m.hour < PUSHES[k][1] + 3); return k ? { k, day: sabado(t).day } : null;
 }
-export const pushText = (k, t, en) => { const c = sabName(t, en), low = c[0].toLowerCase() + c.slice(1); return en
-  ? { vie: ['See you on Saturday?', `Tomorrow it’s ${low}. Everyone makes the same one.`], sab: [`It’s Saturday: ${low}`, 'Make yours and post the photo before 21:00.'], fin: ['We have a winner', 'See which cups people liked most today.'] }[k]
-  : { vie: ['¿Nos vemos el sábado?', `Mañana toca ${low}. Todos hacemos el mismo.`], sab: [`Es sábado: ${low}`, 'Haz el tuyo y sube la foto antes de las 21:00.'], fin: ['Ya hay resultado', 'Mira qué tazas han gustado más hoy.'] }[k]; };
+const SAY = {
+  es: c => ({ vie: ['¿Nos vemos el sábado?', `Mañana toca ${c}. Todos hacemos el mismo.`], sab: [`Es sábado: ${c}`, 'Haz el tuyo y sube la foto antes de las 21:00.'], fin: ['Ya hay resultado', 'Mira qué tazas han gustado más hoy.'] }),
+  en: c => ({ vie: ['See you on Saturday?', `Tomorrow it’s ${c}. Everyone makes the same one.`], sab: [`It’s Saturday: ${c}`, 'Make yours and post the photo before 21:00.'], fin: ['We have a winner', 'See which cups people liked most today.'] }),
+  ro: c => ({ vie: ['Ne vedem sâmbătă?', `Mâine facem ${c}. Toți la fel.`], sab: [`E sâmbătă: ${c}`, 'Fă-o pe a ta și încarcă poza înainte de 21:00.'], fin: ['Avem rezultatul', 'Vezi ce cești au plăcut cel mai mult azi.'] }),
+};
+export const pushText = (k, t, l) => { const c = sabName(t, l); return (SAY[l] || SAY.es)(c[0].toLowerCase() + c.slice(1))[k]; };

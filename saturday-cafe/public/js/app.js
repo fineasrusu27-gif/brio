@@ -62,5 +62,5 @@ subscribe(() => { const p = prefs().intro; if (state.user && p !== undefined && 
 let date = today(); const turn = () => { if (date !== today()) { date = today(); repaint(); } };
 document.addEventListener('visibilitychange', turn); addEventListener('pageshow', turn); setInterval(turn, 3e4);
 subscribe(() => { const l = prefs().lang; if (state.user && l && l !== lang && !pick.now) applyLang(l).then(repaint, () => {}); });
-if (savedLang() === 'en') await applyLang('en').catch(() => {});
+if (savedLang() !== 'es') await applyLang(savedLang()).catch(() => {});
 document.getElementById('app').replaceChildren(); render(html`<${App} />`, document.getElementById('app')); backend.start();
