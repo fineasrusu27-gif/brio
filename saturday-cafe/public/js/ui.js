@@ -1,4 +1,4 @@
-import { html, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect, Icon, back, go, dec, mmss, num, norm, toast, sheet, closeSheet, onOverlay, overlay, clearToast, shrink, clamp } from './lib.js';
+import { html, useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect, Icon, back, go, dec, mmss, num, norm, toast, sheet, closeSheet, onOverlay, overlay, clearToast, shrink, clamp, asis, lang } from './lib.js';
 import { grindText } from './engine.js';
 import { backend, photoUrl, patch } from './store.js';
 import { BOX, SHAPE } from './logo.js';
@@ -109,3 +109,5 @@ export function Overlay() {
 }
 /* Elegir un elemento de una lista en una hoja */
 export const choose = (title, items, onPick, { extra } = {}) => sheet(title, () => { const [q, set] = useState(''), v = items.filter(x => !q || norm(x.title + ' ' + (x.sub || '')).includes(norm(q))); return html`${items.length > 7 && html`<div class="search"><${Icon} n="search" s=${18} /><input id="choose-q" type="search" placeholder="Buscar" aria-label="Buscar" value=${q} onInput=${e => set(e.target.value)} /></div>`}<div class="rows">${v.map(x => html`<${Row} title=${x.title} sub=${x.sub} right=${x.right} onClick=${() => { closeSheet(); onPick(x.id); }} />`)}</div>${!v.length && html`<p class="dim">Nada por aquí.</p>`}${extra && html`<button class="btn line" onClick=${() => { closeSheet(); extra.run(); }}>${extra.label}</button>`}`; });
+/* Español o English */
+export const LangSeg = ({ cls = 'mini', onPick }) => html`<div class=${'seg ' + cls} role="group" aria-label="Idioma">${[['es', 'Español'], ['en', 'English']].map(([k, t]) => html`<button type="button" lang=${k} aria-pressed=${lang === k} onClick=${() => onPick(k)}>${asis(t)}</button>`)}</div>`;

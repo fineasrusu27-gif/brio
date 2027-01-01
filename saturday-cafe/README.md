@@ -87,4 +87,6 @@ Preact y htm, Inter (OFL), Natural Earth (dominio público), cafeterías de Open
 ## El Sábado
 Cada sábado todo el mundo hace el mismo café. `public/js/sabado.js` tiene el calendario, siempre con la hora de Madrid: abre el sábado a las 00:00 y cierra a las 21:00. Hasta que se sube la propia foto, el servidor no manda ninguna de las demás, ni en el feed ni en los perfiles. Al cerrar se guarda una sola vez el resultado (la clasificación con sus notas y las tres mejores), que ya no cambia, y quien gana lleva el marco blanco una semana. El café de cada semana sale de una lista y se puede cambiar en Panel de CEO → El Sábado; ahí está también la prueba con gente inventada (`#sabado-prueba`).
 
+Quien lleva la app puede ver quién ha puntuado sus fotos y cambiar o quitar esas notas (`rates`). En las fotos del Sábado solo se ven.
+
 Avisos al móvil: `src/push.js`. Las claves se crean solas y se guardan en la base de datos. Un cron (viernes y sábado, cada tres minutos) manda tres: viernes 18:00, sábado 10:00 y al salir el resultado. En iPhone solo llegan si la app está en la pantalla de inicio. `SAB_TEST` y `PUSH_TEST` son solo para `test/sabado.mjs`.

@@ -291,6 +291,18 @@ export function socialRoutes({ auth, body, json, count, sha, same, normCode, ip,
       await db.batch(n ? [db.prepare(`INSERT INTO rates VALUES (?1, ?2, ?3, ?4) ON CONFLICT (post_id, user_id) DO UPDATE SET n = ?3`).bind(id, u.id, n, Date.now()), event(db, p.user_id, u.id, 'rate', id)] : [db.prepare(`DELETE FROM rates WHERE post_id = ? AND user_id = ?`).bind(id, u.id), db.prepare(`DELETE FROM events WHERE by_id = ? AND kind = 'rate' AND ref = ?`).bind(u.id, id)]);
       const x = await db.prepare(`SELECT COUNT(*) votes, AVG(n) avg FROM rates WHERE post_id = ?`).bind(id).first(); return json({ votes: x.votes, avg: x.avg ? Math.round(x.avg * 10) / 10 : 0, gave: n });
     },
+    /* Quién ha puntuado una foto de quien lleva la app, y cuánto. Solo las suyas. Las del Sábado se miran, pero no se cambian: compiten con las de los demás */
+    async 'GET rates'(req, env, db, id) {
+      const u = await boss(req, db), p = await db.prepare(`SELECT EXISTS (SELECT 1 FROM sats s WHERE s.post_id = p.id) sab FROM posts p WHERE p.id = ? AND p.user_id = ? AND p.photo IS NOT NULL`).bind(id || '', u.id).first(); if (!p) throw new Fail(404, 'post');
+      const { results } = await db.prepare(`SELECT r.n, r.created, m.pid, m.handle, m.name, ${FACE('r.user_id')} FROM rates r JOIN members m ON m.user_id = r.user_id WHERE r.post_id = ? ORDER BY r.created DESC LIMIT 500`).bind(id).all(); return json({ fixed: !!p.sab, people: results.map(r => ({ ...seen(r), n: r.n, at: r.created })) });
+    },
+    async 'POST rates'(req, env, db) { // 0 la quita
+      const u = await boss(req, db), d = await body(req), id = str(d.id, 20), n = d.n; if (typeof n !== 'number' || !Number.isInteger(n * 2) || n < 0 || n > 5) throw new Fail(400, 'datos');
+      const p = await db.prepare(`SELECT EXISTS (SELECT 1 FROM sats s WHERE s.post_id = p.id) sab FROM posts p WHERE p.id = ? AND p.user_id = ? AND p.photo IS NOT NULL`).bind(id, u.id).first(); if (!p) throw new Fail(404, 'post'); if (p.sab) throw new Fail(409, 'sabado-nota');
+      const w = await other(db, u.id, d); await count(db, 'rate:' + u.id, 1000, DAY);
+      await db.batch(n ? [db.prepare(`UPDATE rates SET n = ? WHERE post_id = ? AND user_id = ?`).bind(n, id, w.user_id)] : [db.prepare(`DELETE FROM rates WHERE post_id = ? AND user_id = ?`).bind(id, w.user_id), db.prepare(`DELETE FROM events WHERE by_id = ? AND kind = 'rate' AND ref = ?`).bind(w.user_id, id)]);
+      const x = await db.prepare(`SELECT COUNT(*) votes, AVG(n) avg FROM rates WHERE post_id = ?`).bind(id).first(); return json({ votes: x.votes, avg: x.avg ? Math.round(x.avg * 10) / 10 : 0, gave: 0 });
+    },
     async 'GET mystats'(req, env, db) {
       const u = await auth(req, db), x = await db.prepare(`SELECT (SELECT COUNT(*) FROM posts WHERE user_id = ?1 AND photo IS NOT NULL) photos, (SELECT AVG(r.n) FROM rates r JOIN posts p ON p.id = r.post_id WHERE p.user_id = ?1) avg, (SELECT COUNT(*) FROM rates WHERE user_id = ?1) rated, (SELECT COUNT(*) FROM comments WHERE user_id = ?1) comments`).bind(u.id).first(); return json({ ...x, avg: x.avg ? Math.round(x.avg * 10) / 10 : 0 });
     },

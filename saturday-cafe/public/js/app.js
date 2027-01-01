@@ -4,7 +4,7 @@ import { state, subscribe, backend, prefs } from './store.js';
 import { introOn, rememberIntro } from './intro.js';
 import { Overlay, Wordmark, Empty, Safe } from './ui.js';
 import { Gate } from './views/auth.js';
-import { savedLang } from './i18n.js';
+import { savedLang, pick } from './i18n.js';
 import { Home } from './views/home.js';
 import { Play } from './views/play.js';
 import { Ranking } from './views/rank.js';
@@ -61,6 +61,6 @@ subscribe(() => { const p = prefs().intro; if (state.user && p !== undefined && 
 /* Al volver a la app otro día, o si pasa la medianoche con ella abierta, todo se pinta con la fecha nueva */
 let date = today(); const turn = () => { if (date !== today()) { date = today(); repaint(); } };
 document.addEventListener('visibilitychange', turn); addEventListener('pageshow', turn); setInterval(turn, 3e4);
-subscribe(() => { const l = prefs().lang; if (state.user && l && l !== lang) applyLang(l).then(repaint, () => {}); });
+subscribe(() => { const l = prefs().lang; if (state.user && l && l !== lang && !pick.now) applyLang(l).then(repaint, () => {}); });
 if (savedLang() === 'en') await applyLang('en').catch(() => {});
 document.getElementById('app').replaceChildren(); render(html`<${App} />`, document.getElementById('app')); backend.start();

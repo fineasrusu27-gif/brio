@@ -5,6 +5,9 @@ const KEY = 'sc.lang', ATTR = ['aria-label', 'placeholder', 'alt', 'aria-valuete
 export let lang = 'es', loc = 'es-ES';
 let D = null, R = [], land = null, seen = new Map(), miss = null;
 export const savedLang = () => { try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'es'; } catch { return 'es'; } };
+/* ¿Se ha elegido ya en este móvil? Y lo elegido antes de entrar, que manda sobre lo que tuviera la cuenta */
+export const langSet = () => { try { return !!localStorage.getItem(KEY); } catch { return true; } };
+export const pick = { now: null };
 /* Lo que se deja tal cual, como el nombre de la persona */
 const same = new Set(); export const asis = s => { if (s && !same.has(s)) { same.add(s); seen.delete(s); } return s; };
 const low = s => s[0].toLowerCase() + s.slice(1), up = s => s[0].toUpperCase() + s.slice(1);
